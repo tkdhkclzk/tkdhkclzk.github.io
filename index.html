@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>히나의 머니노트 (Hina Money Note) — 무료 금융·투자·부동산 계산기와 머니 분석</title>
+  <meta name="description" content="가입 없이 바로 쓰는 무료 금융·투자·부동산 계산기 7종과 데이터로 따져 보는 머니 분석 블로그입니다. DSR·주택담보대출 한도, 미국주식 양도소득세, 배당금, 복리 성장, 대출이자 계산기를 한곳에서 확인하세요.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1320" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="히나의 머니노트 (Hina Money Note)">
+  <meta property="og:title" content="히나의 머니노트 (Hina Money Note) — 무료 금융·투자·부동산 계산기와 머니 분석">
+  <meta property="og:description" content="가입 없이 바로 쓰는 무료 금융·투자·부동산 계산기 7종과 데이터로 따져 보는 머니 분석 블로그입니다.">
+  <meta property="og:url" content="https://tkdhkclzk.github.io/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="히나의 머니노트 (Hina Money Note)">
+  <meta name="twitter:description" content="가입 없이 바로 쓰는 무료 금융·투자·부동산 계산기 7종과 데이터로 따져 보는 머니 분석 블로그입니다.">
+  <link rel="canonical" href="https://tkdhkclzk.github.io/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='white'%3E%3Crect x='16' y='16' width='14' height='14' rx='3'/%3E%3Crect x='34' y='16' width='14' height='14' rx='3'/%3E%3Crect x='16' y='34' width='14' height='14' rx='3'/%3E%3Crect x='34' y='34' width='14' height='14' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebSite","name":"히나의 머니노트 (Hina Money Note)","url":"https://tkdhkclzk.github.io/","inLanguage":"ko","description":"무료 금융·투자·부동산 계산기 7종과 데이터 기반 머니 분석 블로그"}
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --text: #16202f;
+      --muted: #5a6779;
+      --line: #dde3ee;
+      --accent: #1d4ed8;
+      --accent-hover: #173ea8;
+      --accent-ink: #ffffff;
+      --chip-bg: #e8eefc;
+      --chip-ink: #1e3a8a;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 20px rgba(16, 24, 40, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1320;
+        --surface: #141c2c;
+        --surface-2: #1a2436;
+        --text: #e6ecf5;
+        --muted: #9aa7ba;
+        --line: #263248;
+        --accent: #6b9bff;
+        --accent-hover: #8bb2ff;
+        --accent-ink: #0b1220;
+        --chip-bg: #1d2c4d;
+        --chip-ink: #b9cdfc;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.3);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .wrap { width: 100%; max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+    .site-header { padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 18px; letter-spacing: -0.02em;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-text strong { font-size: 16px; letter-spacing: -0.01em; }
+    .brand-text small { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+    .lang-switch { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+    .lang-switch a {
+      padding: 5px 10px; border-radius: 999px; color: var(--muted); border: 1px solid transparent;
+    }
+    .lang-switch a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+    .lang-switch a[aria-current="true"] { color: var(--chip-ink); background: var(--chip-bg); font-weight: 600; }
+
+    main { padding: 36px 0 12px; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(26px, 5vw, 36px); line-height: 1.25; letter-spacing: -0.02em; }
+    .hero h1 .en { display: block; margin-top: 4px; font-size: clamp(14px, 2.4vw, 16px); font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+    .hero p { margin: 0 0 8px; color: var(--muted); font-size: 16.5px; }
+    .hero p strong { color: var(--text); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 20px;
+      border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      font-weight: 600; font-size: 15.5px; box-shadow: var(--shadow);
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    section { margin-top: 40px; }
+    h2 { margin: 0 0 14px; font-size: 20px; line-height: 1.35; letter-spacing: -0.01em; }
+    .sub { margin: -6px 0 16px; color: var(--muted); font-size: 15px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .card {
+      display: flex; flex-direction: column; gap: 4px; padding: 16px 18px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); color: var(--text);
+    }
+    .card:hover { text-decoration: none; border-color: var(--accent); }
+    .card strong { font-size: 16px; line-height: 1.4; }
+    .card span { font-size: 14px; color: var(--muted); line-height: 1.55; }
+    .card .more { margin-top: 4px; font-size: 13.5px; font-weight: 600; color: var(--accent); }
+
+    .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .points li {
+      padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      font-size: 15px; color: var(--muted);
+    }
+    .points li strong { display: block; color: var(--text); font-size: 15.5px; margin-bottom: 2px; }
+
+    .site-footer { margin-top: 48px; padding: 22px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; }
+    .footer-links a { color: var(--text); font-weight: 600; }
+    .site-footer p { margin: 0; font-size: 13px; }
+
+    @media (max-width: 420px) {
+      .wrap { padding: 0 16px; }
+      .btn { flex: 1 1 100%; }
+      .site-header .wrap { gap: 8px; }
+    }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4468813451237270" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="히나의 머니노트 홈">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span class="brand-text">
+          <strong>히나의 머니노트</strong>
+          <small>Hina Money Note</small>
+        </span>
+      </a>
+      <nav class="lang-switch" aria-label="언어 바로가기">
+        <a href="/web-tools/" aria-current="true">한국어</a>
+        <a href="/web-tools/en/">English</a>
+        <a href="/web-tools/ja/">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">히나의 머니노트<span class="en">HINA MONEY NOTE</span></h1>
+      <p>가입 없이 바로 쓰는 <strong>무료 금융·투자·부동산 계산기 7종</strong>과 <strong>데이터로 따져 보는 머니 분석 블로그</strong>입니다.</p>
+      <p>복리·배당·대출·세금처럼 헷갈리는 숫자를 직접 계산해 보고, 근거 있는 글로 함께 확인해 보세요.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/web-tools/">무료 계산기 허브 열기</a>
+        <a class="btn" href="/web-tools/blog/">머니노트 블로그 보기</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="tools-title">
+      <h2 id="tools-title">자주 찾는 계산기</h2>
+      <p class="sub">입력값은 브라우저에만 저장되고 서버로 전송되지 않습니다.</p>
+      <div class="grid">
+        <a class="card" href="/web-tools/dsr-mortgage-calculator/">
+          <strong>DSR·주택담보대출 한도 계산기</strong>
+          <span>소득과 기존 대출로 DSR 기준 대출 한도 확인</span>
+          <span class="more">계산하기</span>
+        </a>
+        <a class="card" href="/web-tools/us-stock-tax-calculator/">
+          <strong>미국주식 양도소득세 계산기</strong>
+          <span>양도차익과 환율로 예상 세금·신고 대상 계산</span>
+          <span class="more">계산하기</span>
+        </a>
+        <a class="card" href="/web-tools/stock-dividend-calculator/">
+          <strong>종목별 배당금 계산기</strong>
+          <span>보유 수량과 배당률로 예상 배당금 계산</span>
+          <span class="more">계산하기</span>
+        </a>
+        <a class="card" href="/web-tools/compound-growth-calculator/">
+          <strong>복리 성장 계산기</strong>
+          <span>5·10·20·30년 후 복리 결과 비교</span>
+          <span class="more">계산하기</span>
+        </a>
+        <a class="card" href="/web-tools/loan-interest-calculator/">
+          <strong>대출이자 계산기</strong>
+          <span>원리금과 기간별 총 이자 계산</span>
+          <span class="more">계산하기</span>
+        </a>
+        <a class="card" href="/web-tools/">
+          <strong>전체 계산기 7종 보기</strong>
+          <span>배당·대출이자 현금흐름, 물타기·평단가까지 한곳에</span>
+          <span class="more">허브로 이동</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="about-title">
+      <h2 id="about-title">머니노트에서는</h2>
+      <ul class="points">
+        <li>
+          <strong>무료 계산기 7종</strong>
+          배당·대출이자 현금흐름, 종목별 배당금, 복리 성장, 대출이자, 물타기·평단가, DSR·주택담보대출 한도, 미국주식 양도소득세.
+        </li>
+        <li>
+          <strong>인터랙티브 차트</strong>
+          주요 지수·환율·금리 흐름을 일·주·월·년 단위로 전환해 확인할 수 있습니다. <a href="/web-tools/market-chart/">차트 보기</a>
+        </li>
+        <li>
+          <strong>데이터 기반 분석 글</strong>
+          숫자와 근거를 함께 놓고 판단을 돕는 글을 한국어·영어·일본어로 꾸준히 올립니다.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-links" aria-label="정책 및 안내">
+        <a href="/web-tools/privacy/">개인정보처리방침</a>
+        <a href="/web-tools/about/">소개</a>
+        <a href="/web-tools/contact/">문의</a>
+        <a href="/web-tools/disclaimer/">면책조항</a>
+      </nav>
+      <p>© 2026 히나의 머니노트 (Hina Money Note). 모든 계산 결과는 참고용이며 투자 권유가 아닙니다.</p>
+    </div>
+  </footer>
+</body>
+</html>
