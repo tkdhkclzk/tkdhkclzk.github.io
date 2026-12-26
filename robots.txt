@@ -29,5 +29,6 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
+Sitemap: https://tkdhkclzk.github.io/sitemap.xml
 Sitemap: https://tkdhkclzk.github.io/web-tools/sitemap.xml
 Sitemap: https://tkdhkclzk.github.io/dividend-loan-calculator/sitemap.xml
