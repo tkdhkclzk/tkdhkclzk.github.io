@@ -2,7 +2,7 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>실시간 시장 지표·차트 — 히나 인사이트</title>
-<meta name="description" content="나스닥·S&P 500·코스피·금·비트코인 시장 지표와 실시간 차트를 한 화면에서 확인하세요.">
+<meta name="description" content="나스닥·나스닥 선물·S&P 500·코스피·금·비트코인 시장 지표와 실시간 차트를 한 화면에서 확인하세요.">
 <link rel="canonical" href="https://tkdhkclzk.github.io/market-live.html">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0c;color:#f2f2f5;line-height:1.5}
@@ -70,7 +70,7 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 <p class="count" id="count"></p><div class="presets" id="presets"></div>
 </div>
 <div class="cards" id="cards"></div>
-<p class="count">카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 5개 + 추가 최대 3개.</p>
+<p class="count">카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.</p>
 </section>
 
 <section class="panel">
@@ -83,14 +83,15 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 <p class="small">차트가 오래 비어 있으면 <button type="button" id="chartReload" style="background:#26262e;color:#fff;border:1px solid #3a3a44;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px">차트 다시 불러오기</button></p>
 </section>
 
-<p class="small">데이터는 TradingView 위젯으로 실시간 표시돼요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
+<p class="small">카드 숫자는 20초마다 갱신되고 차트는 TradingView 위젯으로 표시돼요. 코스피는 일봉이며, 일부 선물·지수는 거래소 정책상 지연될 수 있어요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
 <p class="small"><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
 <script>
 var DEFAULTS=[
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",scan:"NASDAQ:NDX",icon:"indices/nasdaq-100",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
+ {label:"나스닥 선물",symbol:"CME_MINI:NQ1!",scan:"CME_MINI:NQ1!",icon:"indices/nasdaq-100",desc:"나스닥100 E-mini 선물(NQ)이에요. 미국 장 시작 전 흐름을 먼저 봐요. 거래소 정책상 지연될 수 있어요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",scan:"SP:SPX",icon:"indices/s-and-p-500",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
- {label:"코스피",symbol:"INDEX:KSIC",scan:"KRX:KOSPI",icon:"indices/korea-composite-index",desc:"한국 대표 지수 코스피예요. 5,000대 포인트로 표시되고, 차트는 일봉으로 자동 전환돼요."},
+ {label:"코스피",symbol:"INDEX:KSIC",scan:"KRX:KOSPI",taegeuk:true,desc:"한국 대표 지수 코스피예요. 5,000대 포인트로 표시되고, 차트는 일봉으로 자동 전환돼요."},
  {label:"국제 금",symbol:"TVC:GOLD",scan:"TVC:GOLD",icon:"metal/gold",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
  {label:"비트코인",symbol:"BITSTAMP:BTCUSD",scan:"BITSTAMP:BTCUSD",icon:"crypto/XTVCBTC",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
@@ -142,7 +143,7 @@ function render(selectSymbol){
     };
     var q=document.createElement('div');q.className='q';
     var scan=item.scan||item.symbol;
-    var iconHtml=item.icon?'<img class="qicon" alt="" src="https://s3-symbol-logo.tradingview.com/'+item.icon+'.svg" onerror="this.outerHTML=\'<span class=&quot;qicon-fallback&quot;>'+item.label.charAt(0)+'</span>\'">':'<span class="qicon-fallback">'+item.label.charAt(0)+'</span>';
+    var iconHtml=item.taegeuk?'<span class="qicon" role="img" aria-label="태극 아이콘" style="display:inline-flex;overflow:hidden;background:#fff"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#0047a0"/><path fill="#cd2e3a" d="M0,50 A50,50 0 0 1 100,50 A25,25 0 0 1 50,50 A25,25 0 0 0 0,50 Z"/></svg></span>':item.icon?'<img class="qicon" alt="" src="https://s3-symbol-logo.tradingview.com/'+item.icon+'.svg" onerror="this.outerHTML=\'<span class=&quot;qicon-fallback&quot;>'+item.label.charAt(0)+'</span>\'">':'<span class="qicon-fallback">'+item.label.charAt(0)+'</span>';
     q.innerHTML='<div class="quote">'+iconHtml+'<div class="qnums"><div class="qprice" data-price="'+scan+'">불러오는 중</div><div class="qchg flat" data-chg="'+scan+'">—</div></div></div>';
     d.appendChild(head);d.appendChild(q);cards.appendChild(d);
     var o=document.createElement('button');o.type='button';o.dataset.symbol=item.symbol;o.textContent=item.label;o.onclick=function(){selMenu.classList.remove('open');selBtn.setAttribute('aria-expanded','false');loadChart(item);};selMenu.appendChild(o);
@@ -166,7 +167,7 @@ function fetchQuotes(){
         el.className='qchg '+(up?'up':down?'down':'flat');
         el.textContent=(up?'+':'')+fmtPrice(j.change_abs)+' ('+(up?'+':'')+j.change.toFixed(2)+'%)';
       });
-      if(j.logoid){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(j.logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+j.logoid+'.svg';}
+      if(j.logoid&&!item.taegeuk){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(j.logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+j.logoid+'.svg';}
     }).catch(function(){});
   });
   if(quoteTimer)clearInterval(quoteTimer);
