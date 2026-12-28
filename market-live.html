@@ -15,12 +15,12 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .addbtn:disabled{opacity:.45}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ind{background:#0a0a0c;border:1px solid #232329;border-radius:12px;overflow:hidden;min-width:0}
-.ind.on{border-color:#f5c518;box-shadow:0 0 0 1px #f5c518}
+.ind.on{border-color:#f5c518;box-shadow:inset 0 0 0 1px #f5c518}
 .ind-head{width:100%;display:flex;align-items:center;gap:5px;background:none;border:0;color:#e8e8ee;font-size:13px;font-weight:700;padding:8px 9px 0;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden}
 .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex:0 0 auto}
 .ind-head .nm{overflow:hidden;text-overflow:ellipsis}
 .ind-head .x{margin-left:auto;color:#8b8b95;font-size:15px;padding:0 2px}
-.ind .q{height:56px;overflow:hidden}.ind .q .tradingview-widget-container{transform:scale(.76);transform-origin:top left;width:132%}
+.ind .q{height:56px;overflow:hidden;position:relative}.ind .q .tradingview-widget-container{position:absolute;left:50%;transform:translateX(-50%) scale(.76);transform-origin:top center;width:132%}
 .picker{display:none;background:#0a0a0c;border:1px solid #232329;border-radius:12px;padding:12px;margin-bottom:12px}
 .picker.open{display:block}
 .picker .row{display:flex;gap:8px}.picker input{flex:1;min-width:0;background:#141417;border:1px solid #2c2c33;color:#fff;border-radius:10px;padding:11px 12px;font-size:16px}
@@ -33,7 +33,7 @@ select{background:#141417;color:#fff;border:1px solid #2c2c33;border-radius:10px
 .intervals button.on{background:#f5c518;color:#111;font-weight:800;border-color:#f5c518}
 #chart{height:min(58vh,560px);min-height:440px;border-radius:12px;overflow:hidden;background:#000}
 .small{font-size:13px;color:#8b8b95}.small a{color:#7db4ff}
-@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}select{padding:7px 8px;font-size:14px}#chart{height:56svh;min-height:400px}}
+@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:translateX(-50%) scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}select{padding:7px 8px;font-size:14px}#chart{height:56svh;min-height:400px}}
 </style></head><body>
 <div class="wrap">
 <nav><a href="/">🏠 홈</a><a href="/markets.html">📈 아침 시장</a><a class="on" href="/market-live.html">🔴 실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a></nav>
@@ -64,7 +64,7 @@ select{background:#141417;color:#fff;border:1px solid #2c2c33;border-radius:10px
 var DEFAULTS=[
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
- {label:"코스피·EWY",symbol:"AMEX:EWY",desc:"코스피 지수는 외부 위젯에서 막혀 있어, 한국 주식을 담은 미국 상장 ETF EWY로 한국 시장 흐름을 봐요. 가격은 코스피 포인트가 아니라 달러예요."},
+ {label:"코스피",symbol:"INDEX:KSIC",desc:"한국 대표 지수 코스피예요. 실제 지수처럼 5,000대 포인트로 표시돼요."},
  {label:"국제 금",symbol:"TVC:GOLD",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
  {label:"비트코인",symbol:"BITSTAMP:BTCUSD",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
