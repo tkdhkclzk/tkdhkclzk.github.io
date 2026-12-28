@@ -27,13 +27,19 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .picker .go{background:#f5c518;color:#111;font-weight:800;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
 .presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.presets button{border:1px solid #2c2c33;background:#141417;color:#d7d7de;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
 .count{font-size:12px;color:#8b8b95;margin:8px 0 0}
-select{appearance:none;-webkit-appearance:none;background:#141417 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d7d7de' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;color:#fff;border:1px solid #2c2c33;border-radius:999px;height:40px;padding:0 36px 0 18px;font-size:15px;font-weight:700;text-align:center;text-align-last:center;min-width:136px;max-width:55%}
+.selwrap{position:relative;flex:0 1 auto;min-width:0}
+.selbtn{appearance:none;background:#141417;color:#fff;border:1px solid #2c2c33;border-radius:999px;height:40px;padding:0 38px;font-size:15px;font-weight:700;min-width:136px;max-width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.selbtn .chev{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:11px;color:#d7d7de;pointer-events:none}
+.selmenu{position:absolute;top:46px;right:0;z-index:30;background:#17171c;border:1px solid #2c2c33;border-radius:14px;padding:6px;min-width:150px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:none}
+.selmenu.open{display:block}
+.selmenu button{display:block;width:100%;text-align:center;background:none;border:0;color:#e8e8ee;font-size:15px;font-weight:600;padding:10px 14px;border-radius:9px;cursor:pointer}
+.selmenu button.on{background:#f5c518;color:#111;font-weight:800}
 .intervals{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .intervals button{border:1px solid #2c2c33;background:#0a0a0c;color:#d7d7de;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
 .intervals button.on{background:#f5c518;color:#111;font-weight:800;border-color:#f5c518}
 #chart{height:min(58vh,560px);min-height:440px;border-radius:12px;overflow:hidden;background:#000}
 .small{font-size:13px;color:#8b8b95}.small a{color:#7db4ff}
-@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:translateX(-50%) scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}select{height:40px;padding:0 34px 0 16px;font-size:14px;min-width:124px}#chart{height:56svh;min-height:400px}}
+@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:translateX(-50%) scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}.selbtn{height:40px;padding:0 36px;font-size:14px;min-width:124px}#chart{height:56svh;min-height:400px}}
 </style>
 <style id="comfort-polish">
 body{line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
@@ -41,7 +47,7 @@ body{line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 .panel,section{margin-bottom:16px}
 p,li{line-height:1.75}
 a,button{min-height:40px}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f5c518;outline-offset:2px}
+button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{outline:2px solid #f5c518;outline-offset:2px}
 .small,.muted{color:#a7adb8!important;line-height:1.7}
 @media(max-width:640px){body{font-size:16px}.panel{padding:14px!important;border-radius:16px!important}.cards{gap:9px!important}.intervals{gap:8px!important;padding-bottom:2px}.intervals button{min-height:40px;padding:8px 14px!important}nav a{min-height:40px;display:inline-flex;align-items:center}}
 </style>
@@ -60,7 +66,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 </section>
 
 <section class="panel">
-<div class="panel-head"><h2>차트</h2><div style="display:flex;gap:6px;align-items:center;min-width:0"><select id="symbolSelect" aria-label="차트 종목 선택"></select><button class="addbtn" id="addBtn2" type="button">＋ 추가</button></div></div>
+<div class="panel-head"><h2>차트</h2><div style="display:flex;gap:6px;align-items:center;min-width:0"><div class="selwrap"><button class="selbtn" id="symbolBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="symbolLabel">나스닥</span><span class="chev">▾</span></button><div class="selmenu" id="symbolMenu" role="listbox"></div></div><button class="addbtn" id="addBtn2" type="button">＋ 추가</button></div></div>
 <div class="intervals" id="intervals">
 <button data-interval="1" class="on">1분</button><button data-interval="5">5분</button><button data-interval="15">15분</button><button data-interval="30">30분</button><button data-interval="60">1시간</button><button data-interval="D">일봉</button>
 </div>
@@ -75,7 +81,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 var DEFAULTS=[
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
- {label:"코스피",symbol:"INDEX:KSIC",desc:"한국 대표 지수 코스피예요. 실제 지수처럼 5,000대 포인트로 표시돼요."},
+ {label:"코스피",symbol:"INDEX:KSIC",desc:"한국 대표 지수 코스피예요. 5,000대 포인트로 표시되고, 차트는 일봉으로 자동 전환돼요."},
  {label:"국제 금",symbol:"TVC:GOLD",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
  {label:"비트코인",symbol:"BITSTAMP:BTCUSD",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
@@ -90,16 +96,19 @@ var MAX_ADD=3,added=[];
 try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').filter(function(x){return x&&x.symbol&&x.symbol.indexOf('KRX:')!==0&&x.symbol!=='TVC:KOSPI'&&x.symbol!=='TVC:KOSDAQ';}).slice(0,MAX_ADD);}catch(e){added=[];}
 var cards=document.getElementById('cards'),chart=document.getElementById('chart'),desc=document.getElementById('desc');
 var picker=document.getElementById('picker'),count=document.getElementById('count'),addBtn=document.getElementById('addBtn'),addBtn2=document.getElementById('addBtn2');
-var sel=document.getElementById('symbolSelect');
+var selBtn=document.getElementById('symbolBtn'),selLabel=document.getElementById('symbolLabel'),selMenu=document.getElementById('symbolMenu');
 var currentItem=null,currentInterval='1',chartRetries=0;
 function all(){return DEFAULTS.concat(added);}
 function save(){try{localStorage.setItem('marketLiveAdded',JSON.stringify(added));}catch(e){}}
 function loadChart(item){
-  currentItem=item;sel.value=item.symbol;desc.textContent=item.desc||item.label+' 실시간 차트예요.';
+  currentItem=item;selLabel.textContent=item.label;selMenu.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.symbol===item.symbol);});
+  var effInterval=currentInterval;
+  if(item.symbol==='INDEX:KSIC'){effInterval='D';currentInterval='D';document.querySelectorAll('#intervals button').forEach(function(x){x.classList.toggle('on',x.dataset.interval==='D');x.disabled=x.dataset.interval!=='D';x.style.opacity=x.dataset.interval==='D'?'1':'.35';});}
+  else{document.querySelectorAll('#intervals button').forEach(function(x){x.disabled=false;x.style.opacity='1';});}desc.textContent=item.desc||item.label+' 실시간 차트예요.';
   cards.querySelectorAll('.ind').forEach(function(c){c.classList.toggle('on',c.dataset.symbol===item.symbol);});
   chart.innerHTML='';
   var fr=document.createElement('iframe');fr.title='실시간 차트';fr.style.cssText='width:100%;height:100%;border:0;display:block;background:#000';fr.setAttribute('allowfullscreen','');
-  fr.src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(item.symbol)+'&interval='+encodeURIComponent(currentInterval)+'&theme=dark&style=1&locale=kr&timezone=Asia%2FSeoul&hide_side_toolbar=1&hide_top_toolbar=1&hide_volume=1&withdateranges=0&details=0&hotlist=0&calendar=0&show_popup_button=0&allow_symbol_change=0&save_image=0';
+  fr.src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(item.symbol)+'&interval='+encodeURIComponent(effInterval)+'&theme=dark&style=1&locale=kr&timezone=Asia%2FSeoul&hide_side_toolbar=1&hide_top_toolbar=1&hide_volume=1&withdateranges=0&details=0&hotlist=0&calendar=0&show_popup_button=0&allow_symbol_change=0&save_image=0';
   chart.appendChild(fr);
   var tries=0;var iv=setInterval(function(){tries++;
     if(chart.querySelector('iframe')){clearInterval(iv);chartRetries=0;return;}
@@ -107,7 +116,7 @@ function loadChart(item){
   },4000);
 }
 function render(selectSymbol){
-  cards.innerHTML='';sel.innerHTML='';
+  cards.innerHTML='';selMenu.innerHTML='';
   all().forEach(function(item,idx){
     var isAdded=idx>=DEFAULTS.length;
     var d=document.createElement('div');d.className='ind';d.dataset.symbol=item.symbol;
@@ -129,7 +138,7 @@ function render(selectSymbol){
     else{sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",isTransparent:true,colorTheme:"dark",locale:"kr"});}
     q.firstChild.appendChild(sc);
     d.appendChild(head);d.appendChild(q);cards.appendChild(d);
-    var o=document.createElement('option');o.value=item.symbol;o.textContent=item.label;sel.appendChild(o);
+    var o=document.createElement('button');o.type='button';o.dataset.symbol=item.symbol;o.textContent=item.label;o.onclick=function(){selMenu.classList.remove('open');selBtn.setAttribute('aria-expanded','false');loadChart(item);};selMenu.appendChild(o);
   });
   addBtn.textContent=addBtn2.textContent=added.length>=MAX_ADD?'＋ 추가 (3/3)':'＋ 추가';
   count.textContent='추가 '+added.length+' / 최대 3개예요. 원하는 종목을 고르거나 입력해줘요.';
@@ -164,7 +173,8 @@ function addFromInput(){
 }
 document.getElementById('tickerGo').onclick=addFromInput;
 document.getElementById('tickerInput').addEventListener('keydown',function(e){if(e.key==='Enter')addFromInput();});
-sel.onchange=function(){var it=all().filter(function(x){return x.symbol===sel.value})[0];if(it)loadChart(it);};
+selBtn.onclick=function(e){e.stopPropagation();var open=selMenu.classList.toggle('open');selBtn.setAttribute('aria-expanded',open?'true':'false');};
+document.addEventListener('click',function(e){if(!e.target.closest('.selwrap')){selMenu.classList.remove('open');selBtn.setAttribute('aria-expanded','false');}});
 document.querySelectorAll('#intervals button').forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll('#intervals button').forEach(function(x){x.classList.remove('on')});
