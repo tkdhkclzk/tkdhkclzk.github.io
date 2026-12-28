@@ -53,7 +53,7 @@ select{background:#141417;color:#fff;border:1px solid #2c2c33;border-radius:10px
 <div class="intervals" id="intervals">
 <button data-interval="1" class="on">1분</button><button data-interval="5">5분</button><button data-interval="15">15분</button><button data-interval="30">30분</button><button data-interval="60">1시간</button><button data-interval="D">일봉</button>
 </div>
-<div id="chart"></div>
+<div id="chart"><p style="padding:20px;color:#aaa">차트 불러오는 중…</p></div>
 <p class="small" id="desc"></p>
 </section>
 
@@ -80,7 +80,7 @@ try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').slice(0,MAX_
 var cards=document.getElementById('cards'),chart=document.getElementById('chart'),desc=document.getElementById('desc');
 var picker=document.getElementById('picker'),count=document.getElementById('count'),addBtn=document.getElementById('addBtn');
 var sel=document.getElementById('symbolSelect');
-var currentItem=null,currentInterval='1';
+var currentItem=null,currentInterval='1',chartRetries=0;
 function all(){return DEFAULTS.concat(added);}
 function save(){try{localStorage.setItem('marketLiveAdded',JSON.stringify(added));}catch(e){}}
 function loadChart(item){
@@ -91,6 +91,10 @@ function loadChart(item){
   sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
   sc.innerHTML=JSON.stringify({autosize:true,symbol:item.symbol,interval:currentInterval,timezone:"Asia/Seoul",theme:"dark",style:"1",locale:"kr",allow_symbol_change:false,hide_side_toolbar:window.innerWidth<720,hide_top_toolbar:false,hide_legend:false,save_image:false,support_host:"https://www.tradingview.com"});
   chart.firstChild.appendChild(sc);
+  var tries=0;var iv=setInterval(function(){tries++;
+    if(chart.querySelector('iframe')){clearInterval(iv);chartRetries=0;return;}
+    if(tries>=3){clearInterval(iv);if(currentItem===item&&chartRetries<3){chartRetries++;loadChart(item);}}
+  },4000);
 }
 function render(selectSymbol){
   cards.innerHTML='';sel.innerHTML='';
