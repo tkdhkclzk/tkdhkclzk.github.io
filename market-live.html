@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>실시간 시장 스냅샷 | 지수·코인 차트 전환 — 히나 인사이트</title>
-<meta name="description" content="코스피·S&P500·나스닥·비트코인·이더리움·달러환율·금·유가를 버튼 하나로 전환하며 실시간 차트로 확인하세요.">
+<meta name="description" content="나스닥·S&P500·코스피·금·비트코인을 기본으로, 원하는 종목을 추가해 버튼 하나로 전환하며 실시간 차트로 확인하세요.">
 <link rel="canonical" href="https://tkdhkclzk.github.io/market-live.html">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b1220;color:#e8edf7;line-height:1.6}
@@ -16,6 +16,17 @@ h1{font-size:26px;margin:16px 0 4px}h1 span{color:#f5c518}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;-webkit-overflow-scrolling:touch}
 .tabs button{flex:0 0 auto;border:1px solid #2b3a5c;background:#121c33;color:#cfe0ff;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
 .tabs button.on{background:#f5c518;color:#111;font-weight:700;border-color:#f5c518}
+.tabs button.addbtn{border-style:dashed;color:#f5c518;font-weight:700}
+.tabs button.addbtn:disabled{opacity:.4}
+.tabs .x{margin-left:6px;opacity:.7;font-weight:700}
+.picker{display:none;background:#121c33;border:1px solid #24365e;border-radius:14px;padding:14px;margin:0 0 12px}
+.picker.open{display:block}
+.picker .row{display:flex;gap:8px;flex-wrap:wrap}
+.picker input{flex:1;min-width:180px;background:#0b1220;border:1px solid #2b3a5c;color:#e8edf7;border-radius:10px;padding:11px 13px;font-size:16px}
+.picker .go{background:#f5c518;color:#111;font-weight:800;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.presets button{border:1px solid #2b3a5c;background:#0b1220;color:#cfe0ff;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}
+.count{font-size:13px;color:#93a5c4;margin:8px 0 0}
 .card{background:#121c33;border:1px solid #24365e;border-radius:14px;padding:14px;margin:14px 0}
 #chart{height:min(78vh,720px);min-height:520px}
 .toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 10px}
@@ -46,10 +57,15 @@ a{color:#7db4ff}
 <!-- 실시간 티커 테이프 -->
 <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
 <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-{"symbols":[{"proName":"AMEX:EWY","title":"한국(EWY)"},{"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},{"proName":"FOREXCOM:NSXUSD","title":"나스닥"},{"proName":"BITSTAMP:BTCUSD","title":"비트코인"},{"proName":"BITSTAMP:ETHUSD","title":"이더리움"},{"proName":"FX_IDC:USDKRW","title":"달러/원"},{"proName":"TVC:GOLD","title":"금"},{"proName":"TVC:USOIL","title":"유가"}],"showSymbolLogo":true,"colorTheme":"dark","isTransparent":true,"displayMode":"adaptive","locale":"kr"}
+{"symbols":[{"proName":"FOREXCOM:NSXUSD","title":"나스닥"},{"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},{"proName":"KRX:KOSPI","title":"코스피"},{"proName":"TVC:GOLD","title":"금"},{"proName":"BITSTAMP:BTCUSD","title":"비트코인"}],"showSymbolLogo":true,"colorTheme":"dark","isTransparent":true,"displayMode":"adaptive","locale":"kr"}
 </script></div>
 
 <div class="tabs" id="tabs"></div>
+<div class="picker" id="picker">
+<div class="row"><input id="tickerInput" placeholder="종목 입력 예: NVDA, AAPL, 005930, KRX:000660" autocomplete="off"><button class="go" id="tickerGo" type="button">추가</button></div>
+<p class="count" id="count"></p>
+<div class="presets" id="presets"></div>
+</div>
 
 <div class="card" id="chartCard">
 <div class="toolbar">
@@ -67,42 +83,108 @@ a{color:#7db4ff}
 <div class="grid" id="minis"></div>
 </div>
 
-<p class="small">데이터는 TradingView 위젯으로 실시간 표시돼요. 한국 지수는 미국 상장 한국 ETF(EWY)로 표시합니다. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
+<p class="small">데이터는 TradingView 위젯으로 실시간 표시돼요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
 <p><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
 
 <script>
-var ITEMS=[
- {label:"🇰🇷 한국(EWY)",symbol:"AMEX:EWY",desc:"한국 시장 흐름을 미국 상장 ETF로 봐요. 코스피 방향과 비슷하게 움직여요."},
- {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
+var DEFAULTS=[
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
- {label:"다우",symbol:"FOREXCOM:DJI",desc:"미국 우량주 30개 지수."},
- {label:"닛케이",symbol:"INDEX:NKY",desc:"일본 대표 지수."},
- {label:"₿ 비트코인",symbol:"BITSTAMP:BTCUSD",desc:"비트코인 달러 가격. 24시간 움직여요."},
- {label:"이더리움",symbol:"BITSTAMP:ETHUSD",desc:"이더리움 달러 가격."},
- {label:"리플",symbol:"BITSTAMP:XRPUSD",desc:"리플(XRP) 달러 가격."},
- {label:"솔라나",symbol:"BINANCE:SOLUSDT",desc:"솔라나 달러 가격."},
- {label:"달러/원",symbol:"FX_IDC:USDKRW",desc:"1달러가 몇 원인지. 오르면 원화 약세예요."},
+ {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
+ {label:"코스피",symbol:"KRX:KOSPI",desc:"한국 대표 지수 코스피예요."},
  {label:"금",symbol:"TVC:GOLD",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
- {label:"유가",symbol:"TVC:USOIL",desc:"미국 원유(WTI) 가격."}
+ {label:"₿ 비트코인",symbol:"BITSTAMP:BTCUSD",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
+var PRESETS=[
+ {label:"삼성전자",symbol:"KRX:005930"},{label:"SK하이닉스",symbol:"KRX:000660"},
+ {label:"코스닥",symbol:"KRX:KOSDAQ"},{label:"엔비디아",symbol:"NASDAQ:NVDA"},
+ {label:"애플",symbol:"NASDAQ:AAPL"},{label:"테슬라",symbol:"NASDAQ:TSLA"},
+ {label:"마이크로소프트",symbol:"NASDAQ:MSFT"},{label:"아마존",symbol:"NASDAQ:AMZN"},
+ {label:"메타",symbol:"NASDAQ:META"},{label:"이더리움",symbol:"BITSTAMP:ETHUSD"},
+ {label:"달러/원",symbol:"FX_IDC:USDKRW"},{label:"유가",symbol:"TVC:USOIL"}
+];
+var MAX=7;
+var added=[];
+try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').slice(0,MAX-DEFAULTS.length);}catch(e){added=[];}
 var tabs=document.getElementById('tabs'),chart=document.getElementById('chart'),desc=document.getElementById('desc');
+var picker=document.getElementById('picker'),count=document.getElementById('count');
 var currentItem=null,currentBtn=null,currentInterval='1';
+function save(){try{localStorage.setItem('marketLiveAdded',JSON.stringify(added));}catch(e){}}
 function loadChart(item,btn){
   currentItem=item;currentBtn=btn;
   tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});
-  btn.classList.add('on');desc.textContent=item.desc;
+  if(btn)btn.classList.add('on');desc.textContent=item.desc||item.label+' 실시간 차트예요.';
   chart.innerHTML='<div class="tradingview-widget-container" style="height:100%"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>';
-  var s=document.createElement('script');s.type='text/javascript';s.async=true;
-  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  s.innerHTML=JSON.stringify({autosize:true,symbol:item.symbol,interval:currentInterval,timezone:"Asia/Seoul",theme:"dark",style:"1",locale:"kr",allow_symbol_change:true,hide_side_toolbar:window.innerWidth<720,hide_top_toolbar:false,hide_legend:false,save_image:false,support_host:"https://www.tradingview.com"});
-  chart.firstChild.appendChild(s);
+  var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
+  sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.innerHTML=JSON.stringify({autosize:true,symbol:item.symbol,interval:currentInterval,timezone:"Asia/Seoul",theme:"dark",style:"1",locale:"kr",allow_symbol_change:true,hide_side_toolbar:window.innerWidth<720,hide_top_toolbar:false,hide_legend:false,save_image:false,support_host:"https://www.tradingview.com"});
+  chart.firstChild.appendChild(sc);
 }
-ITEMS.forEach(function(item,i){
-  var b=document.createElement('button');b.textContent=item.label;
-  b.onclick=function(){loadChart(item,b)};tabs.appendChild(b);
-  if(i===0)loadChart(item,b);
+function renderTabs(selectSymbol){
+  tabs.innerHTML='';
+  var all=DEFAULTS.concat(added);
+  // 기본 5개 먼저
+  DEFAULTS.forEach(function(item){
+    var b=document.createElement('button');b.textContent=item.label;b.dataset.symbol=item.symbol;
+    b.onclick=function(){loadChart(item,b)};tabs.appendChild(b);
+  });
+  // 추가 버튼, 그 옆에 추가한 종목 순서대로 (첫 번째 추가 종목이 바로 옆)
+  var addBtn=document.createElement('button');addBtn.className='addbtn';
+  addBtn.textContent=all.length>=MAX?'＋ 최대 7개':'＋ 추가';
+  addBtn.disabled=all.length>=MAX;
+  addBtn.onclick=function(){picker.classList.toggle('open');updateCount();};
+  tabs.appendChild(addBtn);
+  added.forEach(function(item,idx){
+    var b=document.createElement('button');b.dataset.symbol=item.symbol;
+    b.innerHTML=item.label+'<span class="x" title="빼기">×</span>';
+    b.onclick=function(e){
+      if(e.target.classList.contains('x')){added.splice(idx,1);save();renderTabs(currentItem&&currentItem.symbol!==item.symbol?currentItem.symbol:null);renderMinis();return;}
+      loadChart(item,b);
+    };
+    tabs.appendChild(b);
+  });
+  count.textContent='지금 '+all.length+' / 최대 '+MAX+'개 표시 중이에요. 추가한 종목은 ×를 눌러 뺄 수 있어요.';
+  var target=null;
+  tabs.querySelectorAll('button[data-symbol]').forEach(function(b){if(b.dataset.symbol===selectSymbol)target=b;});
+  if(target){var it=all.filter(function(x){return x.symbol===selectSymbol})[0];loadChart(it,target);}
+  else if(!currentItem){loadChart(DEFAULTS[0],tabs.querySelector('button'));}
+  else{tabs.querySelectorAll('button').forEach(function(b){if(b.dataset.symbol===currentItem.symbol)b.classList.add('on')});}
+}
+function updateCount(){count.textContent='지금 '+(DEFAULTS.length+added.length)+' / 최대 '+MAX+'개 표시 중이에요.';}
+function addItem(item){
+  var all=DEFAULTS.concat(added);
+  if(all.some(function(x){return x.symbol===item.symbol})){renderTabs(item.symbol);picker.classList.remove('open');return;}
+  if(all.length>=MAX){alert('최대 7개까지만 표시돼요. 추가한 종목의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
+  added.push(item);save();picker.classList.remove('open');renderTabs(item.symbol);renderMinis();
+}
+var presets=document.getElementById('presets');
+PRESETS.forEach(function(item){
+  var b=document.createElement('button');b.textContent='＋ '+item.label;
+  b.onclick=function(){addItem({label:item.label,symbol:item.symbol,desc:item.label+' 실시간 차트예요.'})};
+  presets.appendChild(b);
 });
+function addFromInput(){
+  var v=document.getElementById('tickerInput').value.trim().toUpperCase();
+  if(!v)return;
+  var symbol=v.indexOf(':')>=0?v:(/^[0-9]{6}$/.test(v)?'KRX:'+v:'NASDAQ:'+v);
+  var label=v.indexOf(':')>=0?v.split(':')[1]:v;
+  document.getElementById('tickerInput').value='';
+  addItem({label:label,symbol:symbol,desc:label+' 실시간 차트예요.'});
+}
+document.getElementById('tickerGo').onclick=addFromInput;
+document.getElementById('tickerInput').addEventListener('keydown',function(e){if(e.key==='Enter')addFromInput();});
+function renderMinis(){
+  var minis=document.getElementById('minis');minis.innerHTML='';
+  DEFAULTS.concat(added).forEach(function(item){
+    var d=document.createElement('div');
+    d.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+    var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
+    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
+    sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",height:180,locale:"kr",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false});
+    d.firstChild.appendChild(sc);minis.appendChild(d);
+  });
+}
+renderTabs(null);renderMinis();
 document.querySelectorAll('#intervals button').forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll('#intervals button').forEach(function(x){x.classList.remove('on')});
@@ -116,15 +198,6 @@ document.getElementById('fullBtn').onclick=function(){
   else if(card.requestFullscreen){card.requestFullscreen().then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}).catch(function(){card.scrollIntoView();});}
   else{card.scrollIntoView();}
 };
-var minis=document.getElementById('minis');
-ITEMS.slice(0,8).forEach(function(item){
-  var d=document.createElement('div');
-  d.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
-  var s=document.createElement('script');s.type='text/javascript';s.async=true;
-  s.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
-  s.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",height:180,locale:"kr",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false});
-  d.firstChild.appendChild(s);minis.appendChild(d);
-});
 </script>
 </body>
 </html>
