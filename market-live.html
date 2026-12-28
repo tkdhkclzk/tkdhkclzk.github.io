@@ -36,6 +36,8 @@ h1{font-size:26px;margin:16px 0 4px}h1 span{color:#f5c518}
 .fullbtn{background:#e63946;color:#fff;font-weight:800;border-color:#e63946}
 #chartCard:fullscreen{background:#0b1220;padding:8px}
 #chartCard.pseudo-full{position:fixed;inset:0;z-index:9999;background:#0b1220;padding:8px;margin:0;border-radius:0;overflow:auto}
+#chartCard:fullscreen .toolbar,#chartCard.pseudo-full .toolbar{position:sticky;top:0;z-index:10000;background:#0b1220;padding:6px 0}
+#chartCard:fullscreen .fullbtn,#chartCard.pseudo-full .fullbtn{position:relative;z-index:10001;min-height:44px}
 #chartCard.pseudo-full #chart{height:calc(100dvh - 92px);min-height:0}
 #chartCard:fullscreen #chart{height:calc(100vh - 92px);min-height:0}
 @media(max-width:640px){.wrap{padding:6px}h1{font-size:21px}.card{padding:6px;border-radius:10px;margin:8px 0}#chart{height:72svh;min-height:480px}.tabs button{padding:9px 13px;font-size:14px}nav a{padding:6px 10px;font-size:13px}}
@@ -196,16 +198,48 @@ document.querySelectorAll('#intervals button').forEach(function(b){
     if(currentItem&&currentBtn)loadChart(currentItem,currentBtn);
   };
 });
-document.getElementById('fullBtn').onclick=function(){
-  var card=document.getElementById('chartCard'),btn=this;
+var isFull=false;
+(function(){
+  var card=document.getElementById('chartCard'),btn=document.getElementById('fullBtn');
   function reload(){setTimeout(function(){if(currentItem)loadChart(currentItem,currentBtn);},350);}
-  if(card.classList.contains('pseudo-full')){card.classList.remove('pseudo-full');document.body.style.overflow='';btn.textContent='⛶ 전체화면';reload();return;}
-  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);btn.textContent='⛶ 전체화면';reload();return;}
-  var req=card.requestFullscreen||card.webkitRequestFullscreen;
-  function pseudo(){card.classList.add('pseudo-full');document.body.style.overflow='hidden';btn.textContent='✕ 전체화면 닫기';reload();}
-  if(req){try{var r=req.call(card);if(r&&r.then){r.then(function(){btn.textContent='✕ 전체화면 닫기';if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});reload();}).catch(pseudo);}else{btn.textContent='✕ 전체화면 닫기';reload();}}catch(e){pseudo();}}
-  else{pseudo();}
-};
+  function sync(){
+    isFull=card.classList.contains('pseudo-full')||!!(document.fullscreenElement||document.webkitFullscreenElement);
+    btn.textContent=isFull?'✕ 원래 화면으로':'⛶ 전체화면';
+    btn.setAttribute('aria-pressed',isFull?'true':'false');
+  }
+  function exitFull(){
+    // 두 번째 누름: 어떤 방식(네이티브/유사 전체화면)이든 무조건 원래 화면으로
+    card.classList.remove('pseudo-full');
+    document.body.style.overflow='';
+    if(screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(e){}}
+    var exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if((document.fullscreenElement||document.webkitFullscreenElement)&&exit){
+      try{var p=exit.call(document);if(p&&p.catch)p.catch(function(){});}catch(e){}
+    }
+    isFull=false;sync();reload();
+  }
+  function enterFull(){
+    var req=card.requestFullscreen||card.webkitRequestFullscreen;
+    function pseudo(){card.classList.add('pseudo-full');document.body.style.overflow='hidden';isFull=true;sync();reload();}
+    if(req){
+      try{
+        var r=req.call(card);
+        if(r&&r.then){
+          r.then(function(){isFull=true;sync();if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});reload();}).catch(pseudo);
+        }else{isFull=true;sync();reload();}
+      }catch(e){pseudo();}
+    }else{pseudo();}
+  }
+  btn.addEventListener('click',function(){
+    // 상태 변수와 실제 DOM 둘 다 확인해서 토글이 어긋나지 않게
+    var nowFull=isFull||card.classList.contains('pseudo-full')||!!(document.fullscreenElement||document.webkitFullscreenElement);
+    if(nowFull){exitFull();}else{enterFull();}
+  });
+  // Esc·스와이프 등으로 빠져나온 경우에도 버튼 글자를 원래대로 맞춤
+  document.addEventListener('fullscreenchange',function(){sync();reload();});
+  document.addEventListener('webkitfullscreenchange',function(){sync();reload();});
+  sync();
+})();
 </script>
 </body>
 </html>
