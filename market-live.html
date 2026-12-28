@@ -2,7 +2,7 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>실시간 시장 지표·차트 — 히나 인사이트</title>
-<meta name="description" content="나스닥·나스닥 선물·S&P 500·코스피·금·비트코인 시장 지표와 실시간 차트를 한 화면에서 확인하세요.">
+<meta name="description" content="나스닥 선물·나스닥·S&P 500·코스피·금·비트코인 시장 지표와 실시간 차트를 한 화면에서 확인하세요.">
 <link rel="canonical" href="https://tkdhkclzk.github.io/market-live.html">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0c;color:#f2f2f5;line-height:1.5}
@@ -74,22 +74,22 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 </section>
 
 <section class="panel">
-<div class="panel-head"><h2>차트</h2><div style="display:flex;gap:6px;align-items:center;min-width:0"><div class="selwrap"><button class="selbtn" id="symbolBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="symbolLabel">나스닥</span><span class="chev">▾</span></button><div class="selmenu" id="symbolMenu" role="listbox"></div></div><button class="addbtn" id="addBtn2" type="button">＋ 추가</button></div></div>
+<div class="panel-head"><h2>차트</h2><div style="display:flex;gap:6px;align-items:center;min-width:0"><div class="selwrap"><button class="selbtn" id="symbolBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="symbolLabel">나스닥 선물</span><span class="chev">▾</span></button><div class="selmenu" id="symbolMenu" role="listbox"></div></div><button class="addbtn" id="addBtn2" type="button">＋ 추가</button></div></div>
 <div class="intervals" id="intervals">
 <button data-interval="1" class="on">1분</button><button data-interval="5">5분</button><button data-interval="15">15분</button><button data-interval="30">30분</button><button data-interval="60">1시간</button><button data-interval="D">일봉</button>
 </div>
-<div id="chart"><p style="padding:20px;color:#aaa">차트 불러오는 중…</p></div>
+<div style="position:relative"><div id="chart"><p style="padding:20px;color:#aaa">차트 불러오는 중…</p></div><div id="marketBadge" style="display:none;position:absolute;top:8px;left:8px;z-index:5;background:rgba(0,0,0,.72);color:#ffd75e;border:1px solid rgba(255,215,94,.45);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;pointer-events:none">아직 개장 전이거나 거래가 멈춰 있어요</div></div>
 <p class="small" id="desc"></p>
 <p class="small">차트가 오래 비어 있으면 <button type="button" id="chartReload" style="background:#26262e;color:#fff;border:1px solid #3a3a44;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px">차트 다시 불러오기</button></p>
 </section>
 
-<p class="small">카드 숫자는 20초마다 갱신되고 차트는 TradingView 위젯으로 표시돼요. 코스피는 일봉이며, 일부 선물·지수는 거래소 정책상 지연될 수 있어요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
+<p class="small">카드 숫자는 20초마다 갱신되고 차트는 1분봉부터 실시간으로 움직여요. 나스닥 선물 카드 숫자는 실제 선물 가격이고 차트는 같은 흐름의 나스닥100 차트예요. 코스피는 일봉이며, 가격이 90초 넘게 안 움직이면 차트 위에 개장 전 문구가 작게 떠요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
 <p class="small"><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
 <script>
 var DEFAULTS=[
+ {label:"나스닥 선물",symbol:"CME_MINI:NQ1!",scan:"CME_MINI:NQ1!",chartSymbol:"FX:NAS100",icon:"indices/nasdaq-100",desc:"카드 숫자는 실제 나스닥100 E-mini 선물(NQ) 가격이에요. 선물 차트는 거래소 정책상 무료 위젯에서 막혀서, 차트는 선물과 같은 흐름으로 24시간 움직이는 나스닥100 차트로 보여줘요. 그래서 차트 숫자는 카드보다 조금 낮을 수 있어요."},
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",scan:"NASDAQ:NDX",icon:"indices/nasdaq-100",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
- {label:"나스닥 선물",symbol:"CME_MINI:NQ1!",scan:"CME_MINI:NQ1!",icon:"indices/nasdaq-100",desc:"나스닥100 E-mini 선물(NQ)이에요. 미국 장 시작 전 흐름을 먼저 봐요. 거래소 정책상 지연될 수 있어요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",scan:"SP:SPX",icon:"indices/s-and-p-500",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
  {label:"코스피",symbol:"INDEX:KSIC",scan:"KRX:KOSPI",taegeuk:true,desc:"한국 대표 지수 코스피예요. 5,000대 포인트로 표시되고, 차트는 일봉으로 자동 전환돼요."},
  {label:"국제 금",symbol:"TVC:GOLD",scan:"TVC:GOLD",icon:"metal/gold",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
@@ -114,11 +114,11 @@ function loadChart(item){
   currentItem=item;selLabel.textContent=item.label;selMenu.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.symbol===item.symbol);});
   var effInterval=currentInterval;
   if(item.symbol==='INDEX:KSIC'){effInterval='D';currentInterval='D';document.querySelectorAll('#intervals button').forEach(function(x){x.classList.toggle('on',x.dataset.interval==='D');x.disabled=x.dataset.interval!=='D';x.style.opacity=x.dataset.interval==='D'?'1':'.35';});}
-  else{document.querySelectorAll('#intervals button').forEach(function(x){x.disabled=false;x.style.opacity='1';});}desc.textContent=item.desc||item.label+' 실시간 차트예요.';
+  else{document.querySelectorAll('#intervals button').forEach(function(x){x.disabled=false;x.style.opacity='1';});}desc.textContent=item.desc||item.label+' 실시간 차트예요.';setTimeout(updateBadge,0);
   cards.querySelectorAll('.ind').forEach(function(c){c.classList.toggle('on',c.dataset.symbol===item.symbol);});
   chart.innerHTML='<p style="padding:24px 20px;color:#aaa;text-align:center">차트 불러오는 중…</p>';
   var fr=document.createElement('iframe');fr.title='실시간 차트';fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000';fr.onload=function(){var ph=chart.querySelector('p');if(ph)ph.style.visibility='hidden';};fr.setAttribute('allowfullscreen','');
-  fr.src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(item.symbol)+'&interval='+encodeURIComponent(effInterval)+'&theme=dark&style=1&locale=kr&timezone=Asia%2FSeoul&hide_side_toolbar=1&hide_top_toolbar=1&hide_volume=1&withdateranges=0&details=0&hotlist=0&calendar=0&show_popup_button=0&allow_symbol_change=0&save_image=0';
+  fr.src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(item.chartSymbol||item.symbol)+'&interval='+encodeURIComponent(effInterval)+'&theme=dark&style=1&locale=kr&timezone=Asia%2FSeoul&hide_side_toolbar=1&hide_top_toolbar=1&hide_volume=1&withdateranges=0&details=0&hotlist=0&calendar=0&show_popup_button=0&allow_symbol_change=0&save_image=0';
   chart.appendChild(fr);
   var tries=0;var iv=setInterval(function(){tries++;
     if(chart.querySelector('iframe')){clearInterval(iv);chartRetries=0;return;}
@@ -153,7 +153,9 @@ function render(selectSymbol){
   var target=all().filter(function(x){return x.symbol===selectSymbol})[0]||currentItem||DEFAULTS[0];
   loadChart(target);fetchQuotes();
 }
-var quoteTimer=null;
+var quoteTimer=null;var quoteState={};
+function updateBadge(){var b=document.getElementById('marketBadge');if(!b||!currentItem)return;var scan=currentItem.scan||currentItem.symbol;var st=quoteState[scan];var now=Date.now();var still=st&&((st.lastMove&&now-st.lastMove>90000)||(!st.lastMove&&now-st.firstSeen>90000));b.style.display=still?'block':'none';}
+setInterval(updateBadge,10000);
 function fmtPrice(v){return v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fetchQuotes(){
   all().forEach(function(item){
@@ -161,6 +163,7 @@ function fetchQuotes(){
     fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(scan)+'&fields=close,change,change_abs,logoid')
     .then(function(r){return r.json();}).then(function(j){
       if(!j||typeof j.close!=='number')return;
+      var _st=quoteState[scan]||(quoteState[scan]={firstSeen:Date.now(),lastMove:0,lastClose:null});if(_st.lastClose!==null&&j.close!==_st.lastClose)_st.lastMove=Date.now();_st.lastClose=j.close;updateBadge();
       document.querySelectorAll('[data-price="'+scan+'"]').forEach(function(el){el.textContent=fmtPrice(j.close);});
       document.querySelectorAll('[data-chg="'+scan+'"]').forEach(function(el){
         var up=j.change>0,down=j.change<0;
