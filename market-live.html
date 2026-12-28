@@ -1,177 +1,144 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>실시간 시장 스냅샷 | 지수·코인 차트 전환 — 히나 인사이트</title>
-<meta name="description" content="나스닥·S&P500·코스피·금·비트코인을 기본으로, 원하는 종목을 추가해 버튼 하나로 전환하며 실시간 차트로 확인하세요.">
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>실시간 시장 지표·차트 — 히나 인사이트</title>
+<meta name="description" content="나스닥·S&P 500·코스피·금·비트코인 시장 지표와 실시간 차트를 한 화면에서 확인하세요.">
 <link rel="canonical" href="https://tkdhkclzk.github.io/market-live.html">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b1220;color:#e8edf7;line-height:1.6}
-.wrap{max-width:1180px;margin:auto;padding:10px}
-nav a{padding:8px 13px;border:1px solid #2b3a5c;border-radius:999px;text-decoration:none;color:#cfe0ff;background:#121c33;display:inline-block;margin:3px;font-size:14px}
-nav a.on{background:#f5c518;color:#111;font-weight:700}
-h1{font-size:26px;margin:16px 0 4px}h1 span{color:#f5c518}
-.sub{color:#93a5c4;font-size:14px;margin:0 0 12px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;-webkit-overflow-scrolling:touch}
-.tabs button{flex:0 0 auto;border:1px solid #2b3a5c;background:#121c33;color:#cfe0ff;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
-.tabs button.on{background:#f5c518;color:#111;font-weight:700;border-color:#f5c518}
-.tabs button.addbtn{background:#f5c518;color:#111;font-weight:900;border-color:#f5c518;box-shadow:0 0 0 2px rgba(245,197,24,.25)}
-.tabs button.addbtn:disabled{opacity:.4}
-.tabs .x{margin-left:6px;opacity:.7;font-weight:700}
-.picker{display:none;background:#121c33;border:1px solid #24365e;border-radius:14px;padding:14px;margin:0 0 12px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0c;color:#f2f2f5;line-height:1.5}
+.wrap{max-width:980px;margin:auto;padding:10px 10px 28px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;padding:8px 14px;border:1px solid #26262c;border-radius:999px;text-decoration:none;color:#d7d7de;background:#141417;font-size:14px}nav a.on{background:#f5c518;color:#111;font-weight:800;border-color:#f5c518}
+.panel{background:#111114;border:1px solid #232329;border-radius:16px;padding:14px;margin:0 0 12px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.panel-head h2{font-size:17px;margin:0;font-weight:700}
+.addbtn{background:#f5c518;color:#111;border:0;border-radius:999px;padding:8px 15px;font-size:14px;font-weight:900;cursor:pointer}
+.addbtn:disabled{opacity:.45}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ind{background:#0a0a0c;border:1px solid #232329;border-radius:12px;overflow:hidden;min-width:0}
+.ind.on{border-color:#f5c518;box-shadow:0 0 0 1px #f5c518}
+.ind-head{width:100%;display:flex;align-items:center;gap:6px;background:none;border:0;color:#c9c9d1;font-size:13px;padding:9px 10px 0;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex:0 0 auto}
+.ind-head .nm{overflow:hidden;text-overflow:ellipsis}
+.ind-head .x{margin-left:auto;color:#8b8b95;font-size:15px;padding:0 2px}
+.ind .q{height:74px;overflow:hidden}
+.picker{display:none;background:#0a0a0c;border:1px solid #232329;border-radius:12px;padding:12px;margin-bottom:12px}
 .picker.open{display:block}
-.picker .row{display:flex;gap:8px;flex-wrap:wrap}
-.picker input{flex:1;min-width:180px;background:#0b1220;border:1px solid #2b3a5c;color:#e8edf7;border-radius:10px;padding:11px 13px;font-size:16px}
-.picker .go{background:#f5c518;color:#111;font-weight:800;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer}
-.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
-.presets button{border:1px solid #2b3a5c;background:#0b1220;color:#cfe0ff;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}
-.count{font-size:13px;color:#93a5c4;margin:8px 0 0}
-.card{background:#121c33;border:1px solid #24365e;border-radius:14px;padding:14px;margin:14px 0}
-#chart{height:min(78vh,720px);min-height:520px}
-.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 10px}
-.intervals{display:flex;gap:6px;overflow-x:auto}
-.intervals button,.fullbtn{border:1px solid #2b3a5c;background:#0b1220;color:#cfe0ff;border-radius:999px;padding:9px 14px;font-size:15px;cursor:pointer;white-space:nowrap}
+.picker .row{display:flex;gap:8px}.picker input{flex:1;min-width:0;background:#141417;border:1px solid #2c2c33;color:#fff;border-radius:10px;padding:11px 12px;font-size:16px}
+.picker .go{background:#f5c518;color:#111;font-weight:800;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.presets button{border:1px solid #2c2c33;background:#141417;color:#d7d7de;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.count{font-size:12px;color:#8b8b95;margin:8px 0 0}
+select{background:#141417;color:#fff;border:1px solid #2c2c33;border-radius:10px;padding:9px 10px;font-size:15px;max-width:55%}
+.intervals{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.intervals button{border:1px solid #2c2c33;background:#0a0a0c;color:#d7d7de;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
 .intervals button.on{background:#f5c518;color:#111;font-weight:800;border-color:#f5c518}
-.fullbtn{background:#e63946;color:#fff;font-weight:800;border-color:#e63946}
-#chartCard:fullscreen{background:#0b1220;padding:8px}
-#chartCard.pseudo-full{position:fixed;inset:0;z-index:9999;background:#0b1220;padding:8px;margin:0;border-radius:0;overflow:auto}
-#chartCard:fullscreen .toolbar,#chartCard.pseudo-full .toolbar{position:sticky;top:0;z-index:10000;background:#0b1220;padding:6px 0}
-#chartCard:fullscreen .fullbtn,#chartCard.pseudo-full .fullbtn{position:relative;z-index:10001;min-height:44px}
-#chartCard.pseudo-full #chart{height:calc(100dvh - 92px);min-height:0}
-#chartCard:fullscreen #chart{height:calc(100vh - 92px);min-height:0}
-@media(max-width:640px){.wrap{padding:6px}h1{font-size:21px}.card{padding:6px;border-radius:10px;margin:8px 0}#chart{height:72svh;min-height:480px}.tabs button{padding:9px 13px;font-size:14px}nav a{padding:6px 10px;font-size:13px}}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.small{font-size:13px;color:#93a5c4}
-a{color:#7db4ff}
-</style>
-</head>
-<body>
+#chart{height:min(68vh,640px);min-height:500px;border-radius:12px;overflow:hidden;background:#000}
+.small{font-size:13px;color:#8b8b95}.small a{color:#7db4ff}
+@media(max-width:640px){.wrap{padding:8px 8px 24px}.panel{padding:11px;border-radius:14px}.cards{grid-template-columns:repeat(2,1fr)}#chart{height:62svh;min-height:470px}.ind .q{height:72px}}
+</style></head><body>
 <div class="wrap">
-<nav>
-<a href="/">🏠 홈</a>
-<a href="/markets.html">📈 아침 시장</a>
-<a class="on" href="/market-live.html">🔴 실시간 차트</a>
-<a href="/markets-en.html">🇺🇸 Markets EN</a>
-</nav>
+<nav><a href="/">🏠 홈</a><a href="/markets.html">📈 아침 시장</a><a class="on" href="/market-live.html">🔴 실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a></nav>
 
-<h1>실시간 시장 <span>스냅샷</span></h1>
-<p class="sub">기본 1분봉 실시간 차트예요. 전체화면을 누르고 가로로 돌리면 더 크게 보여요.</p>
-
-<!-- 실시간 티커 테이프 -->
-<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
-<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-{"symbols":[{"proName":"FOREXCOM:NSXUSD","title":"나스닥"},{"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},{"proName":"KRX:KOSPI","title":"코스피"},{"proName":"TVC:GOLD","title":"금"},{"proName":"BITSTAMP:BTCUSD","title":"비트코인"}],"showSymbolLogo":true,"colorTheme":"dark","isTransparent":true,"displayMode":"adaptive","locale":"kr"}
-</script></div>
-
-<div class="tabs" id="tabs"></div>
+<section class="panel">
+<div class="panel-head"><h2>시장 지표</h2><button class="addbtn" id="addBtn" type="button">＋ 추가</button></div>
 <div class="picker" id="picker">
-<div class="row"><input id="tickerInput" placeholder="종목 입력 예: NVDA, AAPL, 005930, KRX:000660" autocomplete="off"><button class="go" id="tickerGo" type="button">추가</button></div>
-<p class="count" id="count"></p>
-<div class="presets" id="presets"></div>
+<div class="row"><input id="tickerInput" placeholder="종목 입력 예: NVDA, 005930" autocomplete="off"><button class="go" id="tickerGo" type="button">추가</button></div>
+<p class="count" id="count"></p><div class="presets" id="presets"></div>
 </div>
+<div class="cards" id="cards"></div>
+<p class="count">카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 5개 + 추가 최대 3개.</p>
+</section>
 
-<div class="card" id="chartCard">
-<div class="toolbar">
+<section class="panel">
+<div class="panel-head"><h2>차트</h2><select id="symbolSelect" aria-label="차트 종목 선택"></select></div>
 <div class="intervals" id="intervals">
-<button data-interval="1" class="on">1분</button><button data-interval="5">5분</button><button data-interval="15">15분</button><button data-interval="60">1시간</button><button data-interval="D">일봉</button>
-</div>
-<button class="fullbtn" id="fullBtn" type="button">⛶ 전체화면</button>
+<button data-interval="1" class="on">1분</button><button data-interval="5">5분</button><button data-interval="15">15분</button><button data-interval="30">30분</button><button data-interval="60">1시간</button><button data-interval="D">일봉</button>
 </div>
 <div id="chart"></div>
 <p class="small" id="desc"></p>
-</div>
-
-<div class="card">
-<h2 style="margin-top:0;font-size:18px">한눈에 보기</h2>
-<div class="grid" id="minis"></div>
-</div>
+</section>
 
 <p class="small">데이터는 TradingView 위젯으로 실시간 표시돼요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
-<p><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
+<p class="small"><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
-
 <script>
 var DEFAULTS=[
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
  {label:"코스피",symbol:"KRX:KOSPI",desc:"한국 대표 지수 코스피예요."},
- {label:"금",symbol:"TVC:GOLD",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
- {label:"₿ 비트코인",symbol:"BITSTAMP:BTCUSD",desc:"비트코인 달러 가격. 24시간 움직여요."}
+ {label:"국제 금",symbol:"TVC:GOLD",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
+ {label:"비트코인",symbol:"BITSTAMP:BTCUSD",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
 var PRESETS=[
  {label:"삼성전자",symbol:"KRX:005930"},{label:"SK하이닉스",symbol:"KRX:000660"},
- {label:"코스닥",symbol:"KRX:KOSDAQ"},{label:"엔비디아",symbol:"NASDAQ:NVDA"},
- {label:"애플",symbol:"NASDAQ:AAPL"},{label:"테슬라",symbol:"NASDAQ:TSLA"},
- {label:"마이크로소프트",symbol:"NASDAQ:MSFT"},{label:"아마존",symbol:"NASDAQ:AMZN"},
- {label:"메타",symbol:"NASDAQ:META"},{label:"이더리움",symbol:"BITSTAMP:ETHUSD"},
- {label:"달러/원",symbol:"FX_IDC:USDKRW"},{label:"유가",symbol:"TVC:USOIL"}
+ {label:"코스닥",symbol:"KRX:KOSDAQ"},{label:"달러/원",symbol:"FX_IDC:USDKRW"},
+ {label:"엔비디아",symbol:"NASDAQ:NVDA"},{label:"애플",symbol:"NASDAQ:AAPL"},
+ {label:"테슬라",symbol:"NASDAQ:TSLA"},{label:"이더리움",symbol:"BITSTAMP:ETHUSD"},
+ {label:"WTI 원유",symbol:"TVC:USOIL"}
 ];
-var MAX_ADD=3;var MAX=DEFAULTS.length+MAX_ADD;
-var added=[];
+var MAX_ADD=3,added=[];
 try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').slice(0,MAX_ADD);}catch(e){added=[];}
-var tabs=document.getElementById('tabs'),chart=document.getElementById('chart'),desc=document.getElementById('desc');
-var picker=document.getElementById('picker'),count=document.getElementById('count');
-var currentItem=null,currentBtn=null,currentInterval='1';
+var cards=document.getElementById('cards'),chart=document.getElementById('chart'),desc=document.getElementById('desc');
+var picker=document.getElementById('picker'),count=document.getElementById('count'),addBtn=document.getElementById('addBtn');
+var sel=document.getElementById('symbolSelect');
+var currentItem=null,currentInterval='1';
+function all(){return DEFAULTS.concat(added);}
 function save(){try{localStorage.setItem('marketLiveAdded',JSON.stringify(added));}catch(e){}}
-function loadChart(item,btn){
-  currentItem=item;currentBtn=btn;
-  tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});
-  if(btn)btn.classList.add('on');desc.textContent=item.desc||item.label+' 실시간 차트예요.';
+function loadChart(item){
+  currentItem=item;sel.value=item.symbol;desc.textContent=item.desc||item.label+' 실시간 차트예요.';
+  cards.querySelectorAll('.ind').forEach(function(c){c.classList.toggle('on',c.dataset.symbol===item.symbol);});
   chart.innerHTML='<div class="tradingview-widget-container" style="height:100%"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>';
   var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
   sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
   sc.innerHTML=JSON.stringify({autosize:true,symbol:item.symbol,interval:currentInterval,timezone:"Asia/Seoul",theme:"dark",style:"1",locale:"kr",allow_symbol_change:false,hide_side_toolbar:window.innerWidth<720,hide_top_toolbar:false,hide_legend:false,save_image:false,support_host:"https://www.tradingview.com"});
   chart.firstChild.appendChild(sc);
 }
-function renderTabs(selectSymbol){
-  tabs.innerHTML='';
-  var all=DEFAULTS.concat(added);
-  // 노란 추가 버튼 맨 왼쪽, 기본 종목은 그 우측에 표기
-  var addBtn=document.createElement('button');addBtn.className='addbtn';addBtn.type='button';
-  addBtn.textContent=added.length>=MAX_ADD?'＋ 추가 (3/3)':'＋ 추가';
-  addBtn.onclick=function(){
-    if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 종목의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
-    picker.classList.toggle('open');updateCount();
-    if(picker.classList.contains('open')){picker.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(function(){document.getElementById('tickerInput').focus();},250);}
-  };
-  tabs.appendChild(addBtn);
-  DEFAULTS.forEach(function(item){
-    var b=document.createElement('button');b.textContent=item.label;b.dataset.symbol=item.symbol;
-    b.onclick=function(){loadChart(item,b)};tabs.appendChild(b);
-  });
-  added.forEach(function(item,idx){
-    var b=document.createElement('button');b.dataset.symbol=item.symbol;
-    b.innerHTML=item.label+'<span class="x" title="빼기">×</span>';
-    b.onclick=function(e){
-      if(e.target.classList.contains('x')){added.splice(idx,1);save();renderTabs(currentItem&&currentItem.symbol!==item.symbol?currentItem.symbol:null);renderMinis();return;}
-      loadChart(item,b);
+function render(selectSymbol){
+  cards.innerHTML='';sel.innerHTML='';
+  all().forEach(function(item,idx){
+    var isAdded=idx>=DEFAULTS.length;
+    var d=document.createElement('div');d.className='ind';d.dataset.symbol=item.symbol;
+    var head=document.createElement('button');head.className='ind-head';head.type='button';
+    head.innerHTML='<span class="dot"></span><span class="nm"></span>'+(isAdded?'<span class="x" title="빼기">×</span>':'');
+    head.querySelector('.nm').textContent=item.label;
+    head.onclick=function(e){
+      if(e.target.classList.contains('x')){
+        added.splice(idx-DEFAULTS.length,1);save();
+        render(currentItem&&currentItem.symbol!==item.symbol?currentItem.symbol:DEFAULTS[0].symbol);return;
+      }
+      loadChart(item);
+      document.getElementById('chart').scrollIntoView({behavior:'smooth',block:'nearest'});
     };
-    tabs.appendChild(b);
+    var q=document.createElement('div');q.className='q';
+    q.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+    var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
+    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+    sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",isTransparent:true,colorTheme:"dark",locale:"kr"});
+    q.firstChild.appendChild(sc);
+    d.appendChild(head);d.appendChild(q);cards.appendChild(d);
+    var o=document.createElement('option');o.value=item.symbol;o.textContent=item.label;sel.appendChild(o);
   });
-  count.textContent='기본 5개 + 추가 '+added.length+' / 최대 3개예요. 추가한 종목은 ×를 눌러 뺄 수 있어요.';
-  var target=null;
-  tabs.querySelectorAll('button[data-symbol]').forEach(function(b){if(b.dataset.symbol===selectSymbol)target=b;});
-  if(target){var it=all.filter(function(x){return x.symbol===selectSymbol})[0];loadChart(it,target);}
-  else if(!currentItem){loadChart(DEFAULTS[0],tabs.querySelector('button'));}
-  else{tabs.querySelectorAll('button').forEach(function(b){if(b.dataset.symbol===currentItem.symbol)b.classList.add('on')});}
+  addBtn.textContent=added.length>=MAX_ADD?'＋ 추가 (3/3)':'＋ 추가';
+  count.textContent='추가 '+added.length+' / 최대 3개예요. 원하는 종목을 고르거나 입력해줘요.';
+  var target=all().filter(function(x){return x.symbol===selectSymbol})[0]||currentItem||DEFAULTS[0];
+  loadChart(target);
 }
-function updateCount(){count.textContent='기본 5개 + 추가 '+added.length+' / 최대 3개예요. 원하는 종목을 고르거나 입력해줘요.';}
+addBtn.onclick=function(){
+  if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 카드의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
+  picker.classList.toggle('open');
+  if(picker.classList.contains('open'))setTimeout(function(){document.getElementById('tickerInput').focus();},200);
+};
 function addItem(item){
-  var all=DEFAULTS.concat(added);
-  if(all.some(function(x){return x.symbol===item.symbol})){renderTabs(item.symbol);picker.classList.remove('open');return;}
-  if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 종목의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
-  added.push(item);save();picker.classList.remove('open');renderTabs(item.symbol);renderMinis();
+  if(all().some(function(x){return x.symbol===item.symbol})){picker.classList.remove('open');render(item.symbol);return;}
+  if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요.');return;}
+  added.push(item);save();picker.classList.remove('open');render(item.symbol);
 }
-var presets=document.getElementById('presets');
 PRESETS.forEach(function(item){
   var b=document.createElement('button');b.textContent='＋ '+item.label;
   b.onclick=function(){addItem({label:item.label,symbol:item.symbol,desc:item.label+' 실시간 차트예요.'})};
-  presets.appendChild(b);
+  document.getElementById('presets').appendChild(b);
 });
 function addFromInput(){
-  var v=document.getElementById('tickerInput').value.trim().toUpperCase();
-  if(!v)return;
+  var v=document.getElementById('tickerInput').value.trim().toUpperCase();if(!v)return;
   var symbol=v.indexOf(':')>=0?v:(/^[0-9]{6}$/.test(v)?'KRX:'+v:'NASDAQ:'+v);
   var label=v.indexOf(':')>=0?v.split(':')[1]:v;
   document.getElementById('tickerInput').value='';
@@ -179,67 +146,13 @@ function addFromInput(){
 }
 document.getElementById('tickerGo').onclick=addFromInput;
 document.getElementById('tickerInput').addEventListener('keydown',function(e){if(e.key==='Enter')addFromInput();});
-function renderMinis(){
-  var minis=document.getElementById('minis');minis.innerHTML='';
-  DEFAULTS.concat(added).forEach(function(item){
-    var d=document.createElement('div');
-    d.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
-    var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
-    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
-    sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",height:180,locale:"kr",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false});
-    d.firstChild.appendChild(sc);minis.appendChild(d);
-  });
-}
-renderTabs(null);renderMinis();
+sel.onchange=function(){var it=all().filter(function(x){return x.symbol===sel.value})[0];if(it)loadChart(it);};
 document.querySelectorAll('#intervals button').forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll('#intervals button').forEach(function(x){x.classList.remove('on')});
     b.classList.add('on');currentInterval=b.dataset.interval;
-    if(currentItem&&currentBtn)loadChart(currentItem,currentBtn);
+    if(currentItem)loadChart(currentItem);
   };
 });
-var isFull=false;
-(function(){
-  var card=document.getElementById('chartCard'),btn=document.getElementById('fullBtn');
-  function reload(){setTimeout(function(){if(currentItem)loadChart(currentItem,currentBtn);},350);}
-  function sync(){
-    isFull=card.classList.contains('pseudo-full')||!!(document.fullscreenElement||document.webkitFullscreenElement);
-    btn.textContent=isFull?'✕ 원래 화면으로':'⛶ 전체화면';
-    btn.setAttribute('aria-pressed',isFull?'true':'false');
-  }
-  function exitFull(){
-    // 두 번째 누름: 어떤 방식(네이티브/유사 전체화면)이든 무조건 원래 화면으로
-    card.classList.remove('pseudo-full');
-    document.body.style.overflow='';
-    if(screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(e){}}
-    var exit=document.exitFullscreen||document.webkitExitFullscreen;
-    if((document.fullscreenElement||document.webkitFullscreenElement)&&exit){
-      try{var p=exit.call(document);if(p&&p.catch)p.catch(function(){});}catch(e){}
-    }
-    isFull=false;sync();reload();
-  }
-  function enterFull(){
-    var req=card.requestFullscreen||card.webkitRequestFullscreen;
-    function pseudo(){card.classList.add('pseudo-full');document.body.style.overflow='hidden';isFull=true;sync();reload();}
-    if(req){
-      try{
-        var r=req.call(card);
-        if(r&&r.then){
-          r.then(function(){isFull=true;sync();if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});reload();}).catch(pseudo);
-        }else{isFull=true;sync();reload();}
-      }catch(e){pseudo();}
-    }else{pseudo();}
-  }
-  btn.addEventListener('click',function(){
-    // 상태 변수와 실제 DOM 둘 다 확인해서 토글이 어긋나지 않게
-    var nowFull=isFull||card.classList.contains('pseudo-full')||!!(document.fullscreenElement||document.webkitFullscreenElement);
-    if(nowFull){exitFull();}else{enterFull();}
-  });
-  // Esc·스와이프 등으로 빠져나온 경우에도 버튼 글자를 원래대로 맞춤
-  document.addEventListener('fullscreenchange',function(){sync();reload();});
-  document.addEventListener('webkitfullscreenchange',function(){sync();reload();});
-  sync();
-})();
-</script>
-</body>
-</html>
+render(null);
+</script></body></html>
