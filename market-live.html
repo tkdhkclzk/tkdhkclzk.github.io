@@ -40,6 +40,9 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 #chart{height:min(58vh,560px);min-height:440px;border-radius:12px;overflow:hidden;background:#000}
 .small{font-size:13px;color:#8b8b95}.small a{color:#7db4ff}
 @media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:translateX(-50%) scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}.selbtn{height:40px;padding:0 36px;font-size:14px;min-width:124px}#chart{height:56svh;min-height:400px}}
+.kospi-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;z-index:2;pointer-events:none;box-shadow:0 0 0 1px #2c2c33;background:#fff}
+.ind .q.kospi-q .tradingview-widget-container{left:calc(50% + 20px);transform:translateX(-50%) scale(.68)}
+@media(max-width:640px){.kospi-icon{left:6px;width:30px;height:30px}.ind .q.kospi-q .tradingview-widget-container{left:calc(50% + 18px);transform:translateX(-50%) scale(.62)}}
 </style>
 <style id="comfort-polish">
 body{line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
@@ -134,7 +137,7 @@ function render(selectSymbol){
     var q=document.createElement('div');q.className='q';
     q.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
     var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
-    if(item.symbol==='INDEX:KSIC'){q.style.height='54px';sc.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",height:54,locale:"kr",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false,largeChartUrl:""});}
+    if(item.symbol==='INDEX:KSIC'){q.classList.add('kospi-q');q.style.height='54px';var ic=document.createElement('span');ic.className='kospi-icon';ic.setAttribute('aria-hidden','true');ic.innerHTML='<svg viewBox="0 0 32 32" width="100%" height="100%"><circle cx="16" cy="16" r="15" fill="#fff"/><circle cx="16" cy="16" r="9" fill="#0047a0"/><path d="M16 7a9 9 0 0 1 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9z" fill="#cd2e3a"/><g stroke="#111" stroke-width="1.6"><path d="M5 6l3 3M4 9l3 3M24 23l3 3M23 26l3-3M24 6l3 3M27 6l-3 3M5 23l3 3M8 23l-3 3"/></g></svg>';q.appendChild(ic);sc.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",height:54,locale:"kr",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false,largeChartUrl:""});}
     else{sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",isTransparent:true,colorTheme:"dark",locale:"kr"});}
     q.firstChild.appendChild(sc);
     d.appendChild(head);d.appendChild(q);cards.appendChild(d);
