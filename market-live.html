@@ -20,11 +20,15 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex:0 0 auto}
 .ind-head .nm{overflow:hidden;text-overflow:ellipsis}
 .ind-head .x{margin-left:auto;color:#8b8b95;font-size:15px;padding:0 2px}
-.ind .q{height:56px;overflow:hidden;position:relative}.ind .q .tradingview-widget-container{position:absolute;left:50%;transform:translateX(-50%) scale(.76);transform-origin:top center;width:132%}
-.ind.kospi .q .tradingview-widget-container{left:calc(50% + 17px);transform:translateX(-50%) scale(.66);width:120%}
-.kospi-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:30px;height:30px;z-index:5;pointer-events:none;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #2c2c33;display:block}
-.kospi-icon svg{width:100%;height:100%;display:block;border-radius:50%}
-@media(max-width:640px){.ind.kospi .q .tradingview-widget-container{left:calc(50% + 16px);transform:translateX(-50%) scale(.6);width:128%}.kospi-icon{left:8px;width:28px;height:28px}}
+.ind .q{min-height:56px;position:relative}
+.quote{display:flex;align-items:center;gap:8px;padding:7px 9px 10px}
+.qicon{width:30px;height:30px;border-radius:50%;flex:0 0 auto;object-fit:contain;background:#1a1a20}
+.qicon-fallback{width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#26262e;color:#f5c518;font-weight:900;font-size:13px}
+.qnums{min-width:0;line-height:1.25}
+.qprice{font-size:15px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.qchg{font-size:11.5px;font-weight:700;white-space:nowrap}
+.qchg.up{color:#22ab94}.qchg.down{color:#f23645}.qchg.flat{color:#8b8b95}
+@media(max-width:640px){.quote{gap:6px;padding:6px 8px 9px}.qicon,.qicon-fallback{width:27px;height:27px}.qprice{font-size:13.5px}.qchg{font-size:10.5px}}
 .picker{display:none;background:#0a0a0c;border:1px solid #232329;border-radius:12px;padding:12px;margin-bottom:12px}
 .picker.open{display:block}
 .picker .row{display:flex;gap:8px}.picker input{flex:1;min-width:0;background:#141417;border:1px solid #2c2c33;color:#fff;border-radius:10px;padding:11px 12px;font-size:16px}
@@ -41,9 +45,10 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .intervals{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .intervals button{border:1px solid #2c2c33;background:#0a0a0c;color:#d7d7de;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
 .intervals button.on{background:#f5c518;color:#111;font-weight:800;border-color:#f5c518}
-#chart{height:min(58vh,560px);min-height:440px;border-radius:12px;overflow:hidden;background:#000}
+#chart{height:min(58vh,560px);min-height:440px;border-radius:12px;overflow:hidden;background:#000;position:relative}
 .small{font-size:13px;color:#8b8b95}.small a{color:#7db4ff}
-@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:translateX(-50%) scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}.selbtn{height:40px;padding:0 36px;font-size:14px;min-width:124px}#chart{height:56svh;min-height:400px}}
+@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.intervals button{padding:6px 11px;font-size:13px}.selbtn{height:40px;padding:0 36px;font-size:14px;min-width:124px}#chart{height:56svh;min-height:400px}}
+</style>
 <style id="comfort-polish">
 body{line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 .wrap,main,.container{max-width:1020px}
@@ -75,6 +80,7 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 </div>
 <div id="chart"><p style="padding:20px;color:#aaa">차트 불러오는 중…</p></div>
 <p class="small" id="desc"></p>
+<p class="small">차트가 오래 비어 있으면 <button type="button" id="chartReload" style="background:#26262e;color:#fff;border:1px solid #3a3a44;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px">차트 다시 불러오기</button></p>
 </section>
 
 <p class="small">데이터는 TradingView 위젯으로 실시간 표시돼요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
@@ -82,17 +88,17 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 </div>
 <script>
 var DEFAULTS=[
- {label:"나스닥",symbol:"FOREXCOM:NSXUSD",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
- {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
- {label:"코스피",symbol:"INDEX:KSIC",desc:"한국 대표 지수 코스피예요. 5,000대 포인트로 표시되고, 차트는 일봉으로 자동 전환돼요."},
- {label:"국제 금",symbol:"TVC:GOLD",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
- {label:"비트코인",symbol:"BITSTAMP:BTCUSD",desc:"비트코인 달러 가격. 24시간 움직여요."}
+ {label:"나스닥",symbol:"FOREXCOM:NSXUSD",scan:"NASDAQ:NDX",icon:"indices/nasdaq-100",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
+ {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",scan:"SP:SPX",icon:"indices/s-and-p-500",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
+ {label:"코스피",symbol:"INDEX:KSIC",scan:"KRX:KOSPI",icon:"indices/korea-composite-index",desc:"한국 대표 지수 코스피예요. 5,000대 포인트로 표시되고, 차트는 일봉으로 자동 전환돼요."},
+ {label:"국제 금",symbol:"TVC:GOLD",scan:"TVC:GOLD",icon:"metal/gold",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
+ {label:"비트코인",symbol:"BITSTAMP:BTCUSD",scan:"BITSTAMP:BTCUSD",icon:"crypto/XTVCBTC",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
 var PRESETS=[
- {label:"다우",symbol:"FOREXCOM:DJI"},{label:"달러/원",symbol:"FX_IDC:USDKRW"},
+ {label:"다우",symbol:"FOREXCOM:DJI",scan:"DJ:DJI",icon:"indices/dow-30"},{label:"달러/원",symbol:"FX_IDC:USDKRW"},
  {label:"마이크로소프트",symbol:"NASDAQ:MSFT"},{label:"알파벳",symbol:"NASDAQ:GOOGL"},
  {label:"엔비디아",symbol:"NASDAQ:NVDA"},{label:"애플",symbol:"NASDAQ:AAPL"},
- {label:"테슬라",symbol:"NASDAQ:TSLA"},{label:"이더리움",symbol:"BITSTAMP:ETHUSD"},
+ {label:"테슬라",symbol:"NASDAQ:TSLA"},{label:"이더리움",symbol:"BITSTAMP:ETHUSD",icon:"crypto/XTVCETH"},
  {label:"WTI 원유",symbol:"TVC:USOIL"}
 ];
 var MAX_ADD=3,added=[];
@@ -109,8 +115,8 @@ function loadChart(item){
   if(item.symbol==='INDEX:KSIC'){effInterval='D';currentInterval='D';document.querySelectorAll('#intervals button').forEach(function(x){x.classList.toggle('on',x.dataset.interval==='D');x.disabled=x.dataset.interval!=='D';x.style.opacity=x.dataset.interval==='D'?'1':'.35';});}
   else{document.querySelectorAll('#intervals button').forEach(function(x){x.disabled=false;x.style.opacity='1';});}desc.textContent=item.desc||item.label+' 실시간 차트예요.';
   cards.querySelectorAll('.ind').forEach(function(c){c.classList.toggle('on',c.dataset.symbol===item.symbol);});
-  chart.innerHTML='';
-  var fr=document.createElement('iframe');fr.title='실시간 차트';fr.style.cssText='width:100%;height:100%;border:0;display:block;background:#000';fr.setAttribute('allowfullscreen','');
+  chart.innerHTML='<p style="padding:24px 20px;color:#aaa;text-align:center">차트 불러오는 중…</p>';
+  var fr=document.createElement('iframe');fr.title='실시간 차트';fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000';fr.onload=function(){var ph=chart.querySelector('p');if(ph)ph.style.visibility='hidden';};fr.setAttribute('allowfullscreen','');
   fr.src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(item.symbol)+'&interval='+encodeURIComponent(effInterval)+'&theme=dark&style=1&locale=kr&timezone=Asia%2FSeoul&hide_side_toolbar=1&hide_top_toolbar=1&hide_volume=1&withdateranges=0&details=0&hotlist=0&calendar=0&show_popup_button=0&allow_symbol_change=0&save_image=0';
   chart.appendChild(fr);
   var tries=0;var iv=setInterval(function(){tries++;
@@ -135,23 +141,36 @@ function render(selectSymbol){
       document.getElementById('chart').scrollIntoView({behavior:'smooth',block:'nearest'});
     };
     var q=document.createElement('div');q.className='q';
-    q.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
-    if(item.symbol==='INDEX:KSIC'){
-      d.classList.add('kospi');
-      var ic=document.createElement('span');ic.className='kospi-icon';ic.setAttribute('aria-hidden','true');
-      ic.innerHTML='<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M16 1a15 15 0 0 1 0 30 7.5 7.5 0 0 1 0-15 7.5 7.5 0 0 0 0-15z" fill="#cd2e3a"/><path d="M16 31a15 15 0 0 1 0-30 7.5 7.5 0 0 1 0 15 7.5 7.5 0 0 0 0 15z" fill="#0047a0" transform="rotate(180 16 16)"/></svg>';
-      q.appendChild(ic);
-    }
-    var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
-    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",isTransparent:true,colorTheme:"dark",locale:"kr"});
-    q.firstChild.appendChild(sc);
+    var scan=item.scan||item.symbol;
+    var iconHtml=item.icon?'<img class="qicon" alt="" src="https://s3-symbol-logo.tradingview.com/'+item.icon+'.svg" onerror="this.outerHTML=\'<span class=&quot;qicon-fallback&quot;>'+item.label.charAt(0)+'</span>\'">':'<span class="qicon-fallback">'+item.label.charAt(0)+'</span>';
+    q.innerHTML='<div class="quote">'+iconHtml+'<div class="qnums"><div class="qprice" data-price="'+scan+'">불러오는 중</div><div class="qchg flat" data-chg="'+scan+'">—</div></div></div>';
     d.appendChild(head);d.appendChild(q);cards.appendChild(d);
     var o=document.createElement('button');o.type='button';o.dataset.symbol=item.symbol;o.textContent=item.label;o.onclick=function(){selMenu.classList.remove('open');selBtn.setAttribute('aria-expanded','false');loadChart(item);};selMenu.appendChild(o);
   });
   addBtn.textContent=addBtn2.textContent=added.length>=MAX_ADD?'＋ 추가 (3/3)':'＋ 추가';
   count.textContent='추가 '+added.length+' / 최대 3개예요. 원하는 종목을 고르거나 입력해줘요.';
   var target=all().filter(function(x){return x.symbol===selectSymbol})[0]||currentItem||DEFAULTS[0];
-  loadChart(target);
+  loadChart(target);fetchQuotes();
+}
+var quoteTimer=null;
+function fmtPrice(v){return v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fetchQuotes(){
+  all().forEach(function(item){
+    var scan=item.scan||item.symbol;
+    fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(scan)+'&fields=close,change,change_abs,logoid')
+    .then(function(r){return r.json();}).then(function(j){
+      if(!j||typeof j.close!=='number')return;
+      document.querySelectorAll('[data-price="'+scan+'"]').forEach(function(el){el.textContent=fmtPrice(j.close);});
+      document.querySelectorAll('[data-chg="'+scan+'"]').forEach(function(el){
+        var up=j.change>0,down=j.change<0;
+        el.className='qchg '+(up?'up':down?'down':'flat');
+        el.textContent=(up?'+':'')+fmtPrice(j.change_abs)+' ('+(up?'+':'')+j.change.toFixed(2)+'%)';
+      });
+      if(j.logoid){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(j.logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+j.logoid+'.svg';}
+    }).catch(function(){});
+  });
+  if(quoteTimer)clearInterval(quoteTimer);
+  quoteTimer=setInterval(fetchQuotes,20000);
 }
 function openPicker(){
   if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 카드의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
@@ -190,5 +209,6 @@ document.querySelectorAll('#intervals button').forEach(function(b){
     if(currentItem)loadChart(currentItem);
   };
 });
+document.getElementById('chartReload').onclick=function(){if(currentItem)loadChart(currentItem);};
 render(null);
 </script></body></html>
