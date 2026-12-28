@@ -27,13 +27,13 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .picker .go{background:#f5c518;color:#111;font-weight:800;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
 .presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.presets button{border:1px solid #2c2c33;background:#141417;color:#d7d7de;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
 .count{font-size:12px;color:#8b8b95;margin:8px 0 0}
-select{background:#141417;color:#fff;border:1px solid #2c2c33;border-radius:10px;padding:9px 10px;font-size:15px;max-width:55%}
+select{appearance:none;-webkit-appearance:none;background:#141417 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d7d7de' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;color:#fff;border:1px solid #2c2c33;border-radius:999px;height:40px;padding:0 36px 0 18px;font-size:15px;font-weight:700;text-align:center;text-align-last:center;min-width:136px;max-width:55%}
 .intervals{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .intervals button{border:1px solid #2c2c33;background:#0a0a0c;color:#d7d7de;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
 .intervals button.on{background:#f5c518;color:#111;font-weight:800;border-color:#f5c518}
 #chart{height:min(58vh,560px);min-height:440px;border-radius:12px;overflow:hidden;background:#000}
 .small{font-size:13px;color:#8b8b95}.small a{color:#7db4ff}
-@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:translateX(-50%) scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}select{padding:7px 8px;font-size:14px}#chart{height:56svh;min-height:400px}}
+@media(max-width:640px){.wrap{padding:8px 8px 24px}nav a{padding:6px 11px;font-size:13px}.panel{padding:10px;border-radius:14px}.panel-head h2{font-size:15px}.addbtn{padding:7px 12px;font-size:13px}.cards{grid-template-columns:repeat(3,1fr);gap:7px}.ind-head{font-size:12.5px;padding:8px 8px 0;gap:4px}.dot{width:6px;height:6px}.ind .q{height:54px}.ind .q .tradingview-widget-container{transform:translateX(-50%) scale(.7);width:143%}.intervals button{padding:6px 11px;font-size:13px}select{height:40px;padding:0 34px 0 16px;font-size:14px;min-width:124px}#chart{height:56svh;min-height:400px}}
 </style>
 <style id="comfort-polish">
 body{line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
@@ -125,8 +125,8 @@ function render(selectSymbol){
     var q=document.createElement('div');q.className='q';
     q.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
     var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
-    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
-    sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",isTransparent:true,colorTheme:"dark",locale:"kr"});
+    if(item.symbol==='INDEX:KSIC'){q.style.height='54px';sc.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",height:54,locale:"kr",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false,largeChartUrl:""});}
+    else{sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';sc.innerHTML=JSON.stringify({symbol:item.symbol,width:"100%",isTransparent:true,colorTheme:"dark",locale:"kr"});}
     q.firstChild.appendChild(sc);
     d.appendChild(head);d.appendChild(q);cards.appendChild(d);
     var o=document.createElement('option');o.value=item.symbol;o.textContent=item.label;sel.appendChild(o);
