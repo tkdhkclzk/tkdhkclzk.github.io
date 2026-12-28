@@ -16,7 +16,7 @@ h1{font-size:26px;margin:16px 0 4px}h1 span{color:#f5c518}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;-webkit-overflow-scrolling:touch}
 .tabs button{flex:0 0 auto;border:1px solid #2b3a5c;background:#121c33;color:#cfe0ff;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
 .tabs button.on{background:#f5c518;color:#111;font-weight:700;border-color:#f5c518}
-.tabs button.addbtn{border-style:dashed;color:#f5c518;font-weight:700}
+.tabs button.addbtn{background:#f5c518;color:#111;font-weight:900;border-color:#f5c518;box-shadow:0 0 0 2px rgba(245,197,24,.25)}
 .tabs button.addbtn:disabled{opacity:.4}
 .tabs .x{margin-left:6px;opacity:.7;font-weight:700}
 .picker{display:none;background:#121c33;border:1px solid #24365e;border-radius:14px;padding:14px;margin:0 0 12px}
@@ -35,6 +35,8 @@ h1{font-size:26px;margin:16px 0 4px}h1 span{color:#f5c518}
 .intervals button.on{background:#f5c518;color:#111;font-weight:800;border-color:#f5c518}
 .fullbtn{background:#e63946;color:#fff;font-weight:800;border-color:#e63946}
 #chartCard:fullscreen{background:#0b1220;padding:8px}
+#chartCard.pseudo-full{position:fixed;inset:0;z-index:9999;background:#0b1220;padding:8px;margin:0;border-radius:0;overflow:auto}
+#chartCard.pseudo-full #chart{height:calc(100dvh - 92px);min-height:0}
 #chartCard:fullscreen #chart{height:calc(100vh - 92px);min-height:0}
 @media(max-width:640px){.wrap{padding:6px}h1{font-size:21px}.card{padding:6px;border-radius:10px;margin:8px 0}#chart{height:72svh;min-height:480px}.tabs button{padding:9px 13px;font-size:14px}nav a{padding:6px 10px;font-size:13px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
@@ -103,9 +105,9 @@ var PRESETS=[
  {label:"메타",symbol:"NASDAQ:META"},{label:"이더리움",symbol:"BITSTAMP:ETHUSD"},
  {label:"달러/원",symbol:"FX_IDC:USDKRW"},{label:"유가",symbol:"TVC:USOIL"}
 ];
-var MAX=7;
+var MAX_ADD=3;var MAX=DEFAULTS.length+MAX_ADD;
 var added=[];
-try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').slice(0,MAX-DEFAULTS.length);}catch(e){added=[];}
+try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').slice(0,MAX_ADD);}catch(e){added=[];}
 var tabs=document.getElementById('tabs'),chart=document.getElementById('chart'),desc=document.getElementById('desc');
 var picker=document.getElementById('picker'),count=document.getElementById('count');
 var currentItem=null,currentBtn=null,currentInterval='1';
@@ -117,23 +119,25 @@ function loadChart(item,btn){
   chart.innerHTML='<div class="tradingview-widget-container" style="height:100%"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>';
   var sc=document.createElement('script');sc.type='text/javascript';sc.async=true;
   sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  sc.innerHTML=JSON.stringify({autosize:true,symbol:item.symbol,interval:currentInterval,timezone:"Asia/Seoul",theme:"dark",style:"1",locale:"kr",allow_symbol_change:true,hide_side_toolbar:window.innerWidth<720,hide_top_toolbar:false,hide_legend:false,save_image:false,support_host:"https://www.tradingview.com"});
+  sc.innerHTML=JSON.stringify({autosize:true,symbol:item.symbol,interval:currentInterval,timezone:"Asia/Seoul",theme:"dark",style:"1",locale:"kr",allow_symbol_change:false,hide_side_toolbar:window.innerWidth<720,hide_top_toolbar:false,hide_legend:false,save_image:false,support_host:"https://www.tradingview.com"});
   chart.firstChild.appendChild(sc);
 }
 function renderTabs(selectSymbol){
   tabs.innerHTML='';
   var all=DEFAULTS.concat(added);
-  // 기본 5개 먼저
+  // 노란 추가 버튼 맨 왼쪽, 기본 종목은 그 우측에 표기
+  var addBtn=document.createElement('button');addBtn.className='addbtn';addBtn.type='button';
+  addBtn.textContent=added.length>=MAX_ADD?'＋ 추가 (3/3)':'＋ 추가';
+  addBtn.onclick=function(){
+    if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 종목의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
+    picker.classList.toggle('open');updateCount();
+    if(picker.classList.contains('open')){picker.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(function(){document.getElementById('tickerInput').focus();},250);}
+  };
+  tabs.appendChild(addBtn);
   DEFAULTS.forEach(function(item){
     var b=document.createElement('button');b.textContent=item.label;b.dataset.symbol=item.symbol;
     b.onclick=function(){loadChart(item,b)};tabs.appendChild(b);
   });
-  // 추가 버튼, 그 옆에 추가한 종목 순서대로 (첫 번째 추가 종목이 바로 옆)
-  var addBtn=document.createElement('button');addBtn.className='addbtn';
-  addBtn.textContent=all.length>=MAX?'＋ 최대 7개':'＋ 추가';
-  addBtn.disabled=all.length>=MAX;
-  addBtn.onclick=function(){picker.classList.toggle('open');updateCount();};
-  tabs.appendChild(addBtn);
   added.forEach(function(item,idx){
     var b=document.createElement('button');b.dataset.symbol=item.symbol;
     b.innerHTML=item.label+'<span class="x" title="빼기">×</span>';
@@ -143,18 +147,18 @@ function renderTabs(selectSymbol){
     };
     tabs.appendChild(b);
   });
-  count.textContent='지금 '+all.length+' / 최대 '+MAX+'개 표시 중이에요. 추가한 종목은 ×를 눌러 뺄 수 있어요.';
+  count.textContent='기본 5개 + 추가 '+added.length+' / 최대 3개예요. 추가한 종목은 ×를 눌러 뺄 수 있어요.';
   var target=null;
   tabs.querySelectorAll('button[data-symbol]').forEach(function(b){if(b.dataset.symbol===selectSymbol)target=b;});
   if(target){var it=all.filter(function(x){return x.symbol===selectSymbol})[0];loadChart(it,target);}
   else if(!currentItem){loadChart(DEFAULTS[0],tabs.querySelector('button'));}
   else{tabs.querySelectorAll('button').forEach(function(b){if(b.dataset.symbol===currentItem.symbol)b.classList.add('on')});}
 }
-function updateCount(){count.textContent='지금 '+(DEFAULTS.length+added.length)+' / 최대 '+MAX+'개 표시 중이에요.';}
+function updateCount(){count.textContent='기본 5개 + 추가 '+added.length+' / 최대 3개예요. 원하는 종목을 고르거나 입력해줘요.';}
 function addItem(item){
   var all=DEFAULTS.concat(added);
   if(all.some(function(x){return x.symbol===item.symbol})){renderTabs(item.symbol);picker.classList.remove('open');return;}
-  if(all.length>=MAX){alert('최대 7개까지만 표시돼요. 추가한 종목의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
+  if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 종목의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
   added.push(item);save();picker.classList.remove('open');renderTabs(item.symbol);renderMinis();
 }
 var presets=document.getElementById('presets');
@@ -193,10 +197,14 @@ document.querySelectorAll('#intervals button').forEach(function(b){
   };
 });
 document.getElementById('fullBtn').onclick=function(){
-  var card=document.getElementById('chartCard');
-  if(document.fullscreenElement){document.exitFullscreen();}
-  else if(card.requestFullscreen){card.requestFullscreen().then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}).catch(function(){card.scrollIntoView();});}
-  else{card.scrollIntoView();}
+  var card=document.getElementById('chartCard'),btn=this;
+  function reload(){setTimeout(function(){if(currentItem)loadChart(currentItem,currentBtn);},350);}
+  if(card.classList.contains('pseudo-full')){card.classList.remove('pseudo-full');document.body.style.overflow='';btn.textContent='⛶ 전체화면';reload();return;}
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);btn.textContent='⛶ 전체화면';reload();return;}
+  var req=card.requestFullscreen||card.webkitRequestFullscreen;
+  function pseudo(){card.classList.add('pseudo-full');document.body.style.overflow='hidden';btn.textContent='✕ 전체화면 닫기';reload();}
+  if(req){try{var r=req.call(card);if(r&&r.then){r.then(function(){btn.textContent='✕ 전체화면 닫기';if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});reload();}).catch(pseudo);}else{btn.textContent='✕ 전체화면 닫기';reload();}}catch(e){pseudo();}}
+  else{pseudo();}
 };
 </script>
 </body>
