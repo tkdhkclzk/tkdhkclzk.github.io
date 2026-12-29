@@ -183,11 +183,11 @@ function fillKrxHead(item){
   var q=quoteState[scan]&&quoteState[scan].quote;
   var pEl=box.querySelector('.kh-price'),cEl=box.querySelector('.kh-chg'),dEl=box.querySelector('.kh-detail');
   if(!q){pEl.textContent='불러오는 중…';cEl.textContent='';dEl.textContent='';return;}
-  pEl.textContent=fmtQ(q.close);
+  pEl.textContent=fmtFor(item,q.close);
   var up=q.change>0,dn=q.change<0;
   cEl.className='kh-chg '+(up?'up':dn?'down':'flat');
-  cEl.textContent=(q.change==null?'':((up?'▲ +':dn?'▼ ':'')+fmtQ(Math.abs(q.change_abs))+' ('+(up?'+':'')+Number(q.change).toFixed(2)+'%)'));
-  dEl.textContent='시 '+fmtQ(q.open)+' · 고 '+fmtQ(q.high)+' · 저 '+fmtQ(q.low)+' · 전일 '+fmtQ(q.close-q.change_abs);
+  cEl.textContent=(q.change==null?'':((up?'▲ +':dn?'▼ ':'')+fmtFor(item,Math.abs(q.change_abs))+' ('+(up?'+':'')+Number(q.change).toFixed(2)+'%)'));
+  dEl.textContent='시 '+fmtFor(item,q.open)+' · 고 '+fmtFor(item,q.high)+' · 저 '+fmtFor(item,q.low)+' · 전일 '+fmtFor(item,q.close-q.change_abs);
 }
 function showKrxChart(item,key){
   ensureKrxBox();
