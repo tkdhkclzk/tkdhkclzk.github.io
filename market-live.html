@@ -66,7 +66,7 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .chart-canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .chart-canvas.is-dragging{cursor:grabbing}
 #krxSrc{padding:2px 12px 8px;font-size:11.5px;color:#a7adb8;line-height:1.4}
-@media(max-width:640px){#krxHead .kh-price{font-size:24px}#krxHead .kh-chg{font-size:13px}}
+@media(max-width:640px){#krxHead .kh-price{font-size:24px}#krxHead .kh-chg{font-size:13px}.cv-legend{font-size:10.5px;right:66px;gap:0 7px}}
 </style>
 <style id="comfort-polish">
 body{line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
@@ -250,6 +250,11 @@ var quoteTimer=null;var quoteState={};
 function updateBadge(){var b=document.getElementById('marketBadge');if(!b||!currentItem)return;var scan=currentItem.scan||currentItem.symbol;var st=quoteState[scan];var now=Date.now();var still=st&&((st.lastMove&&now-st.lastMove>90000)||(!st.lastMove&&now-st.firstSeen>90000));b.style.display=still?'block':'none';}
 setInterval(updateBadge,10000);
 function fmtPrice(v){return v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtFor(item,v){
+  var kk=krxKeyOf(item);
+  if(kk&&/^[0-9]{6}$/.test(kk))return Math.round(v).toLocaleString('ko-KR');
+  return fmtPrice(v);
+}
 function fetchQuotes(){
   all().forEach(function(item){
     var scan=item.scan||item.symbol;
@@ -257,11 +262,11 @@ function fetchQuotes(){
     .then(function(r){return r.json();}).then(function(j){
       if(!j||typeof j.close!=='number')return;
       var _st=quoteState[scan]||(quoteState[scan]={firstSeen:Date.now(),lastMove:0,lastClose:null,quote:null});if(_st.lastClose!==null&&j.close!==_st.lastClose)_st.lastMove=Date.now();_st.lastClose=j.close;_st.quote={close:j.close,change:j.change,change_abs:j.change_abs,open:j.open,high:j.high,low:j.low};updateBadge();
-      document.querySelectorAll('[data-price="'+scan+'"]').forEach(function(el){el.textContent=fmtPrice(j.close);});
+      document.querySelectorAll('[data-price="'+scan+'"]').forEach(function(el){el.textContent=fmtFor(item,j.close);});
       document.querySelectorAll('[data-chg="'+scan+'"]').forEach(function(el){
         var up=j.change>0,down=j.change<0;
         el.className='qchg '+(up?'up':down?'down':'flat');
-        el.textContent=(up?'+':'')+fmtPrice(j.change_abs)+' ('+(up?'+':'')+j.change.toFixed(2)+'%)';
+        el.textContent=(up?'+':'')+fmtFor(item,j.change_abs)+' ('+(up?'+':'')+j.change.toFixed(2)+'%)';
       });
       if(j.logoid&&!item.taegeuk){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(j.logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+j.logoid+'.svg';}
       if(currentItem&&krxKeyOf(currentItem)&&(currentItem.scan||currentItem.symbol)===scan){

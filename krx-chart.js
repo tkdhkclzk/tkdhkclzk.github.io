@@ -174,7 +174,8 @@
       }
       var rightPad = 70;
       var leftPad = 6;
-      var topPad = 26;
+      var legendH = legendEl ? legendEl.offsetHeight : 0;
+      var topPad = Math.max(26, legendH + 8);
       var bottomPad = 24;
       var plotW = Math.max(40, W - leftPad - rightPad);
       var plotH = Math.max(60, H - topPad - bottomPad);
