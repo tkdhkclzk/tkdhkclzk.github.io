@@ -75,6 +75,45 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 @keyframes ecgSweep{from{stroke-dashoffset:68}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.ecg-line{animation:none;stroke-dasharray:none}}
 </style>
+<style id="cal-responsive">
+/* 경제 일정: PC 3열 가독성 + 모바일(<=640px) 세로 카드 */
+.cal-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.cal{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;word-break:keep-all;overflow-wrap:break-word}
+table.cal th{padding:9px 10px;text-align:left;font-size:13px;font-weight:700;color:#93a5c4;border-bottom:2px solid #2b3a5c;letter-spacing:.01em}
+table.cal td{padding:13px 10px;vertical-align:top;border-bottom:1px solid #24365e}
+table.cal tbody tr:last-child td{border-bottom:0}
+table.cal col.c-when{width:24%}
+table.cal col.c-ev{width:52%}
+table.cal col.c-val{width:24%}
+table.cal .cal-when-t{display:block;font-weight:700;line-height:1.5;color:#e8edf7;font-variant-numeric:tabular-nums}
+table.cal .cal-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+table.cal .badge{margin-left:0}
+table.cal .cal-ev-title{display:block;font-weight:800;font-size:15.5px;line-height:1.5;color:#fff}
+table.cal .cal-ev-desc{display:block;margin-top:4px;font-size:13.5px;line-height:1.6;color:#a7adb8}
+table.cal .cal-val{color:#cfe0ff;line-height:1.55;font-variant-numeric:tabular-nums}
+table.cal .cal-val .v-line{display:block}
+table.cal .cal-val .v-line + .v-line{margin-top:2px}
+table.cal .cal-val b{color:#fff}
+@media(max-width:640px){
+  .cal-wrap{overflow-x:visible}
+  table.cal{display:block;font-size:15px;table-layout:auto}
+  table.cal colgroup,table.cal thead{display:none}
+  table.cal tbody{display:block}
+  table.cal tr{display:block;background:#0d1629;border:1px solid #24365e;border-radius:12px;padding:12px 13px;margin:0 0 10px}
+  table.cal tr:last-child{margin-bottom:0}
+  table.cal td{display:block;border:0;padding:0}
+  table.cal td.cal-when{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  table.cal .cal-when-t{display:inline;font-size:13px;font-weight:700;color:#9ad5ff;line-height:1.4;white-space:nowrap}
+  table.cal .cal-when-t br{display:none}
+  table.cal .cal-badges{margin-top:0;flex:0 0 auto;justify-content:flex-end}
+  table.cal .badge{font-size:11px;padding:2px 8px}
+  table.cal .cal-ev-title{font-size:16px;line-height:1.45}
+  table.cal .cal-ev-desc{margin-top:5px;font-size:14px;line-height:1.55}
+  table.cal td.cal-val{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  table.cal .cal-val .v-line{background:#182644;border:1px solid #2b3a5c;border-radius:8px;padding:5px 10px;font-size:13px;line-height:1.45;color:#cfe0ff;white-space:nowrap}
+  table.cal .cal-val .v-line + .v-line{margin-top:0}
+}
+</style>
 </head><body><div class="wrap">
 <nav><a href="/">🏠 홈</a><a href="/web-tools/">🧮 계산기</a><a class="on" href="/markets.html">📈 시장 Markets</a><a href="/market-live.html?v=20261229k" style="background:#e11d48;color:#fff;font-weight:800;border-color:#e11d48"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a><a href="https://tkdhlckzk.blogspot.com/p/markets.html">블로그 시장 탭</a></nav>
 <p class="tag">☀️ 매일 아침 5분 · <span id="today"></span></p>
@@ -129,15 +168,18 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 
 <section class="card">
 <h2>3️⃣ 경제 일정 <span class="small">한글 정리 · 한국시간 · 매일 아침 갱신</span></h2>
-<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px;min-width:0">
-<tr style="border-bottom:2px solid #2b3a5c;text-align:left"><th style="padding:8px 6px">날짜·한국시간</th><th style="padding:8px 6px">일정</th><th style="padding:8px 6px">예상 / 이전</th></tr>
-<tr style="border-bottom:1px solid #24365e"><td style="padding:10px 6px;white-space:nowrap">12월 29일(화)<br>밤 11:00 <span class="badge b-today">오늘</span><span class="badge b-wait">발표 전</span></td><td style="padding:10px 6px">🇺🇸 <b>미국 10월 케이스-실러 주택가격지수</b><br><span class="small">미국 집값이 얼마나 오르는지 보여줘요. 높으면 금리 부담이 커져요.</span></td><td style="padding:10px 6px;white-space:nowrap">예상 <b>+2.4%</b><br>이전 +2.6%</td></tr>
-<tr style="border-bottom:1px solid #24365e"><td style="padding:10px 6px;white-space:nowrap">12월 30일(수)<br>오전 8:00 <span class="badge b-wait">발표 전</span></td><td style="padding:10px 6px">🇰🇷 <b>한국 11월 산업생산·소매판매</b><br><span class="small">공장과 소비가 살아나는지 보는 국내 경기 신호예요.</span></td><td style="padding:10px 6px;white-space:nowrap">이전 산업 <b>-3.6%</b><br>이전 소매 <b>-4.2%</b></td></tr>
-<tr style="border-bottom:1px solid #24365e"><td style="padding:10px 6px;white-space:nowrap">12월 30일(수)<br>밤 11:45 <span class="badge b-wait">발표 전</span></td><td style="padding:10px 6px">🇺🇸 <b>미국 12월 시카고 구매관리자지수(PMI)</b><br><span class="small">50 위면 경기 확장, 아래면 위축 신호예요.</span></td><td style="padding:10px 6px;white-space:nowrap">예상 <b>56.1</b><br>이전 57.4</td></tr>
-<tr style="border-bottom:1px solid #24365e"><td style="padding:10px 6px;white-space:nowrap">12월 31일(목)<br>새벽 4:00 <span class="badge b-wait">발표 전</span></td><td style="padding:10px 6px">🇺🇸 <b>미국 연준 12월 회의 의사록 공개</b><br><span class="small">다음 금리 결정 힌트가 담겨 있어 이번 주 가장 중요해요.</span></td><td style="padding:10px 6px;white-space:nowrap">기준금리<br><b>4.00~4.25%</b></td></tr>
-<tr style="border-bottom:1px solid #24365e"><td style="padding:10px 6px;white-space:nowrap">12월 31일(목)<br>오전 8:00 <span class="badge b-wait">발표 전</span></td><td style="padding:10px 6px">🇰🇷 <b>한국 12월 소비자물가지수</b><br><span class="small">물가가 높으면 금리 인하가 늦어질 수 있어요.</span></td><td style="padding:10px 6px;white-space:nowrap">예상 <b>+2.7%</b><br>이전 +2.8%(11월)</td></tr>
-<tr style="border-bottom:1px solid #24365e"><td style="padding:10px 6px;white-space:nowrap">12월 31일(목)<br>오전 10:30 <span class="badge b-wait">발표 전</span></td><td style="padding:10px 6px">🇨🇳 <b>중국 12월 제조업 구매관리자지수(PMI)</b><br><span class="small">50 아래면 공장 경기 위축 신호예요.</span></td><td style="padding:10px 6px;white-space:nowrap">예상 <b>49.3</b><br>이전 49.4</td></tr>
-<tr><td style="padding:10px 6px;white-space:nowrap">12월 31일(목)<br>밤 10:30 <span class="badge b-wait">발표 전</span></td><td style="padding:10px 6px">🇺🇸 <b>미국 신규 실업수당 청구 건수</b><br><span class="small">늘면 고용이 식는 신호예요.</span></td><td style="padding:10px 6px;white-space:nowrap">예상 <b>18.9만 건</b><br>이전 18.1만 건</td></tr>
+<div class="cal-wrap"><table class="cal">
+<colgroup><col class="c-when"><col class="c-ev"><col class="c-val"></colgroup>
+<thead><tr><th>날짜·한국시간</th><th>일정</th><th>예상 / 이전</th></tr></thead>
+<tbody>
+<tr><td class="cal-when"><span class="cal-when-t">12월 29일(화) <br>밤 11:00</span><span class="cal-badges"><span class="badge b-today">오늘</span><span class="badge b-wait">발표 전</span></span></td><td class="cal-ev"><b class="cal-ev-title">🇺🇸 미국 10월 케이스-실러 주택가격지수</b><span class="cal-ev-desc">미국 집값이 얼마나 오르는지 보여줘요. 높으면 금리 부담이 커져요.</span></td><td class="cal-val"><span class="v-line">예상 <b>+2.4%</b></span><span class="v-line">이전 +2.6%</span></td></tr>
+<tr><td class="cal-when"><span class="cal-when-t">12월 30일(수) <br>오전 8:00</span><span class="cal-badges"><span class="badge b-wait">발표 전</span></span></td><td class="cal-ev"><b class="cal-ev-title">🇰🇷 한국 11월 산업생산·소매판매</b><span class="cal-ev-desc">공장과 소비가 살아나는지 보는 국내 경기 신호예요.</span></td><td class="cal-val"><span class="v-line">이전 산업 <b>-3.6%</b></span><span class="v-line">이전 소매 <b>-4.2%</b></span></td></tr>
+<tr><td class="cal-when"><span class="cal-when-t">12월 30일(수) <br>밤 11:45</span><span class="cal-badges"><span class="badge b-wait">발표 전</span></span></td><td class="cal-ev"><b class="cal-ev-title">🇺🇸 미국 12월 시카고 구매관리자지수(PMI)</b><span class="cal-ev-desc">50 위면 경기 확장, 아래면 위축 신호예요.</span></td><td class="cal-val"><span class="v-line">예상 <b>56.1</b></span><span class="v-line">이전 57.4</span></td></tr>
+<tr><td class="cal-when"><span class="cal-when-t">12월 31일(목) <br>새벽 4:00</span><span class="cal-badges"><span class="badge b-wait">발표 전</span></span></td><td class="cal-ev"><b class="cal-ev-title">🇺🇸 미국 연준 12월 회의 의사록 공개</b><span class="cal-ev-desc">다음 금리 결정 힌트가 담겨 있어 이번 주 가장 중요해요.</span></td><td class="cal-val"><span class="v-line">기준금리 <b>4.00~4.25%</b></span></td></tr>
+<tr><td class="cal-when"><span class="cal-when-t">12월 31일(목) <br>오전 8:00</span><span class="cal-badges"><span class="badge b-wait">발표 전</span></span></td><td class="cal-ev"><b class="cal-ev-title">🇰🇷 한국 12월 소비자물가지수</b><span class="cal-ev-desc">물가가 높으면 금리 인하가 늦어질 수 있어요.</span></td><td class="cal-val"><span class="v-line">예상 <b>+2.7%</b></span><span class="v-line">이전 +2.8%(11월)</span></td></tr>
+<tr><td class="cal-when"><span class="cal-when-t">12월 31일(목) <br>오전 10:30</span><span class="cal-badges"><span class="badge b-wait">발표 전</span></span></td><td class="cal-ev"><b class="cal-ev-title">🇨🇳 중국 12월 제조업 구매관리자지수(PMI)</b><span class="cal-ev-desc">50 아래면 공장 경기 위축 신호예요.</span></td><td class="cal-val"><span class="v-line">예상 <b>49.3</b></span><span class="v-line">이전 49.4</span></td></tr>
+<tr><td class="cal-when"><span class="cal-when-t">12월 31일(목) <br>밤 10:30</span><span class="cal-badges"><span class="badge b-wait">발표 전</span></span></td><td class="cal-ev"><b class="cal-ev-title">🇺🇸 미국 신규 실업수당 청구 건수</b><span class="cal-ev-desc">늘면 고용이 식는 신호예요.</span></td><td class="cal-val"><span class="v-line">예상 <b>18.9만 건</b></span><span class="v-line">이전 18.1만 건</span></td></tr>
+</tbody>
 </table></div><p class="small">시간은 한국 시간 기준이에요. 일정·수치는 발표 전 바뀔 수 있어요. 12월 31일 국내 증시는 휴장, 1월 1일은 국내·미국 모두 휴장이에요.</p>
 </section>
 
