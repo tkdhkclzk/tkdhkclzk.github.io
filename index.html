@@ -306,5 +306,33 @@
   },{passive:true});
 })();
 </script>
+<script id="hina-home-dock-i18n">
+(function(){
+function ok(v){return v==='ko'||v==='en'||v==='ja';}
+var q=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}
+var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
+var lang=ok(q)?q:(ok(stored)?stored:null);
+if(!lang){
+  var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+  lang='en';
+  for(var i=0;i<list.length;i++){var p=String(list[i]).toLowerCase().slice(0,2);if(ok(p)){lang=p;break;}}
+}
+var T={
+ ko:{m:'시장',ms:'MARKETS',l:'실시간 차트',ls:'LIVE CHART',ma:'시장 Markets 열기',la:'실시간 차트 열기',hide:'시장 버튼 숨기기',show:'시장 버튼 열기',mu:'/markets.html?lang=ko',lu:'/market-live.html?lang=ko'},
+ en:{m:'Markets',ms:'MORNING BRIEF',l:'Live Chart',ls:'REAL-TIME',ma:'Open Markets',la:'Open Live Chart',hide:'Hide market buttons',show:'Show market buttons',mu:'/markets-en.html?lang=en',lu:'/market-live.html?lang=en'},
+ ja:{m:'マーケット',ms:'MARKETS',l:'リアルタイムチャート',ls:'LIVE CHART',ma:'マーケットを開く',la:'リアルタイムチャートを開く',hide:'マーケットボタンを隠す',show:'マーケットボタンを開く',mu:'/markets-ja.html?lang=ja',lu:'/market-live.html?lang=ja'}
+}[lang];
+var btns=document.querySelectorAll('.hina-market-btn');
+if(btns[0]){btns[0].setAttribute('href',T.mu);btns[0].setAttribute('aria-label',T.ma);
+  var st=btns[0].querySelector('strong'),sm=btns[0].querySelector('small');
+  if(st)st.textContent=T.m;if(sm)sm.textContent=T.ms;}
+if(btns[1]){btns[1].setAttribute('href',T.lu);btns[1].setAttribute('aria-label',T.la);
+  var st2=btns[1].querySelector('strong'),sm2=btns[1].querySelector('small');
+  if(st2)st2.textContent=T.l;if(sm2)sm2.textContent=T.ls;}
+var hide=document.getElementById('hinaMarketHide'),show=document.getElementById('hinaMarketShow');
+if(hide)hide.setAttribute('aria-label',T.hide);
+if(show)show.setAttribute('aria-label',T.show);
+})();
+</script>
 </body>
 </html>

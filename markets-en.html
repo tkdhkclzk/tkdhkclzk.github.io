@@ -62,7 +62,35 @@ table.cal .cal-val b{color:#fff}
   table.cal .cal-val .v-line + .v-line{margin-top:0}
 }
 </style>
-</head><body><div class="wrap"><nav><a href="/">🏠 Home</a><a href="/web-tools/en/">🧮 Calculators</a><a href="/markets.html">🇰🇷 시장</a><a href="/market-live.html"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>Live Chart</a><a class="on" href="/markets-en.html">📈 Markets EN</a><a href="https://hina-invest1.blogspot.com/p/markets.html">Blog Markets</a></nav><p class="tag">☀️ 5 MINUTES EVERY MORNING · <span id="today"></span></p><h1>Morning <span style="color:#f5c518">Markets</span> Briefing</h1><p><a class="cta-red" href="#today-issues"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>Today's Stock Market News ›</a></p><p>Beginner-friendly, at a glance. Check <b>indices → currencies → rates → commodities → calendar</b>. Bookmark this tab for your coffee ritual. Korea is shown via EWY, the U.S.-listed Korea ETF.</p><div class="tickerBox" aria-label="Key market quotes"><div class="ticker" id="ticker"></div><p class="small" id="tickerNote" style="margin:6px 0 0">Source: TradingView · auto-refresh every 30s</p></div><section class="card" id="today-issues"><h2>🗞️ Today's issues — Tuesday, December 29, 2026 (U.S. morning)</h2><p><b>🇺🇸 U.S. close (Mon Dec 28):</b> Dow <b>50,481.92 (-0.11%)</b>, S&amp;P 500 <b>7,418.97 (-0.16%)</b>, Nasdaq <b>25,090.63 (-0.38%)</b>. Cuba strike headlines and tighter China chip-export controls taking effect around Jan 1 weighed on tech, while the 10-year Treasury yield held near <b>5.03–5.04%</b>.</p><p><b>🇰🇷 Korea:</b> Today is the <b>ex-dividend day</b> in Seoul. KOSPI closed Monday (Dec 28) at <b>5,139.09 (-2.05%, -107.34p)</b>, with Samsung Electronics <b>178,700 won (-2.72%)</b> and SK hynix <b>1,134,000 won (-3.74%)</b>. USD/KRW closed at <b>1,335.8</b> on Dec 28. Tomorrow (Dec 30) is Korea's last trading day of 2026; Seoul is closed Dec 31.</p><p><b>Beginner takeaway:</b> yields above 5% + chip controls = cautious tech tape. On ex-dividend day, part of a price drop is mechanical — don't read it all as bad news.</p></section><section class="card"><h2>1️⃣ Market snapshot</h2><p>Mostly green = risk-on. Mostly red = defensive. Numbers refresh every 30s.</p><div id="snapshot"></div></section><section class="card"><h2>2️⃣ Four signals in plain English</h2><ul><li><b>Indices:</b> S&amp;P 500 big U.S. firms, Nasdaq tech, EWY Korea.</li><li><b>Currency:</b> USD/KRW up = weaker won, often unfriendly for Korean stocks.</li><li><b>Rates:</b> 10-year yield is gravity for stocks.</li><li><b>Gold/oil:</b> gold up = fear, oil up = inflation worry.</li></ul></section><section class="card"><h2>3️⃣ Economic calendar <span class="small">U.S. Eastern Time</span></h2>
+<style id="hina-lang-tabs-css">
+.hina-lang-tabs{display:flex;justify-content:flex-end;margin:2px 0 8px}
+.hina-lang-tabs .seg{display:inline-flex;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px;gap:2px}
+.hina-lang-tabs a{padding:6px 15px;border-radius:999px;color:#a7adb8;text-decoration:none;font-weight:800;font-size:13px;line-height:1.2}
+.hina-lang-tabs a.on{background:#2563eb;color:#fff}
+.hina-lang-tabs a:focus-visible{outline:2px solid #f5c518;outline-offset:2px}
+</style><script id="hina-lang-resolve">
+(function(){
+var PAGE='en',KIND='markets';
+function ok(v){return v==='ko'||v==='en'||v==='ja';}
+var q=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}
+var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
+var lang=ok(q)?q:(ok(stored)?stored:null);
+if(!lang){
+  if(PAGE==='en'||PAGE==='ja')lang=PAGE;
+  else{
+    var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<list.length;i++){var p=String(list[i]).toLowerCase().slice(0,2);if(ok(p)){lang=p;break;}}
+  }
+}
+window.__hinaLang=lang;
+document.documentElement.setAttribute('lang',lang);
+if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.userAgent)){
+  var target=lang==='en'?'/markets-en.html?lang=en':lang==='ja'?'/markets-ja.html?lang=ja':'/markets.html?lang=ko';
+  location.replace(target);
+}
+})();
+</script></head><body><div class="wrap"><div class="hina-lang-tabs" role="navigation" aria-label="Language"><span class="seg"><a href="/markets.html?lang=ko" data-lang="ko" hreflang="ko">KO</a><a href="/markets-en.html?lang=en" data-lang="en" hreflang="en" class="on" aria-current="true">EN</a><a href="/markets-ja.html?lang=ja" data-lang="ja" hreflang="ja">JA</a></span></div><nav><a href="/">🏠 Home</a><a href="/web-tools/en/">🧮 Calculators</a><a href="/markets.html?lang=ko">🇰🇷 시장 Markets</a><a href="/market-live.html?lang=en"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>Live Chart</a><a class="on" href="/markets-en.html?lang=en">📈 Markets</a><a href="https://hina-invest1.blogspot.com/p/markets.html">Blog Markets</a></nav><p class="tag">☀️ 5 MINUTES EVERY MORNING · <span id="today"></span></p><h1>Morning <span style="color:#f5c518">Markets</span> Briefing</h1><p><a class="cta-red" href="#today-issues"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>Today's Stock Market News ›</a></p><p>Beginner-friendly, at a glance. Check <b>indices → currencies → rates → commodities → calendar</b>. Bookmark this tab for your coffee ritual. Korea is shown via EWY, the U.S.-listed Korea ETF.</p><div class="tickerBox" aria-label="Key market quotes"><div class="ticker" id="ticker"></div><p class="small" id="tickerNote" style="margin:6px 0 0">Source: TradingView · auto-refresh every 30s</p></div><section class="card" id="today-issues"><h2>🗞️ Today's issues — Tuesday, December 29, 2026 (U.S. morning)</h2><p><b>🇺🇸 U.S. close (Mon Dec 28):</b> Dow <b>50,481.92 (-0.11%)</b>, S&amp;P 500 <b>7,418.97 (-0.16%)</b>, Nasdaq <b>25,090.63 (-0.38%)</b>. Cuba strike headlines and tighter China chip-export controls taking effect around Jan 1 weighed on tech, while the 10-year Treasury yield held near <b>5.03–5.04%</b>.</p><p><b>🇰🇷 Korea:</b> Today is the <b>ex-dividend day</b> in Seoul. KOSPI closed Monday (Dec 28) at <b>5,139.09 (-2.05%, -107.34p)</b>, with Samsung Electronics <b>178,700 won (-2.72%)</b> and SK hynix <b>1,134,000 won (-3.74%)</b>. USD/KRW closed at <b>1,335.8</b> on Dec 28. Tomorrow (Dec 30) is Korea's last trading day of 2026; Seoul is closed Dec 31.</p><p><b>Beginner takeaway:</b> yields above 5% + chip controls = cautious tech tape. On ex-dividend day, part of a price drop is mechanical — don't read it all as bad news.</p></section><section class="card"><h2>1️⃣ Market snapshot</h2><p>Mostly green = risk-on. Mostly red = defensive. Numbers refresh every 30s.</p><div id="snapshot"></div></section><section class="card"><h2>2️⃣ Four signals in plain English</h2><ul><li><b>Indices:</b> S&amp;P 500 big U.S. firms, Nasdaq tech, EWY Korea.</li><li><b>Currency:</b> USD/KRW up = weaker won, often unfriendly for Korean stocks.</li><li><b>Rates:</b> 10-year yield is gravity for stocks.</li><li><b>Gold/oil:</b> gold up = fear, oil up = inflation worry.</li></ul></section><section class="card"><h2>3️⃣ Economic calendar <span class="small">U.S. Eastern Time</span></h2>
 <div class="cal-wrap"><table class="cal">
 <colgroup><col class="c-when"><col class="c-ev"><col class="c-val"></colgroup>
 <thead><tr><th>Date · ET</th><th>Event</th><th>Forecast / Prior</th></tr></thead>
@@ -112,5 +140,9 @@ table.cal .cal-val b{color:#fff}
   load();
   setInterval(function(){if(!document.hidden)load();},30000);
 })();
-</script></body></html>
+</script><script id="hina-lang-tab-click">
+document.querySelectorAll('.hina-lang-tabs a[data-lang]').forEach(function(a){
+  a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
+});
+</script><script src="https://tkdhkclzk.github.io/web-tools/market-dock.js?v=20261229c" defer></script></body></html>
 <script>var b=document.createElement('div');b.style.cssText='background:#f5c518;color:#111;border-radius:10px;padding:14px;margin:12px 0;font-weight:600';b.innerHTML='📌 AT A GLANCE: Ex-dividend day in Seoul · KOSPI -2.05% Mon · U.S. 10Y ~5.03% · Chip-control caution<br>Indices ↓ USD/KRW 1,335.8 (Dec 28 close) Yields ↑ → separate mechanical ex-div drops from real bad news';document.querySelector('h1').after(b);</script>

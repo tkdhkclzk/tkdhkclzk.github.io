@@ -128,9 +128,37 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 /* PC only: 6 default cards balance as 3+3 (mobile 3-col form untouched) */
 @media(min-width:641px){.wrap{max-width:1080px;padding:14px 20px 32px}.cards{grid-template-columns:repeat(3,1fr);gap:10px}.panel{padding:16px}}
 </style>
-</head><body>
-<div class="wrap">
-<nav><a href="/">🏠 홈</a><a href="/markets.html">📈 아침 시장</a><a class="on" href="/market-live.html"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a></nav>
+<style id="hina-lang-tabs-css">
+.hina-lang-tabs{display:flex;justify-content:flex-end;margin:2px 0 8px}
+.hina-lang-tabs .seg{display:inline-flex;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px;gap:2px}
+.hina-lang-tabs a{padding:6px 15px;border-radius:999px;color:#a7adb8;text-decoration:none;font-weight:800;font-size:13px;line-height:1.2}
+.hina-lang-tabs a.on{background:#2563eb;color:#fff}
+.hina-lang-tabs a:focus-visible{outline:2px solid #f5c518;outline-offset:2px}
+</style><script id="hina-lang-resolve">
+(function(){
+var PAGE='ko',KIND='live';
+function ok(v){return v==='ko'||v==='en'||v==='ja';}
+var q=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}
+var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
+var lang=ok(q)?q:(ok(stored)?stored:null);
+if(!lang){
+  if(PAGE==='en'||PAGE==='ja')lang=PAGE;
+  else{
+    var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<list.length;i++){var p=String(list[i]).toLowerCase().slice(0,2);if(ok(p)){lang=p;break;}}
+  }
+}
+window.__hinaLang=lang;
+document.documentElement.setAttribute('lang',lang);
+if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.userAgent)){
+  var target=lang==='en'?'/markets-en.html?lang=en':lang==='ja'?'/markets-ja.html?lang=ja':'/markets.html?lang=ko';
+  location.replace(target);
+}
+})();
+</script></head><body>
+<div class="wrap"><div class="hina-lang-tabs" role="navigation" aria-label="Language"><span class="seg"><a href="/market-live.html?lang=ko" data-lang="ko" hreflang="ko" class="on" aria-current="true">KO</a><a href="/market-live.html?lang=en" data-lang="en" hreflang="en">EN</a><a href="/market-live.html?lang=ja" data-lang="ja" hreflang="ja">JA</a></span></div>
+<nav><a href="/">🏠 홈</a><a href="/markets.html?lang=ko">📈 아침 시장</a><a class="on" href="/market-live.html?lang=ko"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a></nav>
 
 <section class="panel">
 <div class="panel-head"><h2>시장 지표</h2><button class="addbtn" id="addBtn" type="button">＋ 추가</button></div>
@@ -1149,4 +1177,187 @@ function patchLegendForRelay(){
 document.getElementById('chartReload').onclick=function(){if(currentItem)loadChart(currentItem);};
 patchLegendForRelay();
 render(null);
-</script></body></html>
+</script><script id="hina-live-i18n">
+(function(){
+'use strict';
+var LANG=window.__hinaLang||'ko';
+var tabs=document.querySelectorAll('.hina-lang-tabs a[data-lang]');
+tabs.forEach(function(a){
+  if(a.getAttribute('data-lang')===LANG){a.classList.add('on');a.setAttribute('aria-current','true');}
+  a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
+});
+/* keep chosen language when moving to the markets page */
+document.querySelectorAll('a[href^="/markets"]').forEach(function(a){
+  var href=a.getAttribute('href');
+  if(href.indexOf('markets-en')>-1)a.setAttribute('href','/markets-en.html?lang=en');
+  else if(href.indexOf('markets-ja')>-1)a.setAttribute('href','/markets-ja.html?lang=ja');
+  else a.setAttribute('href',(LANG==='en'?'/markets-en.html?lang=en':LANG==='ja'?'/markets-ja.html?lang=ja':'/markets.html?lang=ko'));
+});
+if(LANG==='ko')return;
+var EN={
+'실시간 시장 지표·차트 — 히나 인사이트':'Live Market Indicators & Chart — Hina Insight',
+'🏠 홈':'🏠 Home','📈 아침 시장':'📈 Morning Markets','실시간 차트':'Live Chart','시장 지표':'Market Indicators','차트':'Chart',
+'＋ 추가':'＋ Add','＋ 추가 (3/3)':'＋ Add (3/3)','추가':'Add','빼기':'Remove',
+'종목 입력 예: 삼성전자, NVDA, 005930':'Enter a symbol e.g. NVDA, 005930, Samsung',
+'카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.':'Tap a card name to switch the chart below. 6 defaults + up to 3 added.',
+'1분':'1m','5분':'5m','15분':'15m','30분':'30m','1시간':'1h','일봉':'1D',
+'차트 불러오는 중…':'Loading chart…','불러오는 중…':'Loading…','불러오는 중':'Loading',
+'아직 개장 전이거나 거래가 멈춰 있어요':'Market not open yet, or trading is paused',
+'차트가 멈춘 것 같으면':'If the chart looks stuck,','↻ 차트 새로고침':'↻ Reload chart',
+'실시간':'Live','지연':'Delayed','개장전':'Pre-market','장마감':'Closed','원':'KRW',
+'나스닥 선물':'Nasdaq Futures','나스닥':'Nasdaq','코스피':'KOSPI','코스닥':'KOSDAQ','국제 금':'Gold','비트코인':'Bitcoin','이더리움':'Ethereum',
+'다우':'Dow','달러/원':'USD/KRW','삼성전자':'Samsung Electronics','SK하이닉스':'SK hynix','마이크로소프트':'Microsoft','알파벳':'Alphabet',
+'엔비디아':'NVIDIA','애플':'Apple','테슬라':'Tesla','WTI 원유':'WTI Oil','현대차':'Hyundai Motor','기아':'Kia',
+'LG에너지솔루션':'LG Energy Solution','삼성바이오로직스':'Samsung Biologics','셀트리온':'Celltrion','네이버':'NAVER','카카오':'Kakao',
+'KB금융':'KB Financial','신한지주':'Shinhan Financial','포스코홀딩스':'POSCO Holdings','삼성SDI':'Samsung SDI','LG화학':'LG Chem',
+'한화에어로스페이스':'Hanwha Aerospace','두산에너빌리티':'Doosan Enerbility','아마존':'Amazon','메타':'Meta','넷플릭스':'Netflix',
+'브로드컴':'Broadcom','팔란티어':'Palantir','코스피 심볼':'KOSPI symbol','무료 금융 체크리스트':'Free finance checklists',
+'숫자만 보지 말고, 내 돈 계산까지 해보세요.':'Don’t just watch the numbers — run your own money math.',
+'대출 갈아타기와 월세 세액공제, 무료 1페이지 체크리스트로 먼저 확인하세요. 이메일로 바로 받을 수 있어요.':'Check loan refinancing and the rent tax credit first with free 1-page checklists, delivered by email.',
+'대출 무료 체크리스트':'Free loan checklist','월세 무료 체크리스트':'Free rent checklist',
+'계산기도 바로 써보세요.':'Try the calculators too.','대환 계산기':'Refinance calculator','월세 계산기':'Rent tax calculator',
+'← 아침 시장 브리핑으로 돌아가기':'← Back to the morning markets briefing',
+'OANDA 나스닥100 CFD 실시간 시세예요. 실제 CME 선물(NQ1!)과 초 단위로 같은 흐름으로 움직이고, 금리·배당 차이로 숫자만 약 200pt 정도 다를 수 있어요.':'Live OANDA Nasdaq-100 CFD price. It tracks the real CME future (NQ1!) second by second; the level can differ by about 200pt due to rates and dividends.',
+'미국 나스닥100 현물 지수(NDX)예요. 미국 정규장(한국시간 23:30~06:00, 서머타임 22:30~05:00) 외에는 전일 종가가 표시돼요. 차트는 무료 위젯용 나스닥100 CFD(FOREXCOM) 차트라서 카드 숫자와 조금 다를 수 있어요.':'The U.S. Nasdaq-100 cash index (NDX). Outside U.S. regular hours it shows the previous close. The chart is a free-widget Nasdaq-100 CFD (FOREXCOM), so it can differ slightly from the card.',
+'미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요.':'500 large U.S. companies — the overall U.S. market mood.',
+'한국 대표 지수 코스피예요. 09:00부터 현재까지 1분도 빠지지 않는 오늘 1분봉(5·15·30·60분 집계)과 일봉을 실시간 시세로 이어서 보여줘요.':'Korea’s benchmark KOSPI, with today’s full 1-minute bars (5/15/30/60-minute rollups) and daily bars extended live.',
+'국제 금 가격. 불안할 때 오르는 경향이 있어요.':'International gold price — tends to rise when fear rises.',
+'비트코인 달러 가격. 24시간 움직여요.':'Bitcoin in U.S. dollars. It trades 24 hours a day.',
+'종목 이름이나 코드를 입력해줘요. 예: 삼성전자, 005930, NVDA':'Enter a name or ticker. e.g. NVDA, 005930, Samsung',
+'종목 확인 중…':'Checking symbol…','종목을 찾지 못했어요. 예: 삼성전자, 005930, NVDA':'Symbol not found. e.g. NVDA, 005930, Samsung',
+'비슷한 종목이 있어요. 아래 추천에서 골라줘요.':'Similar symbols found — pick one below.',
+'추가는 최대 3개까지예요. 추가한 카드의 ×를 눌러 하나 빼고 다시 추가해줘요.':'You can add up to 3. Tap × on an added card to remove one, then add again.',
+'전체 차트는':'Full chart:','TradingView에서 크게 보기':'open it large on TradingView'
+};
+var JA={
+'실시간 시장 지표·차트 — 히나 인사이트':'リアルタイム市場指標・チャート — ヒナ・インサイト',
+'🏠 홈':'🏠 ホーム','📈 아침 시장':'📈 朝のマーケット','실시간 차트':'リアルタイムチャート','시장 지표':'市場指標','차트':'チャート',
+'＋ 추가':'＋ 追加','＋ 추가 (3/3)':'＋ 追加 (3/3)','추가':'追加','빼기':'削除',
+'종목 입력 예: 삼성전자, NVDA, 005930':'銘柄を入力 例: NVDA、005930、サムスン電子',
+'카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.':'カード名を押すと下のチャートがすぐ切り替わります。基本6つ＋追加は最大3つ。',
+'1분':'1分','5분':'5分','15분':'15分','30분':'30分','1시간':'1時間','일봉':'日足',
+'차트 불러오는 중…':'チャート読み込み中…','불러오는 중…':'読み込み中…','불러오는 중':'読み込み中',
+'아직 개장 전이거나 거래가 멈춰 있어요':'まだ開場前か、取引が止まっています',
+'차트가 멈춘 것 같으면':'チャートが止まったら','↻ 차트 새로고침':'↻ チャート再読み込み',
+'실시간':'リアルタイム','지연':'遅延','개장전':'開場前','장마감':'取引終了','원':'ウォン',
+'나스닥 선물':'ナスダック先物','나스닥':'ナスダック','코스피':'KOSPI','코스닥':'KOSDAQ','국제 금':'金','비트코인':'ビットコイン','이더리움':'イーサリアム',
+'다우':'ダウ','달러/원':'ドル/ウォン','삼성전자':'サムスン電子','SK하이닉스':'SKハイニックス','마이크로소프트':'マイクロソフト','알파벳':'アルファベット',
+'엔비디아':'エヌビディア','애플':'アップル','테슬라':'テスラ','WTI 원유':'WTI原油','현대차':'現代自動車','기아':'起亜',
+'LG에너지솔루션':'LGエナジーソリューション','삼성바이오로직스':'サムスンバイオロジクス','셀트리온':'セルトリオン','네이버':'NAVER','카카오':'カカオ',
+'KB금융':'KB金融','신한지주':'新韓フィナンシャル','포스코홀딩스':'POSCOホールディングス','삼성SDI':'サムスンSDI','LG화학':'LG化学',
+'한화에어로스페이스':'ハンファエアロスペース','두산에너빌리티':'斗山エナビリティ','아마존':'アマゾン','메타':'メタ','넷플릭스':'ネットフリックス',
+'브로드컴':'ブロードコム','팔란티어':'パランティア','코스피 심볼':'KOSPIシンボル','무료 금융 체크리스트':'無料金融チェックリスト',
+'숫자만 보지 말고, 내 돈 계산까지 해보세요.':'数字を見るだけでなく、自分のお金も計算してみましょう。',
+'대출 갈아타기와 월세 세액공제, 무료 1페이지 체크리스트로 먼저 확인하세요. 이메일로 바로 받을 수 있어요.':'ローン借り換えと家賃税額控除を、無料1ページチェックリストで先に確認できます。メールで受け取れます。',
+'대출 무료 체크리스트':'ローン無料チェックリスト','월세 무료 체크리스트':'家賃無料チェックリスト',
+'계산기도 바로 써보세요.':'計算機も使ってみてください。','대환 계산기':'借り換え計算機','월세 계산기':'家賃税額計算機',
+'← 아침 시장 브리핑으로 돌아가기':'← 朝のマーケットブリーフィングに戻る',
+'OANDA 나스닥100 CFD 실시간 시세예요. 실제 CME 선물(NQ1!)과 초 단위로 같은 흐름으로 움직이고, 금리·배당 차이로 숫자만 약 200pt 정도 다를 수 있어요.':'OANDAナスダック100 CFDのリアルタイム価格です。実際のCME先物（NQ1!）と秒単位で同じ動きをし、金利・配当の差で水準は約200pt異なる場合があります。',
+'미국 나스닥100 현물 지수(NDX)예요. 미국 정규장(한국시간 23:30~06:00, 서머타임 22:30~05:00) 외에는 전일 종가가 표시돼요. 차트는 무료 위젯용 나스닥100 CFD(FOREXCOM) 차트라서 카드 숫자와 조금 다를 수 있어요.':'米国ナスダック100現物指数（NDX）です。米国通常取引時間外は前日終値を表示します。チャートは無料ウィジェット用CFD（FOREXCOM）のため、カードの数字と少し異なる場合があります。',
+'미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요.':'米国大型株500銘柄の指数。米国市場全体の雰囲気を見ます。',
+'한국 대표 지수 코스피예요. 09:00부터 현재까지 1분도 빠지지 않는 오늘 1분봉(5·15·30·60분 집계)과 일봉을 실시간 시세로 이어서 보여줘요.':'韓国代表指数KOSPIです。09:00から現在までの1分足（5・15・30・60分集計）と日足をリアルタイムでつないで表示します。',
+'국제 금 가격. 불안할 때 오르는 경향이 있어요.':'国際金価格。不安が高まると上がる傾向があります。',
+'비트코인 달러 가격. 24시간 움직여요.':'ビットコインのドル価格。24時間動きます。',
+'종목 이름이나 코드를 입력해줘요. 예: 삼성전자, 005930, NVDA':'銘柄名かコードを入力してください。例: NVDA、005930、サムスン電子',
+'종목 확인 중…':'銘柄確認中…','종목을 찾지 못했어요. 예: 삼성전자, 005930, NVDA':'銘柄が見つかりません。例: NVDA、005930、サムスン電子',
+'비슷한 종목이 있어요. 아래 추천에서 골라줘요.':'似た銘柄があります。下の候補から選んでください。',
+'추가는 최대 3개까지예요. 추가한 카드의 ×를 눌러 하나 빼고 다시 추가해줘요.':'追加は最大3つまでです。追加カードの×を押して1つ外してから追加してください。',
+'전체 차트는':'全体チャートは','TradingView에서 크게 보기':'TradingViewで大きく見る'
+};
+var D=LANG==='ja'?JA:EN;
+var LEGEND={
+en:'Badges: green <b style="color:#4fe0b8">Live</b> · yellow <b style="color:#d6b558">Delayed</b> (exchange policy) · blue <b style="color:#8fb8ff">Pre-market</b> · grey <b style="color:#9aa3b2">Closed</b> — crypto (WS), KOSPI, Nasdaq futures, gold, USD/KRW and Dow are live · S&P 500 delayed 10 min · Nasdaq 15 min · U.S. stocks 15 min · Korean stocks live (Naver relay). Pre-market/closed follows New York and Korea time. Change is vs. previous close · KST.',
+ja:'バッジ: 緑 <b style="color:#4fe0b8">リアルタイム</b> · 黄 <b style="color:#d6b558">遅延</b>（取引所ポリシー）· 青 <b style="color:#8fb8ff">開場前</b> · 灰色 <b style="color:#9aa3b2">取引終了</b> — 暗号資産（WS）・KOSPI・ナスダック先物・金・ドル/ウォン・ダウはリアルタイム · S&P 500は10分遅延 · ナスダック15分 · 米国株15分 · 韓国株はリアルタイム（NAVER中継）。開場前・取引終了はニューヨーク時間と韓国時間で自動表示。前日終値比 · KST基準。'};
+var FOOT={
+en:'Bitcoin and Ethereum (crypto) stream exchange trades over a public WebSocket every second; indices, gold and Korean stocks refresh every 3 seconds, backing off automatically on errors. The Nasdaq futures card and chart use the 24-hour Nasdaq-100 CFD (OANDA:NAS100USD); the Nasdaq card is the U.S. Nasdaq-100 cash index (NDX, 15-minute delay). The CFD can differ from the real CME future (NQ1!) by about 200pt. KOSPI, KOSDAQ and Korean stocks use Naver Finance quotes via a real-time relay, drawn as full-day 1-minute bars extended every 3 seconds. Investing is your own responsibility; this page is for information only.',
+ja:'ビットコインとイーサリアム（暗号資産）は公開WebSocketで1秒ごとに表示し、指数・金・韓国株は3秒ごとに更新します。ナスダック先物カードとチャートは24時間動くナスダック100 CFD（OANDA:NAS100USD）、ナスダックカードは米国ナスダック100現物指数（NDX、15分遅延）です。実際のCME先物（NQ1!）とは約200pt異なる場合があります。KOSPI・KOSDAQ・韓国銘柄はNAVER金融の価格をリアルタイム中継で受け、1日分の1分足を3秒ごとに延長表示します。投資判断は自己責任であり、このページは情報提供用です。'};
+function labelOf(ko){return D[ko]||ko;}
+function tr(s){
+  if(!s||!/[가-힣]/.test(s))return s;
+  var t=s.trim();
+  if(D[t])return s.replace(t,D[t]);
+  var out=s;
+  out=out.replace(/추가 (\d+) \/ 최대 3개예요\. 원하는 종목을 고르거나 입력해줘요\./,LANG==='ja'?'追加 $1 / 最大3つ。銘柄を選ぶか入力してください。':'Added $1 / max 3. Pick or type a symbol.');
+  out=out.replace(/(\d+)분 지연/g,LANG==='ja'?'$1分遅延':'$1 min delay');
+  out=out.replace(/지수·주식 (\d+)초 갱신/g,LANG==='ja'?'指数・株式 $1秒更新':'Indices/stocks refresh $1s');
+  out=out.replace(/오류 (\d+)회\(([^)]*)\)/g,LANG==='ja'?'エラー $1回（$2）':'Errors $1 ($2)');
+  out=out.replace(/네트워크/g,LANG==='ja'?'ネットワーク':'network');
+  out=out.replace(/(\d{2}:\d{2}:\d{2}) 기준/g,LANG==='ja'?'$1 基準':'as of $1');
+  out=out.replace(/전일 종가 대비 · KST 기준/g,LANG==='ja'?'前日終値比 · KST基準':'vs. prev close · KST');
+  out=out.replace(/🟢 코인 실시간 WebSocket\(Binance\)/g,LANG==='ja'?'🟢 暗号資産リアルタイム WebSocket（Binance）':'🟢 Crypto live WebSocket (Binance)');
+  out=out.replace(/🟢 코인 실시간 WebSocket\(Bitstamp\)/g,LANG==='ja'?'🟢 暗号資産リアルタイム WebSocket（Bitstamp）':'🟢 Crypto live WebSocket (Bitstamp)');
+  out=out.replace(/🟢 코인 1초 폴링\(Bitstamp\)/g,LANG==='ja'?'🟢 暗号資産1秒ポーリング（Bitstamp）':'🟢 Crypto 1s polling (Bitstamp)');
+  out=out.replace(/⏳ 코인 실시간 다시 연결 중…/g,LANG==='ja'?'⏳ 暗号資産リアルタイム再接続中…':'⏳ Crypto live reconnecting…');
+  out=out.replace(/⏳ 코인 실시간 연결 중…/g,LANG==='ja'?'⏳ 暗号資産リアルタイム接続中…':'⏳ Crypto live connecting…');
+  out=out.replace(/코인 실시간 꺼짐\(스캐너 3초\)/g,LANG==='ja'?'暗号資産リアルタイム停止（スキャナー3秒）':'Crypto live off (scanner 3s)');
+  out=out.replace(/⚠ 국내주 중계 오류 (\d+)회 → 20분 지연/g,LANG==='ja'?'⚠ 韓国株中継エラー $1回 → 20分遅延':'⚠ Korean-stock relay errors $1 → 20 min delay');
+  out=out.replace(/🟢 국내주 실시간\(네이버 중계\)/g,LANG==='ja'?'🟢 韓国株リアルタイム（NAVER中継）':'🟢 Korean stocks live (Naver relay)');
+  out=out.replace(/⏳ 국내주 중계 연결 중…/g,LANG==='ja'?'⏳ 韓国株中継接続中…':'⏳ Korean-stock relay connecting…');
+  out=out.replace(/미국 장마감\(주말 휴장\)/g,LANG==='ja'?'米国取引終了（週末休場）':'U.S. closed (weekend)');
+  out=out.replace(/미국 정규장\(한국시간 ([^)]*)\)/g,LANG==='ja'?'米国通常取引（韓国時間 $1）':'U.S. regular session (KST $1)');
+  out=out.replace(/미국 장마감\(한국시간 ([^)]*) 마감\)/g,LANG==='ja'?'米国取引終了（韓国時間 $1 終了）':'U.S. closed (ends $1 KST)');
+  out=out.replace(/미국 개장전\(한국시간 ([^)]*) 개장\)/g,LANG==='ja'?'米国開場前（韓国時間 $1 開場）':'U.S. pre-market (opens $1 KST)');
+  out=out.replace(/한국 장마감\(주말 휴장\)/g,LANG==='ja'?'韓国取引終了（週末休場）':'Korea closed (weekend)');
+  out=out.replace(/한국 정규장\(09:00~15:30\)/g,LANG==='ja'?'韓国通常取引（09:00~15:30）':'Korea regular session (09:00–15:30)');
+  out=out.replace(/한국 개장전\(09:00 개장\)/g,LANG==='ja'?'韓国開場前（09:00開場）':'Korea pre-market (opens 09:00)');
+  out=out.replace(/한국 장마감\(15:30 마감\)/g,LANG==='ja'?'韓国取引終了（15:30終了）':'Korea closed (ends 15:30)');
+  out=out.replace(/24시간 거래/g,LANG==='ja'?'24時間取引':'trades 24 hours');
+  out=out.replace(/ · 단위 /g,LANG==='ja'?' · 単位 ':' · unit ');
+  out=out.replace(/달러\(\$\)/g,LANG==='ja'?'ドル（$）':'U.S. dollars ($)');
+  out=out.replace(/ · 기준 시각 /g,LANG==='ja'?' · 基準時刻 ':' · as of ');
+  out=out.replace(/ · 데이터 /g,LANG==='ja'?' · データ ':' · data ');
+  out=out.replace(/실시간 WebSocket\(1초\)/g,LANG==='ja'?'リアルタイム WebSocket（1秒）':'Live WebSocket (1s)');
+  out=out.replace(/이 종목\(([^)]*)\)은 차트 데이터가 없어서 실시간 시세만 보여줘요\./,function(m,g){return LANG==='ja'?'この銘柄（'+labelOf(g)+'）はチャートデータがないため、リアルタイム価格のみ表示します。':'No chart data for '+labelOf(g)+' — showing the live price only.';});
+  out=out.replace(/([가-힣A-Za-z0-9& ]+) 실시간 차트예요\./,function(m,g){return LANG==='ja'?labelOf(g.trim())+'のリアルタイムチャートです。':'Live chart for '+labelOf(g.trim())+'.';});
+  out=out.replace(/([가-힣A-Za-z0-9& ]+) · 실시간 시세/g,function(m,g){return labelOf(g.trim())+(LANG==='ja'?' · リアルタイム価格':' · live price');});
+  out=out.replace(/([가-힣A-Za-z0-9& ]+) · 실시간 차트/g,function(m,g){return labelOf(g.trim())+(LANG==='ja'?' · リアルタイムチャート':' · live chart');});
+  out=out.replace(/시 ([0-9,.]+) · 고 ([0-9,.]+) · 저 ([0-9,.]+) · 전일 종가 ([0-9,.]+) · ([0-9:]+) 기준/,LANG==='ja'?'始 $1 · 高 $2 · 安 $3 · 前日終値 $4 · $5 基準':'Open $1 · High $2 · Low $3 · Prev close $4 · as of $5');
+  out=out.replace(/이미 카드에 있어요: /g,LANG==='ja'?'すでにカードにあります: ':'Already on the board: ');
+  /* remaining known labels inside composite strings */
+  Object.keys(D).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+    if(k.length>=2&&out.indexOf(k)>-1)out=out.split(k).join(D[k]);
+  });
+  return out;
+}
+document.title=D[document.title]||document.title;
+var meta=document.querySelector('meta[name="description"]');
+if(meta)meta.setAttribute('content',LANG==='ja'?'ナスダック先物・ナスダック・S&P 500・KOSPI・金・ビットコインの市場指標とリアルタイムチャートを1画面で確認できます。':'Nasdaq futures, Nasdaq, S&P 500, KOSPI, gold and Bitcoin indicators with a live chart on one screen.');
+var legend=document.getElementById('feedLegend');if(legend)legend.innerHTML=LEGEND[LANG];
+document.querySelectorAll('p.small').forEach(function(p){
+  if(p.textContent.indexOf('비트코인·이더리움(코인)은')===0)p.textContent=FOOT[LANG];
+});
+function walk(node){
+  if(node.nodeType===3){var v=tr(node.nodeValue);if(v!==node.nodeValue)node.nodeValue=v;return;}
+  if(node.nodeType!==1)return;
+  if(node.tagName==='SCRIPT'||node.tagName==='STYLE')return;
+  ['title','aria-label','placeholder'].forEach(function(attr){
+    var v=node.getAttribute&&node.getAttribute(attr);
+    if(v){var nv=tr(v);if(nv!==v)node.setAttribute(attr,nv);}
+  });
+  if(node.tagName==='IFRAME'){
+    var src=node.getAttribute('src')||'';
+    var loc=LANG==='ja'?'ja':'en';
+    if(src.indexOf('tradingview-widget')>-1&&src.indexOf('locale='+loc)===-1){
+      try{
+        var hash=src.split('#')[1]||'';var cfg=JSON.parse(decodeURIComponent(hash));
+        cfg.locale=loc;
+        node.setAttribute('src',src.split('#')[0].replace(/locale=[a-z]+/,'locale='+loc)+'#'+encodeURIComponent(JSON.stringify(cfg)));
+      }catch(e){}
+    }
+  }
+  Array.prototype.slice.call(node.childNodes).forEach(walk);
+}
+walk(document.body);
+var obs=new MutationObserver(function(muts){
+  muts.forEach(function(m){
+    if(m.type==='characterData')walk(m.target);
+    else if(m.type==='attributes')walk(m.target);
+    else m.addedNodes.forEach(walk);
+  });
+});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+var origAlert=window.alert;
+window.alert=function(msg){origAlert(tr(String(msg)));};
+})();
+</script>
+</body></html>

@@ -117,13 +117,41 @@ table.cal .cal-val b{color:#fff}
   table.cal .cal-val .v-line + .v-line{margin-top:0}
 }
 </style>
-</head><body><div class="wrap">
-<nav><a href="/">🏠 홈</a><a href="/web-tools/">🧮 계산기</a><a class="on" href="/markets.html">📈 시장 Markets</a><a href="/market-live.html?v=20261229k" style="background:#e11d48;color:#fff;font-weight:800;border-color:#e11d48"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a><a href="https://tkdhlckzk.blogspot.com/p/markets.html">블로그 시장 탭</a></nav>
+<style id="hina-lang-tabs-css">
+.hina-lang-tabs{display:flex;justify-content:flex-end;margin:2px 0 8px}
+.hina-lang-tabs .seg{display:inline-flex;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px;gap:2px}
+.hina-lang-tabs a{padding:6px 15px;border-radius:999px;color:#a7adb8;text-decoration:none;font-weight:800;font-size:13px;line-height:1.2}
+.hina-lang-tabs a.on{background:#2563eb;color:#fff}
+.hina-lang-tabs a:focus-visible{outline:2px solid #f5c518;outline-offset:2px}
+</style><script id="hina-lang-resolve">
+(function(){
+var PAGE='ko',KIND='markets';
+function ok(v){return v==='ko'||v==='en'||v==='ja';}
+var q=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}
+var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
+var lang=ok(q)?q:(ok(stored)?stored:null);
+if(!lang){
+  if(PAGE==='en'||PAGE==='ja')lang=PAGE;
+  else{
+    var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<list.length;i++){var p=String(list[i]).toLowerCase().slice(0,2);if(ok(p)){lang=p;break;}}
+  }
+}
+window.__hinaLang=lang;
+document.documentElement.setAttribute('lang',lang);
+if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.userAgent)){
+  var target=lang==='en'?'/markets-en.html?lang=en':lang==='ja'?'/markets-ja.html?lang=ja':'/markets.html?lang=ko';
+  location.replace(target);
+}
+})();
+</script></head><body><div class="wrap"><div class="hina-lang-tabs" role="navigation" aria-label="Language"><span class="seg"><a href="/markets.html?lang=ko" data-lang="ko" hreflang="ko" class="on" aria-current="true">KO</a><a href="/markets-en.html?lang=en" data-lang="en" hreflang="en">EN</a><a href="/markets-ja.html?lang=ja" data-lang="ja" hreflang="ja">JA</a></span></div>
+<nav><a href="/">🏠 홈</a><a href="/web-tools/">🧮 계산기</a><a class="on" href="/markets.html">📈 시장 Markets</a><a href="/market-live.html?lang=ko" style="background:#e11d48;color:#fff;font-weight:800;border-color:#e11d48"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a><a href="https://tkdhlckzk.blogspot.com/p/markets.html">블로그 시장 탭</a></nav>
 <p class="tag">☀️ 매일 아침 5분 · <span id="today"></span></p>
 <h1>아침 시장 브리핑 <span style="color:#f5c518">Markets</span></h1>
 <div class="glance">📌 오늘 한눈에: 배당락일 · 코스피 어제 -2.05% · 미국 10년 금리 5.03%대 · 반도체 규제 경계<br><span class="small">지수 ↓ · 환율 1,335.8원(12/28 마감) · 금리 ↑ → 배당락 조정과 실제 악재를 구분하기</span></div>
 <p><a class="cta-red" href="#today-issues"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>오늘 주식 뉴스 바로 확인하기 ›</a></p>
-<p><a class="cta-blue" href="/market-live.html?v=20261229k"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트 바로 보기 →</a></p>
+<p><a class="cta-blue" href="/market-live.html?lang=ko"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트 바로 보기 →</a></p>
 
 <section class="card" style="padding:12px">
 <h2 style="margin:4px 0 10px"><svg class="live-ecg" style="color:#f5c518" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트 <span class="small">버튼 누르면 바로 전환 · 차트는 TradingView · 코스피는 네이버금융</span></h2>
@@ -142,7 +170,7 @@ table.cal .cal-val b{color:#fff}
 </div>
 <div id="chartLoading" class="chartLoading">차트 불러오는 중…</div>
 </div>
-<p class="small">큰 화면으로 자세히 보려면 → <a href="/market-live.html?v=20261229k">실시간 차트 페이지</a> · 차트 데이터는 TradingView·네이버금융 기준이라 몇 초 걸려 표시될 수 있어요.</p>
+<p class="small">큰 화면으로 자세히 보려면 → <a href="/market-live.html?lang=ko">실시간 차트 페이지</a> · 차트 데이터는 TradingView·네이버금융 기준이라 몇 초 걸려 표시될 수 있어요.</p>
 </section>
 
 <section class="tickerBox" aria-label="주요 지표 시세">
@@ -376,4 +404,8 @@ table.cal .cal-val b{color:#fff}
   paint();
 })();
 </script>
-</body></html>
+<script id="hina-lang-tab-click">
+document.querySelectorAll('.hina-lang-tabs a[data-lang]').forEach(function(a){
+  a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
+});
+</script><script src="https://tkdhkclzk.github.io/web-tools/market-dock.js?v=20261229c" defer></script></body></html>
