@@ -22,10 +22,22 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 #chartWrap{position:relative;background:#000;border-radius:12px;overflow:hidden;min-height:400px}
 #liveChart{display:block;width:100%;height:min(56svh,520px);min-height:400px;border:0;border-radius:12px;background:#000}
 .chartLoading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a7adb8;font-size:14px;background:rgba(0,0,0,.55);pointer-events:none}
-.kospiPanel{min-height:min(56svh,420px);border-radius:12px;background:linear-gradient(180deg,#0b1220,#121c33);border:1px solid #24365e;display:flex;flex-direction:column;justify-content:center;padding:22px 24px;box-sizing:border-box}
+:root{--text:#e8edf7;--text-2:#93a5c4;--border:#24365e;--border-strong:#2b3a5c;--surface:#0b1220;--surface-2:#0b1220;--accent:#f5c518;--profit:#22c55e;--danger:#f87171}
+.kospiPanel{border-radius:12px;background:linear-gradient(180deg,#0b1220,#121c33);border:1px solid #24365e;padding:14px 16px 10px;box-sizing:border-box}
 .kospiPanel[hidden]{display:none}
-.kpBig{font-size:clamp(34px,7vw,48px);font-weight:900;letter-spacing:-.02em;line-height:1.15}
-.kpChg{font-size:18px;font-weight:800;margin-left:8px;white-space:nowrap}
+.kpBig{font-size:clamp(30px,6vw,42px);font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.kpChg{font-size:17px;font-weight:800;margin-left:8px;white-space:nowrap}
+.kp-iv{border:1px solid #2c3a5c;background:#0b1220;color:#cfe0ff;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer;min-height:36px}
+.kp-iv.on{background:#f5c518;color:#111;border-color:#f5c518;font-weight:800}
+#kpHost{position:relative;height:300px;border-radius:10px;overflow:hidden;background:#0b1220}
+.cv-legend{position:absolute;top:2px;left:8px;right:78px;z-index:2;display:flex;flex-wrap:wrap;gap:1px 9px;font-size:11px;line-height:1.45;color:var(--text-2);pointer-events:none;font-variant-numeric:tabular-nums}
+.cv-legend .lg-date{font-weight:700;color:var(--text)}
+.cv-legend .lg-item b{font-weight:700;color:var(--text)}
+.cv-legend .lg-up{color:var(--profit);font-weight:700}
+.cv-legend .lg-down{color:var(--danger);font-weight:700}
+.chart-canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart-canvas.is-dragging{cursor:grabbing}
+@media(max-width:640px){#kpHost{height:260px}}
 .up{color:#22c55e}.down{color:#f87171}.flat{color:#93a5c4}
 .tickerBox{background:#121c33;border:1px solid #24365e;border-radius:14px;padding:10px 12px;margin:16px 0}
 .ticker{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -65,21 +77,23 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 <p><a class="cta-blue" href="/market-live.html?v=20261229k">🔴 실시간 차트 바로 보기 →</a></p>
 
 <section class="card" style="padding:12px">
-<h2 style="margin:4px 0 10px">🔴 실시간 차트 <span class="small">버튼 누르면 바로 전환 · 차트는 TradingView</span></h2>
+<h2 style="margin:4px 0 10px">🔴 실시간 차트 <span class="small">버튼 누르면 바로 전환 · 차트는 TradingView · 코스피는 네이버금융</span></h2>
 <div id="symBtns" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px"></div>
 <div id="chartWrap">
 <iframe id="liveChart" title="실시간 차트" allowfullscreen></iframe>
 <div id="kospiPanel" class="kospiPanel" hidden>
   <div class="small">🇰🇷 코스피 (KOSPI) · 한국거래소</div>
-  <div style="margin:8px 0 4px"><span id="kpPrice" class="kpBig">불러오는 중…</span> <span id="kpChg" class="kpChg flat">—</span></div>
+  <div style="margin:2px 0 2px"><span id="kpPrice" class="kpBig">불러오는 중…</span> <span id="kpChg" class="kpChg flat">—</span></div>
   <div id="kpDetail" class="small">시 · 고 · 저 · 전일 종가</div>
-  <div id="kpKosdaq" class="small">코스닥 —</div>
-  <p class="small" style="margin-top:14px">TradingView 무료 차트 위젯은 한국거래소(KRX) 지수·종목 차트를 허용하지 않아요(허가 거부). 그래서 코스피는 <b>실시간 지수</b>로 보여줘요.</p>
-  <p class="small">전체 차트는 <a href="https://www.tradingview.com/chart/?symbol=KRX%3AKOSPI" target="_blank" rel="noopener">TradingView 코스피 차트</a>에서 크게 볼 수 있어요.</p>
+  <div style="display:flex;gap:6px;margin:8px 0 6px" id="kpBtns"><button type="button" class="kp-iv on" data-iv="1">오늘 1분</button><button type="button" class="kp-iv" data-iv="D">일봉</button></div>
+  <div id="kpHost"></div>
+  <div id="kpSrc" class="small" style="margin-top:4px"></div>
+  <div id="kpKosdaq" class="small" style="margin-top:2px">코스닥 —</div>
+  <p class="small" style="margin-top:6px">차트는 네이버금융 시세로 그리고, 30초마다 실시간 시세로 이어서 움직여요. 좌우로 밀면 지난 흐름도 봐요.</p>
 </div>
 <div id="chartLoading" class="chartLoading">차트 불러오는 중…</div>
 </div>
-<p class="small">큰 화면으로 자세히 보려면 → <a href="/market-live.html?v=20261229k">실시간 차트 페이지</a> · 차트 데이터는 TradingView라 몇 초 걸려 표시될 수 있어요.</p>
+<p class="small">큰 화면으로 자세히 보려면 → <a href="/market-live.html?v=20261229k">실시간 차트 페이지</a> · 차트 데이터는 TradingView·네이버금융 기준이라 몇 초 걸려 표시될 수 있어요.</p>
 </section>
 
 <section class="tickerBox" aria-label="주요 지표 시세">
@@ -156,8 +170,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 <p class="small">TradingView 데이터 지연 가능. 교육용, 투자 권유 아님.</p>
 </div>
 <script>document.getElementById('today').textContent=new Date().toLocaleDateString('ko-KR',{dateStyle:'full'});</script>
+<script src="/krx-chart.js"></script>
 <script>
-/* ---------- 실시간 차트 (TradingView advanced-chart, 새 임베드 주소) ---------- */
+/* ---------- 실시간 차트 (TradingView advanced-chart · 코스피는 네이버금융 캔들 차트) ---------- */
 (function(){
   var ITEMS=[
     {label:"나스닥",sym:"FOREXCOM:NSXUSD",interval:"1"},
@@ -167,7 +182,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     {label:"비트코인",sym:"BITSTAMP:BTCUSD",interval:"1"}
   ];
   var box=document.getElementById("symBtns"),fr=document.getElementById("liveChart"),kp=document.getElementById("kospiPanel"),ld=document.getElementById("chartLoading");
-  var cur=-1,kpTimer=null;
+  var cur=-1,kpTimer=null,kpCtl=null,kpIv="1";
   function tvSrc(sym,interval){
     var cfg={symbol:sym,interval:interval,theme:"dark",style:"1",locale:"kr",timezone:"Asia/Seoul",hide_side_toolbar:true,hide_top_toolbar:true,hide_volume:true,withdateranges:false,details:false,hotlist:false,calendar:false,show_popup_button:false,allow_symbol_change:false,save_image:false,width:"100%",height:"100%"};
     return "https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=kr&w="+encodeURIComponent(sym+"-"+interval)+"#"+encodeURIComponent(JSON.stringify(cfg));
@@ -182,6 +197,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
       var c=document.getElementById("kpChg");c.textContent=chgText(j,2);c.className="kpChg "+(j.change>0?"up":j.change<0?"down":"flat");
       var prev=j.close-j.change_abs;
       document.getElementById("kpDetail").textContent="시 "+fmt(j.open,2)+" · 고 "+fmt(j.high,2)+" · 저 "+fmt(j.low,2)+" · 전일 종가 "+fmt(prev,2)+" · 기준 "+new Date().toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"})+" (한국시간)";
+      if(kpCtl)kpCtl.onQuote({price:j.close,open:j.open,high:j.high,low:j.low});
     }).catch(function(){});
     fetch("https://scanner.tradingview.com/symbol?symbol=KRX%3AKOSDAQ&fields=close,change,change_abs",{cache:"no-store"})
     .then(function(r){return r.json();}).then(function(j){
@@ -191,12 +207,29 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
       el.className="small "+(j.change>0?"up":j.change<0?"down":"flat");
     }).catch(function(){});
   }
+  function ensureKpCtl(){
+    if(!kpCtl){
+      kpCtl=KRXChart.mount(document.getElementById("kpHost"),{sourceEl:document.getElementById("kpSrc"),interval:kpIv});
+      kpCtl.setView("kospi",kpIv);
+    }else{
+      kpCtl.setView("kospi",kpIv);
+      kpCtl.refresh();
+    }
+  }
+  document.querySelectorAll("#kpBtns .kp-iv").forEach(function(b){
+    b.onclick=function(){
+      document.querySelectorAll("#kpBtns .kp-iv").forEach(function(x){x.classList.toggle("on",x===b);});
+      kpIv=b.dataset.iv;
+      if(kpCtl)kpCtl.setView("kospi",kpIv);
+    };
+  });
   function show(i){
     if(i===cur)return;
     cur=i;var it=ITEMS[i];
     box.querySelectorAll("button").forEach(function(b,bi){b.classList.toggle("on",bi===i);});
     if(it.kospi){
       fr.style.display="none";ld.style.display="none";kp.hidden=false;
+      ensureKpCtl();
       if(!kp.dataset.loaded){kp.dataset.loaded="1";loadKospi();}
       if(kpTimer)clearInterval(kpTimer);
       kpTimer=setInterval(function(){if(!document.hidden&&!kp.hidden)loadKospi();},30000);
