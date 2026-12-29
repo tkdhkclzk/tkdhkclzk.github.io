@@ -80,10 +80,10 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 </div>
 <div style="position:relative"><div id="chart"><p style="padding:20px;color:#aaa">차트 불러오는 중…</p></div><div id="marketBadge" style="display:none;position:absolute;top:8px;left:8px;z-index:5;background:rgba(0,0,0,.72);color:#ffd75e;border:1px solid rgba(255,215,94,.45);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;pointer-events:none">아직 개장 전이거나 거래가 멈춰 있어요</div></div>
 <p class="small" id="desc"></p>
-<p class="small">차트가 오래 비어 있으면 <button type="button" id="chartReload" style="background:#26262e;color:#fff;border:1px solid #3a3a44;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px">차트 다시 불러오기</button></p>
+<p class="small">차트가 멈춘 것 같으면 <button type="button" id="chartReload" style="background:#26262e;color:#fff;border:1px solid #3a3a44;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px">↻ 차트 새로고침</button></p>
 </section>
 
-<p class="small">카드 숫자는 20초마다 갱신되고 차트는 1분봉부터 실시간으로 움직여요. 나스닥 선물 카드 숫자는 실제 선물 가격이고 차트는 같은 흐름의 나스닥100 차트예요. 코스피는 일봉이며, 가격이 90초 넘게 안 움직이면 차트 위에 개장 전 문구가 작게 떠요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
+<p class="small">카드 숫자는 20초마다 갱신되고 차트는 1분봉부터 실시간으로 움직여요. 나스닥 선물 카드 숫자는 실제 선물 가격이고 차트는 같은 흐름의 나스닥100 차트예요. 코스피·한국거래소 종목은 TradingView 무료 차트 위젯이 차트를 허용하지 않아(KRX 허가 거부) 차트 자리에 실시간 시세와 TradingView 링크를 보여줘요. 차트 데이터가 표시되기까지 몇 초 걸릴 수 있어요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
 <p class="small"><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
 <script>
@@ -91,7 +91,7 @@ var DEFAULTS=[
  {label:"나스닥 선물",symbol:"CME_MINI:NQ1!",scan:"CME_MINI:NQ1!",chartSymbol:"FX:NAS100",icon:"indices/nasdaq-100",desc:"카드 숫자는 실제 나스닥100 E-mini 선물(NQ) 가격이에요. 선물 차트는 거래소 정책상 무료 위젯에서 막혀서, 차트는 선물과 같은 흐름으로 24시간 움직이는 나스닥100 차트로 보여줘요. 그래서 차트 숫자는 카드보다 조금 낮을 수 있어요."},
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",scan:"NASDAQ:NDX",icon:"indices/nasdaq-100",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",scan:"SP:SPX",icon:"indices/s-and-p-500",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
- {label:"코스피",symbol:"INDEX:KSIC",scan:"KRX:KOSPI",taegeuk:true,desc:"한국 대표 지수 코스피예요. 5,000대 포인트로 표시되고, 차트는 일봉으로 자동 전환돼요."},
+ {label:"코스피",symbol:"KRX:KOSPI",scan:"KRX:KOSPI",taegeuk:true,noChart:true,desc:"한국 대표 지수 코스피예요. TradingView 무료 차트 위젯은 한국거래소(KRX) 지수 차트를 허용하지 않아(허가 거부) 차트 대신 실시간 지수로 보여줘요."},
  {label:"국제 금",symbol:"TVC:GOLD",scan:"TVC:GOLD",icon:"metal/gold",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
  {label:"비트코인",symbol:"BITSTAMP:BTCUSD",scan:"BITSTAMP:BTCUSD",icon:"crypto/XTVCBTC",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
@@ -103,27 +103,49 @@ var PRESETS=[
  {label:"WTI 원유",symbol:"TVC:USOIL"}
 ];
 var MAX_ADD=3,added=[];
-try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').filter(function(x){return x&&x.symbol&&x.symbol.indexOf('KRX:')!==0&&x.symbol!=='TVC:KOSPI'&&x.symbol!=='TVC:KOSDAQ';}).slice(0,MAX_ADD);}catch(e){added=[];}
+try{added=JSON.parse(localStorage.getItem('marketLiveAdded')||'[]').filter(function(x){return x&&x.symbol&&x.symbol!=='INDEX:KSIC'&&x.symbol!=='TVC:KOSPI'&&x.symbol!=='TVC:KOSDAQ';}).slice(0,MAX_ADD);}catch(e){added=[];}
 var cards=document.getElementById('cards'),chart=document.getElementById('chart'),desc=document.getElementById('desc');
 var picker=document.getElementById('picker'),count=document.getElementById('count'),addBtn=document.getElementById('addBtn'),addBtn2=document.getElementById('addBtn2');
 var selBtn=document.getElementById('symbolBtn'),selLabel=document.getElementById('symbolLabel'),selMenu=document.getElementById('symbolMenu');
 var currentItem=null,currentInterval='1',chartRetries=0;
 function all(){return DEFAULTS.concat(added);}
 function save(){try{localStorage.setItem('marketLiveAdded',JSON.stringify(added));}catch(e){}}
+function fmt2(v){return Number(v).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function chartUrl(item,interval){
+  var cfg={symbol:item.chartSymbol||item.symbol,interval:String(interval),theme:'dark',style:'1',locale:'kr',timezone:'Asia/Seoul',hide_side_toolbar:true,hide_top_toolbar:true,hide_volume:true,withdateranges:false,details:false,hotlist:false,calendar:false,show_popup_button:false,allow_symbol_change:false,save_image:false,width:'100%',height:'100%'};
+  return 'https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=kr#'+encodeURIComponent(JSON.stringify(cfg));
+}
+function showNoChart(item){
+  var scan=item.scan||item.symbol;
+  chart.innerHTML='<div style="padding:22px 20px;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:6px">'
+    +'<div class="small" style="color:#93a5c4">'+item.label+' · 실시간 시세</div>'
+    +'<div style="font-size:44px;font-weight:900;letter-spacing:-.02em"><span data-nc-price>불러오는 중…</span> <span class="qchg flat" data-nc-chg style="font-size:18px"></span></div>'
+    +'<div class="small" data-nc-detail></div>'
+    +'<p class="small" style="margin-top:12px">TradingView 무료 차트 위젯은 한국거래소(KRX) 지수·종목 차트를 허용하지 않아요(허가 거부). 그래서 이 카드는 차트 대신 <b>실시간 지수·시세</b>로 보여줘요.</p>'
+    +'<p class="small">전체 차트는 <a href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(scan)+'" target="_blank" rel="noopener">TradingView에서 크게 보기</a></p></div>';
+  fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(scan)+'&fields=close,change,change_abs,open,high,low',{cache:'no-store'})
+    .then(function(r){return r.json();}).then(function(j){
+      if(!j||typeof j.close!=='number'||currentItem!==item)return;
+      var up=j.change>0,dn=j.change<0;
+      var p=chart.querySelector('[data-nc-price]');if(p)p.textContent=fmt2(j.close);
+      var c=chart.querySelector('[data-nc-chg]');if(c){c.className='qchg '+(up?'up':dn?'down':'flat');c.textContent=(up?'▲ +':dn?'▼ ':'')+fmt2(j.change_abs)+' ('+(up?'+':'')+Number(j.change).toFixed(2)+'%)';}
+      var d=chart.querySelector('[data-nc-detail]');if(d&&typeof j.open==='number')d.textContent='시 '+fmt2(j.open)+' · 고 '+fmt2(j.high)+' · 저 '+fmt2(j.low)+' · 전일 종가 '+fmt2(j.close-j.change_abs)+' · '+new Date().toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit'})+' 기준';
+    }).catch(function(){});
+}
 function loadChart(item){
   currentItem=item;selLabel.textContent=item.label;selMenu.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.symbol===item.symbol);});
-  var effInterval=currentInterval;
-  if(item.symbol==='INDEX:KSIC'){effInterval='D';currentInterval='D';document.querySelectorAll('#intervals button').forEach(function(x){x.classList.toggle('on',x.dataset.interval==='D');x.disabled=x.dataset.interval!=='D';x.style.opacity=x.dataset.interval==='D'?'1':'.35';});}
-  else{document.querySelectorAll('#intervals button').forEach(function(x){x.disabled=false;x.style.opacity='1';});}desc.textContent=item.desc||item.label+' 실시간 차트예요.';setTimeout(updateBadge,0);
+  if(item.noChart){
+    document.querySelectorAll('#intervals button').forEach(function(x){x.classList.remove('on');x.disabled=true;x.style.opacity='.35';});
+  }else{
+    document.querySelectorAll('#intervals button').forEach(function(x){x.disabled=false;x.style.opacity='1';x.classList.toggle('on',x.dataset.interval===currentInterval);});
+  }
+  desc.textContent=item.desc||item.label+' 실시간 차트예요.';setTimeout(updateBadge,0);
   cards.querySelectorAll('.ind').forEach(function(c){c.classList.toggle('on',c.dataset.symbol===item.symbol);});
+  if(item.noChart){showNoChart(item);return;}
   chart.innerHTML='<p style="padding:24px 20px;color:#aaa;text-align:center">차트 불러오는 중…</p>';
   var fr=document.createElement('iframe');fr.title='실시간 차트';fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000';fr.onload=function(){var ph=chart.querySelector('p');if(ph)ph.style.visibility='hidden';};fr.setAttribute('allowfullscreen','');
-  fr.src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(item.chartSymbol||item.symbol)+'&interval='+encodeURIComponent(effInterval)+'&theme=dark&style=1&locale=kr&timezone=Asia%2FSeoul&hide_side_toolbar=1&hide_top_toolbar=1&hide_volume=1&withdateranges=0&details=0&hotlist=0&calendar=0&show_popup_button=0&allow_symbol_change=0&save_image=0';
+  fr.src=chartUrl(item,currentInterval);
   chart.appendChild(fr);
-  var tries=0;var iv=setInterval(function(){tries++;
-    if(chart.querySelector('iframe')){clearInterval(iv);chartRetries=0;return;}
-    if(tries>=3){clearInterval(iv);if(currentItem===item&&chartRetries<3){chartRetries++;loadChart(item);}}
-  },4000);
 }
 function render(selectSymbol){
   cards.innerHTML='';selMenu.innerHTML='';
@@ -154,7 +176,7 @@ function render(selectSymbol){
   loadChart(target);fetchQuotes();
 }
 var quoteTimer=null;var quoteState={};
-function updateBadge(){var b=document.getElementById('marketBadge');if(!b||!currentItem)return;var scan=currentItem.scan||currentItem.symbol;var st=quoteState[scan];var now=Date.now();var still=st&&((st.lastMove&&now-st.lastMove>90000)||(!st.lastMove&&now-st.firstSeen>90000));b.style.display=still?'block':'none';}
+function updateBadge(){var b=document.getElementById('marketBadge');if(!b||!currentItem||currentItem.noChart)return;var scan=currentItem.scan||currentItem.symbol;var st=quoteState[scan];var now=Date.now();var still=st&&((st.lastMove&&now-st.lastMove>90000)||(!st.lastMove&&now-st.firstSeen>90000));b.style.display=still?'block':'none';}
 setInterval(updateBadge,10000);
 function fmtPrice(v){return v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fetchQuotes(){
@@ -200,7 +222,8 @@ function addFromInput(){
   var symbol=v.indexOf(':')>=0?v:(/^[0-9]{6}$/.test(v)?'KRX:'+v:'NASDAQ:'+v);
   var label=v.indexOf(':')>=0?v.split(':')[1]:v;
   document.getElementById('tickerInput').value='';
-  addItem({label:label,symbol:symbol,desc:label+' 실시간 차트예요.'});
+  var isKRX=symbol.indexOf('KRX:')===0;
+  addItem({label:label,symbol:symbol,noChart:isKRX,desc:isKRX?label+' — 한국거래소 종목은 TradingView 무료 차트에서 그려지지 않아 실시간 시세로 보여줘요.':label+' 실시간 차트예요.'});
 }
 document.getElementById('tickerGo').onclick=addFromInput;
 document.getElementById('tickerInput').addEventListener('keydown',function(e){if(e.key==='Enter')addFromInput();});
