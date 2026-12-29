@@ -102,7 +102,7 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 <div class="cards" id="cards"></div>
 <p class="count">카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.</p>
 <p class="count" id="liveStatus" aria-live="off"></p>
-<p class="count" id="feedLegend">배지: 초록 <b style="color:#4fe0b8">실시간</b> · 노란 <b style="color:#d6b558">지연</b>(거래소 정책) — 코인(WS)·코스피·나스닥·금·달러/원·다우는 실시간 · 나스닥 선물·S&amp;P 500 10분 · 미국 주식 15분 · 한국 주식 20분 지연이에요.</p>
+<p class="count" id="feedLegend">배지: 초록 <b style="color:#4fe0b8">실시간</b> · 노란 <b style="color:#d6b558">지연</b>(거래소 정책) — 코인(WS)·코스피·나스닥·나스닥 선물·금·달러/원·다우는 실시간 · S&amp;P 500 10분 · 미국 주식 15분 · 한국 주식 20분 지연이에요.</p>
 </section>
 
 <section class="panel">
@@ -115,13 +115,13 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 <p class="small">차트가 멈춘 것 같으면 <button type="button" id="chartReload" style="background:#26262e;color:#fff;border:1px solid #3a3a44;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px">↻ 차트 새로고침</button></p>
 </section>
 
-<p class="small">비트코인·이더리움(코인)은 거래소 체결가를 공개 WebSocket으로 받아 1초 단위로 표시하고, 지수·금·한국 주식은 5초마다 갱신돼요. 응답이 몰리거나 오류가 나면 10초→20초로 자동으로 간격을 늘렸다가 회복되면 5초로 돌아와요. 화면을 다른 탭으로 내리면 갱신을 멈추고, 돌아오면 바로 다시 받아요. 모든 지표를 1초 단위로 받으려면 중계 서버가 필요해서 지수·주식은 5초 간격이 한계예요. 나스닥 선물 카드 숫자는 실제 선물 가격이고 차트는 같은 흐름의 나스닥100 차트예요. 코스피·코스닥·한국 종목은 네이버금융 시세로 차트를 그리고, 화면을 켜 둔 동안 5초마다 받는 시세로 이어서 갱신해요(분봉은 최근 구간을 보여주고 좌우로 밀거나 두 번 눌러 전체를 봐요). 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
+<p class="small">비트코인·이더리움(코인)은 거래소 체결가를 공개 WebSocket으로 받아 1초 단위로 표시하고, 지수·금·한국 주식은 5초마다 갱신돼요. 응답이 몰리거나 오류가 나면 10초→20초로 자동으로 간격을 늘렸다가 회복되면 5초로 돌아와요. 화면을 다른 탭으로 내리면 갱신을 멈추고, 돌아오면 바로 다시 받아요. 모든 지표를 1초 단위로 받으려면 중계 서버가 필요해서 지수·주식은 5초 간격이 한계예요. 나스닥 선물 카드와 차트는 둘 다 실시간 나스닥100(FX:NAS100) 값이라 숫자가 같고, 실제 CME 선물(NQ1!)과는 금리·배당 차이로 약 200pt 다를 수 있어요. 코스피·코스닥·한국 종목은 네이버금융 시세로 차트를 그리고, 화면을 켜 둔 동안 5초마다 받는 시세로 이어서 갱신해요(분봉은 최근 구간을 보여주고 좌우로 밀거나 두 번 눌러 전체를 봐요). 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
 <p class="small"><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
 <script src="/krx-chart.js"></script>
 <script>
 var DEFAULTS=[
- {label:"나스닥 선물",symbol:"CME_MINI:NQ1!",scan:"CME_MINI:NQ1!",chartSymbol:"FX:NAS100",icon:"indices/nasdaq-100",desc:"카드 숫자는 실제 나스닥100 E-mini 선물(NQ) 가격이에요. 선물 차트는 거래소 정책상 무료 위젯에서 막혀서, 차트는 선물과 같은 흐름으로 24시간 움직이는 나스닥100 차트로 보여줘요. 그래서 차트 숫자는 카드보다 조금 낮을 수 있어요."},
+ {label:"나스닥 선물",symbol:"FX:NAS100",scan:"FX:NAS100",chartSymbol:"FX:NAS100",icon:"indices/nasdaq-100",desc:"FX:NAS100 나스닥100 CFD 실시간 시세예요. 실제 CME 선물(NQ1!)과 초 단위로 같은 흐름으로 움직이고, 금리·배당 차이로 숫자만 약 200pt 정도 다를 수 있어요."},
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",scan:"FX:NAS100",icon:"indices/nasdaq-100",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요. 카드 시세는 실시간 나스닥100(미국 100 지수) 기준이에요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",scan:"SP:SPX",icon:"indices/s-and-p-500",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
  {label:"코스피",symbol:"KRX:KOSPI",scan:"KRX:KOSPI",kospiIcon:true,desc:"한국 대표 지수 코스피예요. 오늘 1분봉·일봉 차트를 실시간 시세로 이어서 보여줘요."},
@@ -203,7 +203,14 @@ function fillKrxHead(item){
   var up=q.change>0,dn=q.change<0;
   cEl.className='kh-chg '+(up?'up':dn?'down':'flat');
   cEl.textContent=(q.change==null?'':((up?'▲ +':dn?'▼ ':'')+fmtFor(item,Math.abs(q.change_abs))+' ('+(up?'+':'')+Number(q.change).toFixed(2)+'%)'));
-  dEl.textContent='시 '+fmtFor(item,q.open)+' · 고 '+fmtFor(item,q.high)+' · 저 '+fmtFor(item,q.low)+' · 전일 '+fmtFor(item,q.close-q.change_abs);
+  var dp=[];
+  if(typeof q.open==='number'&&isFinite(q.open))dp.push('시 '+fmtFor(item,q.open));
+  if(typeof q.high==='number'&&isFinite(q.high))dp.push('고 '+fmtFor(item,q.high));
+  if(typeof q.low==='number'&&isFinite(q.low))dp.push('저 '+fmtFor(item,q.low));
+  if(q.change_abs!=null&&isFinite(q.change_abs))dp.push('전일 '+fmtFor(item,q.close-q.change_abs));
+  var qst=quoteState[scan];
+  if(qst&&qst.relayLive&&qst.tradedAt){var tm=/T(\d{2}:\d{2}:\d{2})/.exec(qst.tradedAt);if(tm)dp.push(tm[1]+' 기준');}
+  dEl.textContent=dp.join(' · ');
 }
 function showKrxChart(item,key){
   ensureKrxBox();
@@ -272,6 +279,106 @@ var POLL_BASE=5000,POLL_MAX=20000;
 var poll={ms:POLL_BASE,timer:null,inflight:false,fails:0,okStreak:0,ok:0,err:0,r429:0,lastStatus:0,lastAt:0,lastOkAt:0,lastErr:''};
 var SCAN_FIELDS=['close','change','change_abs','open','high','low','logoid','update_mode'];
 var FORCE_FEED=(function(){try{return (new URLSearchParams(location.search).get('feed')||'').toLowerCase();}catch(e){return '';}})();
+/* ---- 국내 개별주 실시간 중계(Cloudflare Worker) — RELAY_URL이 비어 있으면 기존(20분 지연) 방식 그대로 ---- */
+var RELAY_URL="";
+try{var _relayQ=(new URLSearchParams(location.search).get('relay')||'').trim();if(_relayQ&&/^https:\/\//i.test(_relayQ))RELAY_URL=_relayQ.replace(/\/+$/,'');}catch(e){}
+var RELAY_BASE=4000,RELAY_MAX=30000;
+var relay={timer:null,inflight:false,fails:0,ok:0,lastOkAt:0,lastStatus:0,lastErr:''};
+function relayCodeOf(item){
+  if(!item)return '';
+  var s=item.scan||item.symbol||'';
+  if(s.indexOf('KRX:')===0&&/^[0-9]{6}$/.test(s.slice(4)))return s.slice(4);
+  return '';
+}
+function relayScans(){
+  var out=[];
+  all().forEach(function(it){var c=relayCodeOf(it);if(!c)return;var s=it.scan||it.symbol;if(out.indexOf(s)<0)out.push(s);});
+  return out;
+}
+function relayLive(scan){
+  var qs=quoteState[scan];
+  return !!(RELAY_URL&&qs&&qs.relayLive&&Date.now()-qs.relayLive<15000);
+}
+function stopRelay(){if(relay.timer){clearTimeout(relay.timer);relay.timer=null;}}
+function scheduleRelay(){
+  stopRelay();
+  if(!RELAY_URL||document.hidden)return;
+  var ms=relay.fails?Math.min(RELAY_MAX,RELAY_BASE*Math.pow(2,Math.min(3,relay.fails))):RELAY_BASE;
+  relay.timer=setTimeout(function(){relay.timer=null;pollRelay();},ms);
+}
+function pollRelay(){
+  if(!RELAY_URL||relay.inflight||document.hidden)return;
+  var scans=relayScans();
+  if(!scans.length)return;
+  var codes=scans.map(function(s){return s.slice(4);});
+  relay.inflight=true;
+  var ctrl=null,to=null;
+  try{ctrl=new AbortController();to=setTimeout(function(){try{ctrl.abort();}catch(e){}},7000);}catch(e){}
+  fetch(RELAY_URL+'/kr?codes='+codes.join(','),{cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){
+    relay.lastStatus=r.status;
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  })
+  .then(function(j){
+    relay.inflight=false;if(to)clearTimeout(to);
+    if(!j||j.ok!==true||!Array.isArray(j.items))throw new Error('bad relay json');
+    relay.ok++;relay.fails=0;relay.lastOkAt=Date.now();relay.lastErr='';
+    applyRelay(j);
+    updateLiveStatus();
+    scheduleRelay();
+  })
+  .catch(function(e){
+    relay.inflight=false;if(to)clearTimeout(to);
+    relay.fails++;relay.lastErr=String(e&&e.message||e);
+    relayScans().forEach(function(s){var qs=quoteState[s];if(!qs)return;qs.relayLive=0;qs.updateMode=qs.scanMode||'';});
+    updateLiveStatus();
+    scheduleRelay();
+  });
+}
+function applyRelay(j){
+  var now=Date.now(),got={};
+  (j&&j.items||[]).forEach(function(it){
+    if(!it||!/^[0-9]{6}$/.test(String(it.code||'')))return;
+    var scan='KRX:'+it.code;
+    var item=all().filter(function(x){return (x.scan||x.symbol)===scan;})[0];
+    if(!item)return;
+    var price=Number(it.price);
+    if(!isFinite(price)||price<=0)return;
+    var changeAbs=(it.change==null||it.change==='')?null:Number(it.change);
+    if(changeAbs!=null&&!isFinite(changeAbs))changeAbs=null;
+    var change=(it.changePct==null||it.changePct==='')?null:Number(it.changePct);
+    if(change!=null&&!isFinite(change))change=null;
+    var prevClose=(it.prevClose==null||it.prevClose==='')?null:Number(it.prevClose);
+    if(prevClose!=null&&(!isFinite(prevClose)||prevClose<=0))prevClose=null;
+    if(change==null&&changeAbs!=null&&prevClose!=null)change=changeAbs/prevClose*100;
+    if(changeAbs==null&&change!=null&&prevClose!=null)changeAbs=prevClose*change/100;
+    var qs=quoteState[scan]||(quoteState[scan]={firstSeen:now,lastMove:0,lastClose:null,quote:null});
+    var prevQ=qs.quote||{};
+    if(prevClose==null&&changeAbs!=null)prevClose=price-changeAbs;
+    qs.prevClose=prevClose;
+    qs.quote={close:price,change:change,change_abs:changeAbs,open:(typeof prevQ.open==='number'?prevQ.open:null),high:(typeof prevQ.high==='number'?prevQ.high:null),low:(typeof prevQ.low==='number'?prevQ.low:null)};
+    if(qs.lastClose!==null&&price!==qs.lastClose)qs.lastMove=now;
+    qs.lastClose=price;
+    qs.relayLive=now;qs.relayMode='naver_rt';qs.updateMode='streaming';qs.tradedAt=it.tradedAt||'';
+    paintCard(scan,item,price,change,changeAbs);
+    if(currentItem&&(currentItem.scan||currentItem.symbol)===scan&&krxKeyOf(currentItem)){
+      var box=document.getElementById('krxBox');
+      if(box){
+        fillKrxHead(currentItem);
+        if(krxCtl)krxCtl.onQuote({price:price,open:qs.quote.open,high:qs.quote.high,low:qs.quote.low});
+      }
+    }
+    got[scan]=1;
+  });
+  relayScans().forEach(function(s){
+    if(got[s])return;
+    var qs=quoteState[s];if(!qs)return;
+    if(qs.relayLive&&now-qs.relayLive>12000){qs.relayLive=0;qs.updateMode=qs.scanMode||'';}
+  });
+  paintFeedBadges();
+  updateBadge();
+}
 function updateBadge(){var b=document.getElementById('marketBadge');if(!b||!currentItem)return;var scan=currentItem.scan||currentItem.symbol;var st=quoteState[scan];var now=Date.now();var still=st&&((st.lastMove&&now-st.lastMove>90000)||(!st.lastMove&&now-st.firstSeen>90000));b.style.display=still?'block':'none';}
 setInterval(updateBadge,10000);
 /* ---- 피드 상태 배지: update_mode 기준 자동 판별(실시간/10~20분 지연) ---- */
@@ -279,6 +386,7 @@ function feedBadgeInfo(item){
   var scan=item.scan||item.symbol;
   var qs=quoteState[scan];
   if(cryptoInfo(item)&&wsActive(scan))return {text:'1초 실시간',live:true};
+  if(relayCodeOf(item)&&relayLive(scan))return {text:'실시간',live:true};
   var mode=(qs&&qs.updateMode)||'';
   if(mode==='streaming')return {text:'실시간',live:true};
   var m=/^delayed_streaming_(\d+)$/.exec(mode);
@@ -471,6 +579,11 @@ function updateLiveStatus(){
     else if(m==='off')parts.push('코인 실시간 꺼짐(스캐너 5초)');
     else parts.push('⏳ 코인 실시간 연결 중…');
   }
+  if(RELAY_URL&&relayScans().length){
+    if(relay.fails>0)parts.push('⚠ 국내주 중계 오류 '+relay.fails+'회 → 20분 지연');
+    else if(relay.lastOkAt&&Date.now()-relay.lastOkAt<20000)parts.push('🟢 국내주 실시간(네이버 중계)');
+    else parts.push('⏳ 국내주 중계 연결 중…');
+  }
   var sec=Math.round(poll.ms/1000);
   parts.push((poll.ms>POLL_BASE?'⚠ ':'')+'지수·주식 '+sec+'초 갱신');
   if(poll.fails>0)parts.push('오류 '+poll.fails+'회('+(poll.lastStatus&&poll.lastStatus!==200?('HTTP '+poll.lastStatus):'네트워크')+')');
@@ -493,7 +606,7 @@ function applyScan(j){
     var close=d[0];if(typeof close!=='number'||!isFinite(close))return;
     var change=d[1],changeAbs=d[2],open=d[3],high=d[4],low=d[5],logoid=d[6],mode=d[7];
     var qs=quoteState[scan]||(quoteState[scan]={firstSeen:now,lastMove:0,lastClose:null,quote:null});
-    if(typeof mode==='string')qs.updateMode=mode;
+    if(typeof mode==='string'){qs.scanMode=mode;if(!relayLive(scan))qs.updateMode=mode;}
     if(cryptoInfo(item)){
       qs.prevClose=(changeAbs!=null&&isFinite(changeAbs))?close-changeAbs:null;
       qs.quote={close:close,change:change,change_abs:changeAbs,open:open,high:high,low:low};
@@ -508,6 +621,7 @@ function applyScan(j){
       }
       return;
     }
+    if(relayCodeOf(item)&&relayLive(scan))return; /* 중계 실시간 값을 스캐너(20분 지연) 값으로 덮지 않음 */
     if(qs.lastClose!==null&&close!==qs.lastClose)qs.lastMove=now;
     qs.lastClose=close;
     qs.quote={close:close,change:change,change_abs:changeAbs,open:open,high:high,low:low};
@@ -559,17 +673,20 @@ function startQuotes(){
   syncCryptoFeed();
   if(poll.timer){clearTimeout(poll.timer);poll.timer=null;}
   pollQuotes();
+  if(RELAY_URL){stopRelay();relay.fails=0;if(relayScans().length)pollRelay();}
 }
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){
     if(poll.timer){clearTimeout(poll.timer);poll.timer=null;}
+    stopRelay();
   }else{
     poll.okStreak=0;
     pollQuotes();
+    if(RELAY_URL&&relayScans().length){relay.fails=0;pollRelay();}
     updateLiveStatus();
   }
 });
-window.__marketLive={poll:poll,feed:cryptoFeed,quotes:wsQuotes,forceFeed:FORCE_FEED};
+window.__marketLive={poll:poll,feed:cryptoFeed,quotes:wsQuotes,forceFeed:FORCE_FEED,relay:relay,applyRelay:applyRelay,relayCodeOf:relayCodeOf,relayScans:relayScans,relayLive:relayLive};
 function openPicker(){
   if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 카드의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
   picker.classList.add('open');
