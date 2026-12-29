@@ -776,7 +776,9 @@ function applyScan(j){
   var now=Date.now();
   all().forEach(function(item){
     var scan=item.scan||item.symbol;
-    var d=rows[scan];if(!d)return;
+    var d=rows[scan];
+    if(!d){var mq=quoteState[scan]||(quoteState[scan]={firstSeen:now,lastMove:0,lastClose:null,quote:null});mq.missingFromScan=true;return;}
+    if(quoteState[scan])quoteState[scan].missingFromScan=false;
     var close=d[0];if(typeof close!=='number'||!isFinite(close))return;
     var change=d[1],changeAbs=d[2],open=d[3],high=d[4],low=d[5],logoid=d[6],mode=d[7];
     var qs=quoteState[scan]||(quoteState[scan]={firstSeen:now,lastMove:0,lastClose:null,quote:null});
@@ -812,7 +814,87 @@ function applyScan(j){
   });
   paintFeedBadges();
   updateBadge();
+  checkMissingQuotes();
 }
+/* ---- 폴백: global 스캐너에 없는 CFD(나스닥 선물 등) 누락 카드 개별 조회 ----
+   global/scan 응답에 OANDA:NAS100USD 같은 CFD가 빠져 카드가 '불러오는 중'에서
+   멈추는 문제를 다른 방법으로 고친다: CFD 전용 스캐너 → 개별 심볼 조회 →
+   대체 CFD 심볼 → (최후) 나스닥 현물 지수 값을 지연 배지로 표시. */
+var FALLBACK_ALTS={'OANDA:NAS100USD':['OANDA:NAS100USD','FOREXCOM:NSXUSD','CAPITALCOM:US100','PEPPERSTONE:NAS100']};
+var fallback={inflight:{},lastTry:{},ok:0,err:0,lastSrc:''};
+function fallbackSane(scan,close){
+  if(typeof close!=='number'||!isFinite(close)||close<=0)return false;
+  if(scan==='OANDA:NAS100USD')return close>10000&&close<60000;
+  return true;
+}
+function applyFallbackQuote(item,close,change,changeAbs,open,high,low,mode,src){
+  var scan=item.scan||item.symbol,now=Date.now();
+  if(!fallbackSane(scan,close))return false;
+  var qs=quoteState[scan]||(quoteState[scan]={firstSeen:now,lastMove:0,lastClose:null,quote:null});
+  qs.updatedAt=now;qs.missingFromScan=false;qs.fallbackSrc=src||'';
+  qs.updateMode=(typeof mode==='string'&&mode)?mode:'streaming';
+  if(qs.lastClose!==null&&close!==qs.lastClose)qs.lastMove=now;
+  qs.lastClose=close;
+  qs.quote={close:close,change:change,change_abs:changeAbs,open:open,high:high,low:low};
+  fallback.ok++;fallback.lastSrc=src||'';
+  paintCard(scan,item,close,change,changeAbs);
+  paintFeedBadges();
+  updateBadge();
+  return true;
+}
+function fetchCfdScan(syms){
+  var body=JSON.stringify({symbols:{tickers:syms,query:{types:[]}},columns:SCAN_FIELDS});
+  return fetch('https://scanner.tradingview.com/cfd/scan',{method:'POST',headers:{'Content-Type':'text/plain'},body:body,cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(j){var rows={};(j&&j.data||[]).forEach(function(r){if(r&&r.s)rows[r.s]=r.d;});return rows;});
+}
+function fetchSingleQuote(sym){
+  return fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(sym)+'&fields=close,change,change_abs,open,high,low,update_mode',{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+}
+function pollFallback(item){
+  var scan=item.scan||item.symbol;
+  if(fallback.inflight[scan]||document.hidden)return;
+  var now=Date.now();
+  if(fallback.lastTry[scan]&&now-fallback.lastTry[scan]<2500)return;
+  fallback.lastTry[scan]=now;fallback.inflight[scan]=true;
+  var alts=FALLBACK_ALTS[scan]||[scan];
+  function done(){fallback.inflight[scan]=false;}
+  function trySingle(i){
+    if(i>=alts.length){
+      /* 최후 폴백: 나스닥 현물 지수(NDX) 값이 이미 있으면 지연 배지로라도 표시해 '불러오는 중'에서 멈추지 않게 한다 */
+      if(scan==='OANDA:NAS100USD'){
+        var ndx=quoteState['NASDAQ:NDX'];
+        if(ndx&&ndx.quote&&applyFallbackQuote(item,ndx.quote.close,ndx.quote.change,ndx.quote.change_abs,ndx.quote.open,ndx.quote.high,ndx.quote.low,'delayed_streaming_900','NASDAQ:NDX')){done();return;}
+      }
+      fallback.err++;done();return;
+    }
+    fetchSingleQuote(alts[i]).then(function(j){
+      if(j&&applyFallbackQuote(item,j.close,j.change,j.change_abs,j.open,j.high,j.low,j.update_mode,alts[i])){done();}
+      else trySingle(i+1);
+    }).catch(function(){trySingle(i+1);});
+  }
+  fetchCfdScan(alts).then(function(rows){
+    for(var i=0;i<alts.length;i++){
+      var d=rows[alts[i]];
+      if(d&&applyFallbackQuote(item,d[0],d[1],d[2],d[3],d[4],d[5],d[7],alts[i])){done();return;}
+    }
+    trySingle(0);
+  }).catch(function(){trySingle(0);});
+}
+function checkMissingQuotes(){
+  if(document.hidden)return;
+  var now=Date.now();
+  all().forEach(function(item){
+    var scan=item.scan||item.symbol;
+    if(cryptoInfo(item))return;
+    if(relayCodeOf(item)&&relayLive(scan))return;
+    var qs=quoteState[scan];
+    var stale=!qs||!qs.updatedAt||now-qs.updatedAt>9000;
+    if((qs&&qs.missingFromScan)||(FALLBACK_ALTS[scan]&&stale))pollFallback(item);
+  });
+}
+setInterval(checkMissingQuotes,3000);
 function pollQuotes(){
   if(poll.inflight||document.hidden)return;
   var items=all();if(!items.length)return;
@@ -848,6 +930,7 @@ function startQuotes(){
   syncCryptoFeed();
   if(poll.timer){clearTimeout(poll.timer);poll.timer=null;}
   pollQuotes();
+  checkMissingQuotes();
   if(RELAY_URL){stopRelay();relay.fails=0;if(relayScans().length)pollRelay();}
 }
 document.addEventListener('visibilitychange',function(){
@@ -861,7 +944,7 @@ document.addEventListener('visibilitychange',function(){
     updateLiveStatus();
   }
 });
-window.__marketLive={poll:poll,feed:cryptoFeed,quotes:wsQuotes,forceFeed:FORCE_FEED,relay:relay,applyRelay:applyRelay,relayCodeOf:relayCodeOf,relayScans:relayScans,relayLive:relayLive,marketStatusOf:marketStatusOf,feedBadgeInfo:feedBadgeInfo,feedModeText:feedModeText,cardTooltip:cardTooltip,unitOf:unitOf,unitNoteOf:unitNoteOf,priceHTML:priceHTML,all:all};
+window.__marketLive={poll:poll,fallback:fallback,checkMissingQuotes:checkMissingQuotes,pollFallback:pollFallback,feed:cryptoFeed,quotes:wsQuotes,forceFeed:FORCE_FEED,relay:relay,applyRelay:applyRelay,relayCodeOf:relayCodeOf,relayScans:relayScans,relayLive:relayLive,marketStatusOf:marketStatusOf,feedBadgeInfo:feedBadgeInfo,feedModeText:feedModeText,cardTooltip:cardTooltip,unitOf:unitOf,unitNoteOf:unitNoteOf,priceHTML:priceHTML,all:all};
 function openPicker(){
   if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 카드의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
   picker.classList.add('open');
