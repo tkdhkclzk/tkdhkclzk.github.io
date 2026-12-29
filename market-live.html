@@ -29,6 +29,13 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .qprice{font-size:15px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
 .qchg{font-size:11.5px;font-weight:700;white-space:nowrap}
 .qchg.up{color:#22ab94}.qchg.down{color:#f23645}.qchg.flat{color:#8b8b95}
+.qprice{padding:0 4px;margin:0 -4px;border-radius:5px}
+.kh-price{border-radius:6px;display:inline-block}
+@keyframes tickUp{0%{background:rgba(34,171,148,.45);color:#8cf5d8}60%{background:rgba(34,171,148,.16)}100%{background:rgba(34,171,148,0)}}
+@keyframes tickDown{0%{background:rgba(242,54,69,.45);color:#ff929c}60%{background:rgba(242,54,69,.16)}100%{background:rgba(242,54,69,0)}}
+.flash-up{animation:tickUp .55s ease-out}
+.flash-down{animation:tickDown .55s ease-out}
+#liveStatus{display:flex;align-items:center;gap:6px}
 @media(max-width:640px){.quote{gap:6px;padding:6px 8px 9px}.qicon,.qicon-fallback{width:27px;height:27px}.qprice{font-size:13.5px}.qchg{font-size:10.5px}}
 .picker{display:none;background:#0a0a0c;border:1px solid #232329;border-radius:12px;padding:12px;margin-bottom:12px}
 .picker.open{display:block}
@@ -90,6 +97,7 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 </div>
 <div class="cards" id="cards"></div>
 <p class="count">카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.</p>
+<p class="count" id="liveStatus" aria-live="off"></p>
 </section>
 
 <section class="panel">
@@ -102,7 +110,7 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 <p class="small">차트가 멈춘 것 같으면 <button type="button" id="chartReload" style="background:#26262e;color:#fff;border:1px solid #3a3a44;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px">↻ 차트 새로고침</button></p>
 </section>
 
-<p class="small">카드 숫자는 20초마다 갱신되고 차트도 실시간으로 움직여요. 나스닥 선물 카드 숫자는 실제 선물 가격이고 차트는 같은 흐름의 나스닥100 차트예요. 코스피·코스닥·한국 종목은 네이버금융 시세로 차트를 그리고, 화면을 켜 둔 동안 20초마다 받는 실시간 시세로 이어서 갱신해요(분봉은 최근 구간을 보여주고 좌우로 밀거나 두 번 눌러 전체를 봐요). 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
+<p class="small">비트코인·이더리움(코인)은 거래소 체결가를 공개 WebSocket으로 받아 1초 단위로 표시하고, 나스닥 선물·지수·금·한국 주식은 5초마다 갱신돼요. 응답이 몰리거나 오류가 나면 10초→20초로 자동으로 간격을 늘렸다가 회복되면 5초로 돌아와요. 화면을 다른 탭으로 내리면 갱신을 멈추고, 돌아오면 바로 다시 받아요. 모든 지표를 1초 단위로 받으려면 중계 서버가 필요해서 지수·주식은 5초 간격이 한계예요. 나스닥 선물 카드 숫자는 실제 선물 가격이고 차트는 같은 흐름의 나스닥100 차트예요. 코스피·코스닥·한국 종목은 네이버금융 시세로 차트를 그리고, 화면을 켜 둔 동안 5초마다 받는 실시간 시세로 이어서 갱신해요(분봉은 최근 구간을 보여주고 좌우로 밀거나 두 번 눌러 전체를 봐요). 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
 <p class="small"><a href="/markets.html">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
 <script src="/krx-chart.js"></script>
@@ -182,8 +190,11 @@ function fillKrxHead(item){
   var scan=item.scan||item.symbol;
   var q=quoteState[scan]&&quoteState[scan].quote;
   var pEl=box.querySelector('.kh-price'),cEl=box.querySelector('.kh-chg'),dEl=box.querySelector('.kh-detail');
+  if(pEl._sym!==item.symbol){pEl._sym=item.symbol;pEl._lastNum=null;}
   if(!q){pEl.textContent='불러오는 중…';cEl.textContent='';dEl.textContent='';return;}
-  pEl.textContent=fmtFor(item,q.close);
+  var nextTxt=fmtFor(item,q.close);
+  if(pEl._lastNum!=null&&nextTxt!==pEl.textContent)flashEl(pEl,q.close>pEl._lastNum);
+  pEl.textContent=nextTxt;pEl._lastNum=q.close;
   var up=q.change>0,dn=q.change<0;
   cEl.className='kh-chg '+(up?'up':dn?'down':'flat');
   cEl.textContent=(q.change==null?'':((up?'▲ +':dn?'▼ ':'')+fmtFor(item,Math.abs(q.change_abs))+' ('+(up?'+':'')+Number(q.change).toFixed(2)+'%)'));
@@ -222,6 +233,7 @@ function loadChart(item){
 var KOSPI_ICON='<span class="qicon" role="img" aria-label="코스피 심볼" style="display:inline-flex;overflow:hidden;background:#132232"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="#132232"/><path fill="none" stroke="#00b4d6" stroke-width="11.9" stroke-linecap="round" d="M82.27 27.4 A39.4 39.4 0 0 0 17.34 27.97"/><path fill="none" stroke="#38bdf8" stroke-width="11.9" stroke-linecap="round" d="M11.94 39.8 A39.4 39.4 0 0 0 36.52 87.02"/><path fill="none" stroke="#f5c518" stroke-width="11.9" stroke-linecap="round" d="M88.39 41.14 A39.4 39.4 0 0 1 55.14 89.06"/><circle cx="50" cy="50" r="15" fill="#00b4d6"/></svg></span>';
 function render(selectSymbol){
   cards.innerHTML='';selMenu.innerHTML='';
+  Object.keys(quoteState).forEach(function(k){quoteState[k].shownTxt=null;});
   all().forEach(function(item,idx){
     var isAdded=idx>=DEFAULTS.length;
     var d=document.createElement('div');d.className='ind';d.dataset.symbol=item.symbol;
@@ -246,9 +258,13 @@ function render(selectSymbol){
   addBtn.textContent=addBtn2.textContent=added.length>=MAX_ADD?'＋ 추가 (3/3)':'＋ 추가';
   count.textContent='추가 '+added.length+' / 최대 3개예요. 원하는 종목을 고르거나 입력해줘요.';
   var target=all().filter(function(x){return x.symbol===selectSymbol})[0]||currentItem||DEFAULTS[0];
-  loadChart(target);fetchQuotes();
+  loadChart(target);startQuotes();
 }
-var quoteTimer=null;var quoteState={};
+var quoteState={};
+var POLL_BASE=5000,POLL_MAX=20000;
+var poll={ms:POLL_BASE,timer:null,inflight:false,fails:0,okStreak:0,ok:0,err:0,r429:0,lastStatus:0,lastAt:0,lastOkAt:0,lastErr:''};
+var SCAN_FIELDS=['close','change','change_abs','open','high','low','logoid'];
+var FORCE_FEED=(function(){try{return (new URLSearchParams(location.search).get('feed')||'').toLowerCase();}catch(e){return '';}})();
 function updateBadge(){var b=document.getElementById('marketBadge');if(!b||!currentItem)return;var scan=currentItem.scan||currentItem.symbol;var st=quoteState[scan];var now=Date.now();var still=st&&((st.lastMove&&now-st.lastMove>90000)||(!st.lastMove&&now-st.firstSeen>90000));b.style.display=still?'block':'none';}
 setInterval(updateBadge,10000);
 function fmtPrice(v){return v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -257,32 +273,269 @@ function fmtFor(item,v){
   if(kk&&/^[0-9]{6}$/.test(kk))return Math.round(v).toLocaleString('ko-KR');
   return fmtPrice(v);
 }
-function fetchQuotes(){
+/* ---- tick flash (김프가 느낌) ---- */
+function flashEl(el,up){
+  if(!el)return;
+  el.classList.remove('flash-up','flash-down');
+  void el.offsetWidth;
+  el.classList.add(up?'flash-up':'flash-down');
+  clearTimeout(el._flashT);
+  el._flashT=setTimeout(function(){el.classList.remove('flash-up','flash-down');},620);
+}
+function paintCard(scan,item,price,change,changeAbs){
+  var qs=quoteState[scan]||(quoteState[scan]={firstSeen:Date.now(),lastMove:0,lastClose:null,quote:null});
+  var txt=fmtFor(item,price);
+  document.querySelectorAll('[data-price="'+scan+'"]').forEach(function(el){
+    if(qs.shownTxt!=null&&txt!==qs.shownTxt)flashEl(el,price>qs.shownNum);
+    el.textContent=txt;
+  });
+  qs.shownTxt=txt;qs.shownNum=price;
+  document.querySelectorAll('[data-chg="'+scan+'"]').forEach(function(el){
+    if(change==null||!isFinite(change)){el.className='qchg flat';el.textContent='—';return;}
+    var up=change>0,dn=change<0;
+    el.className='qchg '+(up?'up':dn?'down':'flat');
+    el.textContent=(up?'+':'')+fmtFor(item,changeAbs)+' ('+(up?'+':'')+Number(change).toFixed(2)+'%)';
+  });
+}
+/* ---- 암호화폐 공개 WebSocket 실시간 피드 (Binance → Bitstamp → 1초 폴링 → 스캐너) ---- */
+var CRYPTO_RE=/^(BITSTAMP|BINANCE|COINBASE|KRAKEN|COINBASE_PRO):([A-Z0-9]{2,12})$/;
+function cryptoInfo(item){
+  var scan=(item&&(item.scan||item.symbol))||'';
+  var m=CRYPTO_RE.exec(scan);if(!m)return null;
+  var rest=m[2],quote=null,base=null,quotes=['USDT','USDC','USD'];
+  for(var i=0;i<quotes.length;i++){var q=quotes[i];if(rest.slice(-q.length)===q){quote=q;base=rest.slice(0,-q.length);break;}}
+  if(!base||base.length<2||base.length>6)return null;
+  var b=base.toLowerCase();
+  return {scan:scan,base:b,binance:b+'usdt',binanceStream:b+'usdt@trade',bitstamp:b+'usd',bitstampChannel:'live_trades_'+b+'usd'};
+}
+function cryptoItemByScan(scan){return all().filter(function(x){return (x.scan||x.symbol)===scan;})[0]||null;}
+function cryptoScans(){var out=[];all().forEach(function(it){var ci=cryptoInfo(it);if(ci&&out.indexOf(ci.scan)<0)out.push(ci.scan);});return out;}
+var wsQuotes={},applyTimers={};
+function wsActive(scan){var st=wsQuotes[scan];return !!(st&&st.raw!=null&&Date.now()-st.rawTs<20000);}
+function onCryptoPrice(scan,price,src){
+  var st=wsQuotes[scan]||(wsQuotes[scan]={raw:null,rawTs:0,offset:0,lastApplyAt:0,price:null,src:null});
+  st.raw=price;st.rawTs=Date.now();st.src=src;
+  if(!applyTimers[scan]){
+    var wait=st.lastApplyAt?Math.max(0,1000-(Date.now()-st.lastApplyAt)):0;
+    applyTimers[scan]=setTimeout(function(){applyTimers[scan]=null;applyCryptoPrice(scan);},wait);
+  }
+}
+function applyCryptoPrice(scan){
+  var st=wsQuotes[scan];if(!st||st.raw==null)return;
+  var item=cryptoItemByScan(scan);if(!item)return;
+  var now=Date.now();
+  var price=st.raw+(st.offset||0);
+  st.price=price;st.lastApplyAt=now;
+  var qs=quoteState[scan]||(quoteState[scan]={firstSeen:now,lastMove:0,lastClose:null,quote:null});
+  var change=null,changeAbs=null;
+  if(qs.prevClose){changeAbs=price-qs.prevClose;change=changeAbs/qs.prevClose*100;}
+  qs.quote={close:price,change:change,change_abs:changeAbs,open:qs.quote?qs.quote.open:null,high:qs.quote?qs.quote.high:null,low:qs.quote?qs.quote.low:null};
+  if(qs.lastClose!==null&&price!==qs.lastClose)qs.lastMove=now;
+  qs.lastClose=price;
+  paintCard(scan,item,price,change,changeAbs);
+  updateBadge();
+}
+var cryptoFeed={key:'',mode:'idle',ws:null,timers:[],restTimer:null,lastMsgAt:0,retry:0,retryTimer:null,lastUrl:''};
+function clearFeedTimers(){cryptoFeed.timers.forEach(clearTimeout);cryptoFeed.timers=[];if(cryptoFeed.retryTimer){clearTimeout(cryptoFeed.retryTimer);cryptoFeed.retryTimer=null;}}
+function closeFeedWs(){if(cryptoFeed.ws){var w=cryptoFeed.ws;cryptoFeed.ws=null;try{w.onmessage=w.onerror=w.onclose=w.onopen=null;w.close();}catch(e){}}}
+function stopCryptoFeed(){clearFeedTimers();closeFeedWs();if(cryptoFeed.restTimer){clearInterval(cryptoFeed.restTimer);cryptoFeed.restTimer=null;}cryptoFeed.mode='idle';cryptoFeed.key='';}
+function syncCryptoFeed(){
+  var scans=cryptoScans(),key=scans.join(',');
+  if(!scans.length){if(cryptoFeed.key)stopCryptoFeed();return;}
+  if(key===cryptoFeed.key&&cryptoFeed.mode!=='idle')return;
+  stopCryptoFeed();cryptoFeed.key=key;cryptoFeed.retry=0;
+  if(FORCE_FEED==='bitstamp')startBitstampFeed();
+  else if(FORCE_FEED==='rest')startRestFeed();
+  else if(FORCE_FEED==='off'){cryptoFeed.mode='off';}
+  else startBinanceFeed();
+  updateLiveStatus();
+}
+function startBinanceFeed(){
+  var scans=cryptoScans();if(!scans.length)return;
+  clearFeedTimers();closeFeedWs();
+  if(cryptoFeed.restTimer){clearInterval(cryptoFeed.restTimer);cryptoFeed.restTimer=null;}
+  cryptoFeed.mode='connecting';updateLiveStatus();
+  var binMap={},streams=[];
+  scans.forEach(function(scan){var ci=cryptoInfo(cryptoItemByScan(scan));if(!ci)return;binMap[ci.binance.toUpperCase()]=scan;streams.push(ci.binanceStream);});
+  var url='wss://stream.binance.com:9443/stream?streams='+streams.join('/');
+  cryptoFeed.lastUrl=url;
+  var ws;try{ws=new WebSocket(url);}catch(e){startBitstampFeed();return;}
+  cryptoFeed.ws=ws;var got=false;
+  cryptoFeed.timers.push(setTimeout(function(){if(!got&&cryptoFeed.ws===ws){cryptoFeed.ws=null;try{ws.onmessage=ws.onclose=ws.onerror=null;ws.close();}catch(e){}startBitstampFeed();}},7000));
+  ws.onmessage=function(ev){
+    if(cryptoFeed.ws!==ws)return;
+    var j;try{j=JSON.parse(ev.data);}catch(e){return;}
+    var d=j&&(j.data||j);if(!d||!d.s)return;
+    var scan=binMap[String(d.s).toUpperCase()];if(!scan)return;
+    var p=Number(d.p);if(!isFinite(p))return;
+    if(!got){got=true;cryptoFeed.mode='binance';cryptoFeed.retry=0;updateLiveStatus();}
+    cryptoFeed.lastMsgAt=Date.now();
+    onCryptoPrice(scan,p,'binance');
+  };
+  ws.onerror=function(){};
+  ws.onclose=function(){
+    if(cryptoFeed.ws!==ws)return;cryptoFeed.ws=null;
+    if(!got){startBitstampFeed();return;}
+    feedRetryLater();
+  };
+}
+function startBitstampFeed(){
+  var scans=cryptoScans();if(!scans.length)return;
+  clearFeedTimers();closeFeedWs();
+  if(cryptoFeed.restTimer){clearInterval(cryptoFeed.restTimer);cryptoFeed.restTimer=null;}
+  cryptoFeed.mode='connecting';updateLiveStatus();
+  var chMap={},chans=[];
+  scans.forEach(function(scan){var ci=cryptoInfo(cryptoItemByScan(scan));if(!ci)return;chMap[ci.bitstampChannel]=scan;chans.push(ci.bitstampChannel);});
+  var url='wss://ws.bitstamp.net';cryptoFeed.lastUrl=url;
+  var ws;try{ws=new WebSocket(url);}catch(e){startRestFeed();return;}
+  cryptoFeed.ws=ws;var got=false;
+  cryptoFeed.timers.push(setTimeout(function(){if(!got&&cryptoFeed.ws===ws)startRestFeed();},12000));
+  ws.onopen=function(){chans.forEach(function(ch){try{ws.send(JSON.stringify({event:'bts:subscribe',data:{channel:ch}}));}catch(e){}});};
+  ws.onmessage=function(ev){
+    if(cryptoFeed.ws!==ws)return;
+    var j;try{j=JSON.parse(ev.data);}catch(e){return;}
+    if(!j||!j.channel)return;
+    var scan=chMap[j.channel];if(!scan)return;
+    if(j.event==='bts:subscription_succeeded'){if(cryptoFeed.mode!=='bitstamp'){cryptoFeed.mode='bitstamp';updateLiveStatus();}return;}
+    if(j.data&&typeof j.data.price==='number'){got=true;cryptoFeed.retry=0;cryptoFeed.lastMsgAt=Date.now();cryptoFeed.mode='bitstamp';onCryptoPrice(scan,j.data.price,'bitstamp');updateLiveStatus();}
+  };
+  ws.onerror=function(){};
+  ws.onclose=function(){
+    if(cryptoFeed.ws!==ws)return;cryptoFeed.ws=null;
+    if(!got){startRestFeed();return;}
+    feedRetryLater();
+  };
+}
+function startRestFeed(){
+  var scans=cryptoScans();if(!scans.length)return;
+  clearFeedTimers();closeFeedWs();
+  cryptoFeed.mode='rest';updateLiveStatus();
+  cryptoFeed.restTimer=setInterval(function(){
+    if(document.hidden)return;
+    cryptoScans().forEach(function(scan){
+      var ci=cryptoInfo(cryptoItemByScan(scan));if(!ci)return;
+      fetch('https://www.bitstamp.net/api/v2/ticker/'+ci.bitstamp+'/',{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){if(!j||j.last==null)return;var p=Number(j.last);if(!isFinite(p)||p<=0)return;onCryptoPrice(scan,p,'rest');})
+      .catch(function(){});
+    });
+  },1000);
+}
+function feedRetryLater(){
+  if(!cryptoFeed.key)return;
+  cryptoFeed.retry++;
+  var delay=Math.min(30000,3000*Math.pow(2,cryptoFeed.retry-1));
+  cryptoFeed.mode='reconnect';updateLiveStatus();
+  cryptoFeed.retryTimer=setTimeout(function(){cryptoFeed.retryTimer=null;if(!cryptoFeed.key)return;startBinanceFeed();},delay);
+}
+function updateLiveStatus(){
+  var el=document.getElementById('liveStatus');if(!el)return;
+  var parts=[];
+  if(cryptoScans().length){
+    var m=cryptoFeed.mode;
+    if(m==='binance')parts.push('🟢 코인 실시간 WebSocket(Binance)');
+    else if(m==='bitstamp')parts.push('🟢 코인 실시간 WebSocket(Bitstamp)');
+    else if(m==='rest')parts.push('🟢 코인 1초 폴링(Bitstamp)');
+    else if(m==='reconnect')parts.push('⏳ 코인 실시간 다시 연결 중…');
+    else if(m==='off')parts.push('코인 실시간 꺼짐(스캐너 5초)');
+    else parts.push('⏳ 코인 실시간 연결 중…');
+  }
+  var sec=Math.round(poll.ms/1000);
+  parts.push((poll.ms>POLL_BASE?'⚠ ':'')+'지수·주식 '+sec+'초 갱신');
+  if(poll.fails>0)parts.push('오류 '+poll.fails+'회('+(poll.lastStatus&&poll.lastStatus!==200?('HTTP '+poll.lastStatus):'네트워크')+')');
+  if(poll.lastOkAt)parts.push(new Date(poll.lastOkAt).toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준');
+  el.textContent=parts.join(' · ');
+}
+/* ---- 지수·주식: 5초 폴링 + 429/오류 시 10초→20초 백오프 + 숨김 탭 일시정지 ---- */
+function schedulePoll(){
+  if(poll.timer){clearTimeout(poll.timer);poll.timer=null;}
+  if(document.hidden)return;
+  poll.timer=setTimeout(function(){poll.timer=null;pollQuotes();},poll.ms);
+}
+function applyScan(j){
+  var rows={};(j&&j.data||[]).forEach(function(r){if(r&&r.s)rows[r.s]=r.d;});
+  var now=Date.now();
   all().forEach(function(item){
     var scan=item.scan||item.symbol;
-    fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(scan)+'&fields=close,change,change_abs,open,high,low,logoid')
-    .then(function(r){return r.json();}).then(function(j){
-      if(!j||typeof j.close!=='number')return;
-      var _st=quoteState[scan]||(quoteState[scan]={firstSeen:Date.now(),lastMove:0,lastClose:null,quote:null});if(_st.lastClose!==null&&j.close!==_st.lastClose)_st.lastMove=Date.now();_st.lastClose=j.close;_st.quote={close:j.close,change:j.change,change_abs:j.change_abs,open:j.open,high:j.high,low:j.low};updateBadge();
-      document.querySelectorAll('[data-price="'+scan+'"]').forEach(function(el){el.textContent=fmtFor(item,j.close);});
-      document.querySelectorAll('[data-chg="'+scan+'"]').forEach(function(el){
-        var up=j.change>0,down=j.change<0;
-        el.className='qchg '+(up?'up':down?'down':'flat');
-        el.textContent=(up?'+':'')+fmtFor(item,j.change_abs)+' ('+(up?'+':'')+j.change.toFixed(2)+'%)';
-      });
-      if(j.logoid&&!item.kospiIcon){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(j.logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+j.logoid+'.svg';}
-      if(currentItem&&krxKeyOf(currentItem)&&(currentItem.scan||currentItem.symbol)===scan){
-        var box=document.getElementById('krxBox');
-        if(box){
-          fillKrxHead(currentItem);
-          if(krxCtl)krxCtl.onQuote({price:j.close,open:j.open,high:j.high,low:j.low});
-        }
+    var d=rows[scan];if(!d)return;
+    var close=d[0];if(typeof close!=='number'||!isFinite(close))return;
+    var change=d[1],changeAbs=d[2],open=d[3],high=d[4],low=d[5],logoid=d[6];
+    var qs=quoteState[scan]||(quoteState[scan]={firstSeen:now,lastMove:0,lastClose:null,quote:null});
+    if(cryptoInfo(item)){
+      qs.prevClose=(changeAbs!=null&&isFinite(changeAbs))?close-changeAbs:null;
+      qs.quote={close:close,change:change,change_abs:changeAbs,open:open,high:high,low:low};
+      if(wsActive(scan)){
+        var wst=wsQuotes[scan];
+        if(wst.raw!=null&&now-wst.rawTs<15000)wst.offset=close-wst.raw;else wst.offset=0;
+        applyCryptoPrice(scan);
+      }else{
+        if(qs.lastClose!==null&&close!==qs.lastClose)qs.lastMove=now;
+        qs.lastClose=close;
+        paintCard(scan,item,close,change,changeAbs);
       }
-    }).catch(function(){});
+      return;
+    }
+    if(qs.lastClose!==null&&close!==qs.lastClose)qs.lastMove=now;
+    qs.lastClose=close;
+    qs.quote={close:close,change:change,change_abs:changeAbs,open:open,high:high,low:low};
+    paintCard(scan,item,close,change,changeAbs);
+    if(logoid&&!item.kospiIcon){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+logoid+'.svg';}
+    if(currentItem&&krxKeyOf(currentItem)&&(currentItem.scan||currentItem.symbol)===scan){
+      var box=document.getElementById('krxBox');
+      if(box){
+        fillKrxHead(currentItem);
+        if(krxCtl)krxCtl.onQuote({price:close,open:open,high:high,low:low});
+      }
+    }
   });
-  if(quoteTimer)clearInterval(quoteTimer);
-  quoteTimer=setInterval(fetchQuotes,20000);
+  updateBadge();
 }
+function pollQuotes(){
+  if(poll.inflight||document.hidden)return;
+  var items=all();if(!items.length)return;
+  poll.inflight=true;poll.lastAt=Date.now();
+  var ctrl=null,to=null;
+  try{ctrl=new AbortController();to=setTimeout(function(){try{ctrl.abort();}catch(e){}},8000);}catch(e){}
+  var body=JSON.stringify({symbols:{tickers:items.map(function(it){return it.scan||it.symbol;}),query:{types:[]}},columns:SCAN_FIELDS});
+  fetch('https://scanner.tradingview.com/global/scan',{method:'POST',headers:{'Content-Type':'text/plain'},body:body,cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){
+    poll.lastStatus=r.status;
+    if(r.status===429)poll.r429++;
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  })
+  .then(function(j){
+    poll.inflight=false;if(to)clearTimeout(to);
+    poll.ok++;poll.okStreak++;poll.fails=0;poll.lastOkAt=Date.now();poll.lastErr='';
+    if(poll.ms>POLL_BASE&&poll.okStreak>=2)poll.ms=POLL_BASE;
+    applyScan(j);
+    updateLiveStatus();
+    schedulePoll();
+  })
+  .catch(function(e){
+    poll.inflight=false;if(to)clearTimeout(to);
+    poll.err++;poll.fails++;poll.okStreak=0;
+    poll.ms=Math.min(POLL_MAX,Math.max(POLL_BASE*2,poll.ms*2));
+    poll.lastErr=String(e&&e.message||e);
+    updateLiveStatus();
+    schedulePoll();
+  });
+}
+function startQuotes(){
+  syncCryptoFeed();
+  if(poll.timer){clearTimeout(poll.timer);poll.timer=null;}
+  pollQuotes();
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){
+    if(poll.timer){clearTimeout(poll.timer);poll.timer=null;}
+  }else{
+    poll.okStreak=0;
+    pollQuotes();
+    updateLiveStatus();
+  }
+});
+window.__marketLive={poll:poll,feed:cryptoFeed,quotes:wsQuotes,forceFeed:FORCE_FEED};
 function openPicker(){
   if(added.length>=MAX_ADD){alert('추가는 최대 3개까지예요. 추가한 카드의 ×를 눌러 하나 빼고 다시 추가해줘요.');return;}
   picker.classList.add('open');
