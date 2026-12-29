@@ -312,6 +312,7 @@ function ok(v){return v==='ko'||v==='en'||v==='ja';}
 var q=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}
 var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
 var lang=ok(q)?q:(ok(stored)?stored:null);
+if(ok(q)){try{localStorage.setItem('hina-market-lang',q);}catch(e){}}
 if(!lang){
   var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
   lang='en';
@@ -332,6 +333,33 @@ if(btns[1]){btns[1].setAttribute('href',T.lu);btns[1].setAttribute('aria-label',
 var hide=document.getElementById('hinaMarketHide'),show=document.getElementById('hinaMarketShow');
 if(hide)hide.setAttribute('aria-label',T.hide);
 if(show)show.setAttribute('aria-label',T.show);
+})();
+</script>
+<script id="hina-home-dock-sync">
+(function(){
+function ok(v){return v==='ko'||v==='en'||v==='ja';}
+var T={
+ ko:{m:'시장',ms:'MARKETS',l:'실시간 차트',ls:'LIVE CHART',ma:'시장 Markets 열기',la:'실시간 차트 열기',hide:'시장 버튼 숨기기',show:'시장 버튼 열기',mu:'/markets.html?lang=ko',lu:'/market-live.html?lang=ko'},
+ en:{m:'Markets',ms:'MORNING BRIEF',l:'Live Chart',ls:'REAL-TIME',ma:'Open Markets',la:'Open Live Chart',hide:'Hide market buttons',show:'Show market buttons',mu:'/markets-en.html?lang=en',lu:'/market-live.html?lang=en'},
+ ja:{m:'マーケット',ms:'MARKETS',l:'リアルタイムチャート',ls:'LIVE CHART',ma:'マーケットを開く',la:'リアルタイムチャートを開く',hide:'マーケットボタンを隠す',show:'マーケットボタンを開く',mu:'/markets-ja.html?lang=ja',lu:'/market-live.html?lang=ja'}
+};
+function apply(){
+  var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
+  if(!ok(stored))return;
+  var t=T[stored],btns=document.querySelectorAll('.hina-market-btn');
+  if(btns[0]){btns[0].setAttribute('href',t.mu);btns[0].setAttribute('aria-label',t.ma);
+    var a=btns[0].querySelector('strong'),b=btns[0].querySelector('small');
+    if(a)a.textContent=t.m;if(b)b.textContent=t.ms;}
+  if(btns[1]){btns[1].setAttribute('href',t.lu);btns[1].setAttribute('aria-label',t.la);
+    var c=btns[1].querySelector('strong'),d=btns[1].querySelector('small');
+    if(c)c.textContent=t.l;if(d)d.textContent=t.ls;}
+  var hide=document.getElementById('hinaMarketHide'),show=document.getElementById('hinaMarketShow');
+  if(hide)hide.setAttribute('aria-label',t.hide);
+  if(show)show.setAttribute('aria-label',t.show);
+}
+window.addEventListener('pageshow',apply);
+window.addEventListener('storage',function(e){if(e.key==='hina-market-lang')apply();});
+apply();
 })();
 </script>
 </body>

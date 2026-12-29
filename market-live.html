@@ -129,10 +129,11 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 @media(min-width:641px){.wrap{max-width:1080px;padding:14px 20px 32px}.cards{grid-template-columns:repeat(3,1fr);gap:10px}.panel{padding:16px}}
 </style>
 <style id="hina-lang-tabs-css">
-.hina-lang-tabs{display:flex;justify-content:flex-end;margin:2px 0 8px}
-.hina-lang-tabs .seg{display:inline-flex;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px;gap:2px}
-.hina-lang-tabs a{padding:6px 15px;border-radius:999px;color:#a7adb8;text-decoration:none;font-weight:800;font-size:13px;line-height:1.2}
-.hina-lang-tabs a.on{background:#2563eb;color:#fff}
+.hina-lang-tabs{display:flex;justify-content:flex-end;margin:2px 0 10px}
+.hina-lang-tabs .seg{display:inline-flex;align-items:center;background:linear-gradient(145deg,#1a2942 0%,#0b1424 55%,#050a14 100%);border:1.5px solid rgba(232,190,106,.92);border-radius:999px;padding:4px;gap:4px;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 16px rgba(232,190,106,.30),inset 0 1px 0 rgba(255,255,255,.25)}
+.hina-lang-tabs a{display:inline-flex;align-items:center;justify-content:center;width:54px;height:36px;min-height:36px;padding:0;margin:0;border:1px solid rgba(232,190,106,.50);border-radius:999px;background:rgba(232,190,106,.12);color:#ffe0a1;text-decoration:none;font-weight:900;font-size:14px;line-height:1;letter-spacing:0;text-align:center;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.hina-lang-tabs a:hover{background:rgba(232,190,106,.26);color:#fff3cf}
+.hina-lang-tabs a.on{background:linear-gradient(145deg,#ffe9b0 0%,#f5c518 55%,#d9a441 100%);color:#0b1424;border-color:#ffe9b0;box-shadow:0 0 16px rgba(245,197,24,.70),inset 0 1px 0 rgba(255,255,255,.75)}
 .hina-lang-tabs a:focus-visible{outline:2px solid #f5c518;outline-offset:2px}
 </style><script id="hina-lang-resolve">
 (function(){
@@ -141,6 +142,7 @@ function ok(v){return v==='ko'||v==='en'||v==='ja';}
 var q=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}
 var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
 var lang=ok(q)?q:(ok(stored)?stored:null);
+if(ok(q)){try{localStorage.setItem('hina-market-lang',q);}catch(e){}}
 if(!lang){
   if(PAGE==='en'||PAGE==='ja')lang=PAGE;
   else{
