@@ -111,7 +111,7 @@ var DEFAULTS=[
  {label:"나스닥 선물",symbol:"CME_MINI:NQ1!",scan:"CME_MINI:NQ1!",chartSymbol:"FX:NAS100",icon:"indices/nasdaq-100",desc:"카드 숫자는 실제 나스닥100 E-mini 선물(NQ) 가격이에요. 선물 차트는 거래소 정책상 무료 위젯에서 막혀서, 차트는 선물과 같은 흐름으로 24시간 움직이는 나스닥100 차트로 보여줘요. 그래서 차트 숫자는 카드보다 조금 낮을 수 있어요."},
  {label:"나스닥",symbol:"FOREXCOM:NSXUSD",scan:"NASDAQ:NDX",icon:"indices/nasdaq-100",desc:"미국 기술주 중심 지수. 반도체·빅테크 흐름을 봐요."},
  {label:"S&P 500",symbol:"FOREXCOM:SPXUSD",scan:"SP:SPX",icon:"indices/s-and-p-500",desc:"미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요."},
- {label:"코스피",symbol:"KRX:KOSPI",scan:"KRX:KOSPI",taegeuk:true,desc:"한국 대표 지수 코스피예요. 오늘 1분봉·일봉 차트를 실시간 시세로 이어서 보여줘요."},
+ {label:"코스피",symbol:"KRX:KOSPI",scan:"KRX:KOSPI",kospiIcon:true,desc:"한국 대표 지수 코스피예요. 오늘 1분봉·일봉 차트를 실시간 시세로 이어서 보여줘요."},
  {label:"국제 금",symbol:"TVC:GOLD",scan:"TVC:GOLD",icon:"metal/gold",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
  {label:"비트코인",symbol:"BITSTAMP:BTCUSD",scan:"BITSTAMP:BTCUSD",icon:"crypto/XTVCBTC",desc:"비트코인 달러 가격. 24시간 움직여요."}
 ];
@@ -219,6 +219,7 @@ function loadChart(item){
   fr.src=chartUrl(item,currentInterval);
   chart.appendChild(fr);
 }
+var KOSPI_ICON='<span class="qicon" role="img" aria-label="코스피 심볼" style="display:inline-flex;overflow:hidden;background:#132232"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="#132232"/><path fill="none" stroke="#00b4d6" stroke-width="11.9" stroke-linecap="round" d="M82.27 27.4 A39.4 39.4 0 0 0 17.34 27.97"/><path fill="none" stroke="#38bdf8" stroke-width="11.9" stroke-linecap="round" d="M11.94 39.8 A39.4 39.4 0 0 0 36.52 87.02"/><path fill="none" stroke="#f5c518" stroke-width="11.9" stroke-linecap="round" d="M88.39 41.14 A39.4 39.4 0 0 1 55.14 89.06"/><circle cx="50" cy="50" r="15" fill="#00b4d6"/></svg></span>';
 function render(selectSymbol){
   cards.innerHTML='';selMenu.innerHTML='';
   all().forEach(function(item,idx){
@@ -237,7 +238,7 @@ function render(selectSymbol){
     };
     var q=document.createElement('div');q.className='q';
     var scan=item.scan||item.symbol;
-    var iconHtml=item.taegeuk?'<span class="qicon" role="img" aria-label="태극 아이콘" style="display:inline-flex;overflow:hidden;background:#fff"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#0047a0"/><path fill="#cd2e3a" d="M0,50 A50,50 0 0 1 100,50 A25,25 0 0 1 50,50 A25,25 0 0 0 0,50 Z"/></svg></span>':item.icon?'<img class="qicon" alt="" src="https://s3-symbol-logo.tradingview.com/'+item.icon+'.svg" onerror="this.outerHTML=\'<span class=&quot;qicon-fallback&quot;>'+item.label.charAt(0)+'</span>\'">':'<span class="qicon-fallback">'+item.label.charAt(0)+'</span>';
+    var iconHtml=item.kospiIcon?KOSPI_ICON:item.icon?'<img class="qicon" alt="" src="https://s3-symbol-logo.tradingview.com/'+item.icon+'.svg" onerror="this.outerHTML=\'<span class=&quot;qicon-fallback&quot;>'+item.label.charAt(0)+'</span>\'">':'<span class="qicon-fallback">'+item.label.charAt(0)+'</span>';
     q.innerHTML='<div class="quote">'+iconHtml+'<div class="qnums"><div class="qprice" data-price="'+scan+'">불러오는 중</div><div class="qchg flat" data-chg="'+scan+'">—</div></div></div>';
     d.appendChild(head);d.appendChild(q);cards.appendChild(d);
     var o=document.createElement('button');o.type='button';o.dataset.symbol=item.symbol;o.textContent=item.label;o.onclick=function(){selMenu.classList.remove('open');selBtn.setAttribute('aria-expanded','false');loadChart(item);};selMenu.appendChild(o);
@@ -269,7 +270,7 @@ function fetchQuotes(){
         el.className='qchg '+(up?'up':down?'down':'flat');
         el.textContent=(up?'+':'')+fmtFor(item,j.change_abs)+' ('+(up?'+':'')+j.change.toFixed(2)+'%)';
       });
-      if(j.logoid&&!item.taegeuk){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(j.logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+j.logoid+'.svg';}
+      if(j.logoid&&!item.kospiIcon){var card=cards.querySelector('.ind[data-symbol="'+item.symbol+'"] .qicon');if(card&&card.src.indexOf(j.logoid)<0)card.src='https://s3-symbol-logo.tradingview.com/'+j.logoid+'.svg';}
       if(currentItem&&krxKeyOf(currentItem)&&(currentItem.scan||currentItem.symbol)===scan){
         var box=document.getElementById('krxBox');
         if(box){
