@@ -481,7 +481,7 @@ function marketStatusOf(item){
 }
 function feedModeText(item){
   var scan=item.scan||item.symbol,qs=quoteState[scan],mode=(qs&&qs.updateMode)||'';
-  if(cryptoInfo(item)&&wsActive(scan))return '1초 실시간';
+  if(cryptoInfo(item)&&wsActive(scan))return '실시간 WebSocket(1초)';
   if(relayCodeOf(item)&&relayLive(scan))return '실시간';
   if(mode==='streaming')return '실시간';
   var m=/^delayed_streaming_(\d+)$/.exec(mode);
@@ -495,7 +495,7 @@ function feedBadgeInfo(item){
   if(st&&st.phase==='pre')return {text:'개장전',cls:'pre',live:false};
   if(st&&st.phase==='closed')return {text:'장마감',cls:'closed',live:false};
   var qs=quoteState[scan];
-  if(cryptoInfo(item)&&wsActive(scan))return {text:'1초 실시간',live:true};
+  if(cryptoInfo(item)&&wsActive(scan))return {text:'실시간',live:true};
   if(relayCodeOf(item)&&relayLive(scan))return {text:'실시간',live:true};
   var mode=(qs&&qs.updateMode)||'';
   if(mode==='streaming')return {text:'실시간',live:true};
