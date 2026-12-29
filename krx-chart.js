@@ -626,9 +626,13 @@
         bars[bars.length - 1] = nb;
       } else if (nb.t > last.t) {
         var atEnd = view.i1 === bars.length;
+        var wasFull = atEnd && view.i0 === 0;
         var count = view.i1 - view.i0;
         bars.push(nb);
-        if (atEnd) { view.i1 = bars.length; view.i0 = Math.max(0, view.i1 - count); }
+        if (atEnd) {
+          view.i1 = bars.length;
+          view.i0 = wasFull ? 0 : Math.max(0, view.i1 - count);
+        }
       } else {
         return;
       }
