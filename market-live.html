@@ -280,7 +280,7 @@ var poll={ms:POLL_BASE,timer:null,inflight:false,fails:0,okStreak:0,ok:0,err:0,r
 var SCAN_FIELDS=['close','change','change_abs','open','high','low','logoid','update_mode'];
 var FORCE_FEED=(function(){try{return (new URLSearchParams(location.search).get('feed')||'').toLowerCase();}catch(e){return '';}})();
 /* ---- 국내 개별주 실시간 중계(Cloudflare Worker) — RELAY_URL이 비어 있으면 기존(20분 지연) 방식 그대로 ---- */
-var RELAY_URL="";
+var RELAY_URL="https://hina-quote-relay.tkdhkclzk.workers.dev";
 try{var _relayQ=(new URLSearchParams(location.search).get('relay')||'').trim();if(_relayQ&&/^https:\/\//i.test(_relayQ))RELAY_URL=_relayQ.replace(/\/+$/,'');}catch(e){}
 var RELAY_BASE=4000,RELAY_MAX=30000;
 var relay={timer:null,inflight:false,fails:0,ok:0,lastOkAt:0,lastStatus:0,lastErr:''};
