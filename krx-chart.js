@@ -1,7 +1,11 @@
 /* KRX Chart — dependency-free canvas candlestick chart for KOSPI/KOSDAQ/KRX stocks.
-   Data: /chart-data/krx/{key}.json  (built from Naver Finance quotes, same-origin).
+   Data (real-time): Cloudflare Worker  GET {RELAY}/kr-chart?code=KOSPI&range=minute|day
+           → 09:00~현재까지 한 치도 빠지지 않는 오늘 1분봉 전체 + 일봉 430일 (네이버금융 중계)
+           Worker base: window.KRX_RELAY_URL || window.RELAY_URL || ?relay= || DEFAULT_RELAY
+   Fallback: /chart-data/krx/{key}.json  (static Naver Finance snapshot, same-origin).
    Live: call ctrl.onQuote({price, open, high, low}) whenever a fresh quote arrives;
-         the last candle (minute or daily) extends and new minutes are appended.
+         the last candle (minute or daily) extends and new minutes are appended;
+         the Worker data is re-polled every 20s so every minute bar stays exact.
    API:  KRXChart.mount(hostEl, {sourceEl, interval}) -> controller
            ctrl.setView(key, interval)   interval: '1'|'5'|'15'|'30'|'60'|'D'
            ctrl.onQuote(q)               live quote update
@@ -14,8 +18,11 @@
   var KST = 9 * 3600;
   var BASE = '/chart-data/krx/';
   var PROXY = 'https://api.allorigins.win/raw?url=';
+  var DEFAULT_RELAY = 'https://hina-quote-relay.tkdhkclzk.workers.dev';
   var _manifest = null, _manifestP = null;
   var _cache = {};
+  var _relayMin = {};   // key -> {date, rows:[[hhmm,o,h,l,c,v]], at}
+  var _relayDay = {};   // key -> {rows:[[yyyymmdd,o,h,l,c,v]], at}
 
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
 
@@ -231,6 +238,60 @@
       ctx.closePath();
     }
 
+    function minutesOfDay(t) {
+      var p = kstParts(t);
+      return p.h * 60 + p.m;
+    }
+
+    /* TradingView처럼 깔끔한 시간 간격의 X축 눈금을 고른다.
+       장중(rangeKey '1D'): 09:00·10:00 같은 정각/정분에만 눈금을 찍고,
+       일봉: 월이 바뀌는 봉에 눈금을 찍는다. */
+    function pickTimeTicks(g) {
+      var out = [];
+      var i0 = view.i0, i1 = view.i1;
+      if (i1 <= i0) return out;
+      var maxTicks = Math.max(2, Math.floor(g.plotW / 90));
+      if (rangeKey === '1D') {
+        var a = minutesOfDay(bars[i0].t), b = minutesOfDay(bars[i1 - 1].t);
+        if (b <= a) return out;
+        var steps = [1, 2, 5, 10, 15, 30, 60, 120];
+        var step = 120;
+        for (var si = 0; si < steps.length; si++) {
+          var stp = steps[si];
+          var cnt = Math.floor(b / stp) - Math.ceil(a / stp) + 1;
+          if (cnt <= maxTicks + 1) { step = stp; break; }
+        }
+        var startMark = Math.ceil(a / step) * step;
+        var j = i0;
+        for (var m = startMark; m <= b; m += step) {
+          while (j < i1 && minutesOfDay(bars[j].t) < m) j++;
+          if (j >= i1) break;
+          if (minutesOfDay(bars[j].t) !== m) continue;
+          if (out.length && out[out.length - 1] === j) continue;
+          out.push(j);
+        }
+        return out;
+      }
+      var monthIdx = [];
+      for (var k = i0; k < i1; k++) {
+        if (k === i0) { monthIdx.push(k); continue; }
+        var pk = kstParts(bars[k].t), pp = kstParts(bars[k - 1].t);
+        if (pk.M !== pp.M || pk.Y !== pp.Y) monthIdx.push(k);
+      }
+      if (monthIdx.length <= 1) {
+        var n = Math.max(2, Math.min(maxTicks, 5));
+        for (var e = 0; e < n; e++) out.push(i0 + Math.round((i1 - i0 - 1) * (e / (n - 1))));
+        return out;
+      }
+      if (monthIdx.length > maxTicks) {
+        var strideM = Math.ceil(monthIdx.length / maxTicks);
+        var picked = [];
+        for (var q = 0; q < monthIdx.length; q += strideM) picked.push(monthIdx[q]);
+        return picked;
+      }
+      return monthIdx;
+    }
+
     function draw() {
       if (!W || !H) return;
       measure();
@@ -274,10 +335,10 @@
         ctx.fillText(fmtPrice(p, digits), g.right + 6, y);
       }
 
-      /* vertical grid + time labels */
-      var nTicks = Math.max(2, Math.min(6, Math.floor(g.plotW / 90)));
-      for (var t = 0; t <= nTicks; t++) {
-        var idx = view.i0 + Math.round((view.i1 - view.i0 - 1) * (t / nTicks));
+      /* vertical grid + time labels (round times, TradingView-style) */
+      var tickIdxs = pickTimeTicks(g);
+      for (var ti = 0; ti < tickIdxs.length; ti++) {
+        var idx = tickIdxs[ti];
         if (idx < view.i0 || idx >= view.i1) continue;
         var xi = Math.round(xOf(idx)) + 0.5;
         ctx.strokeStyle = css.border;
@@ -286,14 +347,15 @@
         ctx.lineTo(xi, g.volTop + g.volH);
         ctx.stroke();
         ctx.fillStyle = css.text2;
-        ctx.textAlign = t === 0 ? 'left' : (t === nTicks ? 'right' : 'center');
+        var nearL = xi < g.plotLeft + 22, nearR = xi > g.right - 22;
+        ctx.textAlign = nearL ? 'left' : (nearR ? 'right' : 'center');
         ctx.fillText(fmtTick(bars[idx].t, idx), xi, g.volTop + g.volH + 13);
       }
       ctx.textAlign = 'left';
 
       /* candles + volume */
       var slot = slotW();
-      var bw = Math.max(1, Math.min(Math.round(slot * 0.62), 20));
+      var bw = Math.max(1, Math.min(Math.round(slot * 0.66), 18));
       var half = bw / 2;
       for (var j = view.i0; j < view.i1; j++) {
         var b = bars[j];
@@ -529,6 +591,7 @@
 
     function setSeries(arr, rk, opt) {
       var prevCount = view.i1 - view.i0;
+      var prevI0 = view.i0;
       var wasAtEnd = view.i1 === bars.length && bars.length > 0;
       bars = parseBars(arr || []);
       rangeKey = rk || '1D';
@@ -537,8 +600,12 @@
       measure();
       var n = bars.length;
       if (opt && opt.keepView && wasAtEnd && prevCount > 0) {
-        var cnt = Math.min(prevCount, n);
-        view.i0 = n - cnt; view.i1 = n;
+        if (prevI0 === 0) {
+          view.i0 = 0; view.i1 = n;
+        } else {
+          var cnt = Math.min(prevCount, n);
+          view.i0 = n - cnt; view.i1 = n;
+        }
       } else if (opt && opt.visibleLast && opt.visibleLast < n) {
         view.i0 = n - opt.visibleLast; view.i1 = n;
       } else {
@@ -624,6 +691,78 @@
     return out;
   }
 
+  /* ---- Cloudflare Worker 실시간 차트 중계 helper ---- */
+
+  function relayBase() {
+    var b = '';
+    try { b = (window.KRX_RELAY_URL || window.RELAY_URL || ''); } catch (e) { b = ''; }
+    if (!b) {
+      try {
+        var q = (new URLSearchParams(location.search).get('relay') || '').trim();
+        if (q && /^https:\/\//i.test(q)) b = q;
+      } catch (e2) {}
+    }
+    if (!b) b = DEFAULT_RELAY;
+    return String(b).replace(/\/+$/, '');
+  }
+
+  function workerCode(key) {
+    if (!key) return null;
+    var k = String(key);
+    if (/^(kospi|kosdaq)$/i.test(k)) return k.toUpperCase();
+    if (/^[0-9]{6}$/.test(k)) return k;
+    return null;
+  }
+  function isIndexKey(key) { return /^(kospi|kosdaq)$/i.test(String(key || '')); }
+
+  function fetchRelayChart(code, range) {
+    var url = relayBase() + '/kr-chart?code=' + encodeURIComponent(code) + '&range=' + range;
+    var ac = null, to = null;
+    try {
+      ac = new AbortController();
+      to = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 7000);
+      return fetch(url, { cache: 'no-store', signal: ac.signal })
+        .then(function (r) { if (to) clearTimeout(to); return r.ok ? r.json() : null; })
+        .then(function (j) { return (j && j.ok === true && Array.isArray(j.bars) && j.bars.length) ? j : null; })
+        .catch(function () { if (to) clearTimeout(to); return null; });
+    } catch (e) { if (to) clearTimeout(to); return Promise.resolve(null); }
+  }
+
+  function minFromWorker(j) {
+    var rows = [], date = j.date || '';
+    for (var i = 0; i < j.bars.length; i++) {
+      var b = j.bars[i], p = kstParts(b.t);
+      var ymd = '' + p.Y + pad2(p.M) + pad2(p.D);
+      if (!date) date = ymd;
+      if (ymd !== date) continue;
+      rows.push([p.h * 100 + p.m, b.o, b.h, b.l, b.c, b.v || 0]);
+    }
+    rows.sort(function (a, b) { return a[0] - b[0]; });
+    return { date: date, rows: rows, at: Date.now() };
+  }
+  function dayFromWorker(j) {
+    var rows = [];
+    for (var i = 0; i < j.bars.length; i++) {
+      var b = j.bars[i], p = kstParts(b.t);
+      rows.push([p.Y * 10000 + p.M * 100 + p.D, b.o, b.h, b.l, b.c, b.v || 0]);
+    }
+    rows.sort(function (a, b) { return a[0] - b[0]; });
+    return { rows: rows, at: Date.now() };
+  }
+  function sigMin(o) {
+    if (!o || !o.rows || !o.rows.length) return '';
+    var l = o.rows[o.rows.length - 1];
+    return o.date + ':' + o.rows.length + ':' + l[0] + ':' + l[4];
+  }
+  function sigDay(o) {
+    if (!o || !o.rows || !o.rows.length) return '';
+    var l = o.rows[o.rows.length - 1];
+    return o.rows.length + ':' + l[0] + ':' + l[4];
+  }
+  function fmtHm(hhmm) {
+    return pad2(Math.floor(hhmm / 100)) + ':' + pad2(hhmm % 100);
+  }
+
   function mount(hostEl, opts) {
     opts = opts || {};
     var legend = document.createElement('div');
@@ -643,20 +782,13 @@
       liveIntraday: false,
       seq: 0,
       sourceEl: opts.sourceEl || null,
-      proxyAt: 0
+      proxyAt: 0,
+      kind: 'item',
+      relayData: false,
+      builtKey: null,
+      builtIv: null,
+      timer: null
     };
-
-    function visibleIntraday(iv) {
-      if (iv === 1) return 90;
-      if (iv === 5) return 80;
-      if (iv === 15) return 70;
-      if (iv === 30) return 60;
-      return 60;
-    }
-
-    function fmtNum(v, d) {
-      return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
-    }
 
     function fmtAsOf(raw) {
       if (!raw || !raw.asof) return '';
@@ -669,25 +801,35 @@
     function updateSource() {
       if (!st.sourceEl || !st.raw) return;
       var raw = st.raw;
-      var s = '데이터 네이버금융 · ' + fmtAsOf(raw) + ' 기준';
+      if (st.relayData) {
+        if (st.interval === 'D') {
+          st.sourceEl.textContent = '데이터 네이버금융 (Cloudflare 실시간 중계) · 일봉 ' + raw.day.length + '개(약 ' + Math.round(raw.day.length / 20) + '개월) · 오늘 봉은 5초 시세로 실시간 갱신';
+          return;
+        }
+        var s = '데이터 네이버금융 (Cloudflare 실시간 중계) · 09:00~현재 전체 분봉';
+        if (raw.min.length) {
+          var f = raw.min[0][0], l = raw.min[raw.min.length - 1][0];
+          var iv = Number(st.interval) || 1;
+          s += ' (' + fmtHm(f) + '~' + fmtHm(l) + ' 1분봉 ' + raw.min.length + '개' + (iv > 1 ? ' → ' + iv + '분봉 집계' : '') + ')';
+          s += ' · 5초 시세로 마지막 봉 실시간 갱신';
+        } else {
+          s += ' · 개장하면 09:00부터 채워져요';
+        }
+        st.sourceEl.textContent = s;
+        return;
+      }
+      var s2 = '데이터 네이버금융 · ' + fmtAsOf(raw) + ' 기준';
       if (st.interval === 'D') {
-        s += ' · 일봉 ' + raw.day.length + '개(약 ' + Math.round(raw.day.length / 20) + '개월) · 오늘 봉은 실시간으로 움직여요';
+        s2 += ' · 일봉 ' + raw.day.length + '개(약 ' + Math.round(raw.day.length / 20) + '개월) · 오늘 봉은 실시간으로 움직여요';
       } else if (st.liveIntraday && raw.minDate === st.date) {
-        s += ' · 오늘 분봉 · 이후는 실시간 시세로 이어서 갱신';
+        s2 += ' · 오늘 분봉 · 이후는 실시간 시세로 이어서 갱신';
       } else if (st.liveIntraday) {
-        s += ' · 오늘 분봉은 지금부터 실시간 시세로 채워요';
+        s2 += ' · 오늘 분봉은 지금부터 실시간 시세로 채워요';
       } else {
         var dd = st.date || raw.minDate || '';
-        s += ' · ' + (dd ? (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)) + ' ' : '') + '분봉 (최근 거래일)';
+        s2 += ' · ' + (dd ? (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)) + ' ' : '') + '분봉 (최근 거래일)';
       }
-      st.sourceEl.textContent = s;
-    }
-
-    function showMessage(msg) {
-      chart.clear();
-      var ctx = canvas.getContext('2d');
-      void ctx;
-      hostEl.setAttribute('data-msg', msg || '');
+      st.sourceEl.textContent = s2;
     }
 
     function build(keepView) {
@@ -696,6 +838,10 @@
       var now = kstNow();
       st.digits = raw.kind === 'index' ? 2 : 0;
       if (st.interval === 'D') {
+        if (!raw.day || !raw.day.length) {
+          if (st.sourceEl) st.sourceEl.textContent = '일봉 데이터를 기다리는 중…';
+          return;
+        }
         var dayBars = raw.day.map(function (r) {
           return { t: ymdEpoch('' + r[0]), o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] || 0 };
         });
@@ -717,16 +863,100 @@
         });
         var iv = Number(st.interval) || 1;
         var bars = aggregate(minBars, iv);
-        chart.setSeries(toArr(bars), '1D', { visibleLast: visibleIntraday(iv), keepView: !!keepView });
+        /* 전체 하루(09:00~현재)를 한 화면에 — 끊김 없는 X축 */
+        chart.setSeries(toArr(bars), '1D', { keepView: !!keepView });
       }
+      st.builtKey = st.key;
+      st.builtIv = st.interval;
       updateSource();
     }
 
-    function setView(key, interval) {
-      if (interval) st.interval = String(interval);
-      var changedSymbol = st.key !== key;
-      st.key = key;
-      var seq = ++st.seq;
+    /* ---------- Worker 실시간 데이터 ---------- */
+
+    function combineRaw(key, kind) {
+      var mn = _relayMin[key], dy = _relayDay[key];
+      if (!mn && !dy) return null;
+      var latest = Math.max(mn ? mn.at : 0, dy ? dy.at : 0);
+      return {
+        key: key,
+        code: workerCode(key),
+        kind: kind,
+        asof: new Date(latest).toISOString(),
+        relay: true,
+        day: dy ? dy.rows : [],
+        minDate: mn ? mn.date : '',
+        min: mn ? mn.rows : []
+      };
+    }
+
+    function hasNeeded(raw) {
+      if (!raw) return false;
+      if (st.interval === 'D') return !!(raw.day && raw.day.length);
+      return !!(raw.minDate || (raw.min && raw.min.length));
+    }
+
+    function loadRelay(key, code, kind, seq) {
+      return Promise.all([fetchRelayChart(code, 'minute'), fetchRelayChart(code, 'day')]).then(function (res) {
+        var jm = res[0], jd = res[1];
+        if (jm) {
+          var nm = minFromWorker(jm);
+          if (sigMin(_relayMin[key]) !== sigMin(nm)) _relayMin[key] = nm;
+          else _relayMin[key].at = nm.at;
+        }
+        if (jd) {
+          var nd = dayFromWorker(jd);
+          if (sigDay(_relayDay[key]) !== sigDay(nd)) _relayDay[key] = nd;
+          else _relayDay[key].at = nd.at;
+        }
+        if (seq !== st.seq) return;
+        if (!jm && !jd) {
+          /* Worker를 못 쓰면 기존 정적 JSON으로 조용히 폴백 */
+          return loadStatic(key, seq, false);
+        }
+        var raw = combineRaw(key, kind);
+        if (st.interval === 'D' && !(raw.day && raw.day.length)) return loadStatic(key, seq, false);
+        if (st.interval !== 'D' && !(raw.min && raw.min.length)) return loadStatic(key, seq, false);
+        st.raw = raw;
+        st.relayData = true;
+        var keep = (st.builtKey === key && st.builtIv === st.interval);
+        build(keep);
+      });
+    }
+
+    /* 20초마다 Worker에서 그 시간까지의 분봉(또는 일봉)을 다시 받아 빠진 1분봉을 채운다 */
+    function refreshRelay() {
+      if (document.hidden || !st.key) return;
+      var code = workerCode(st.key);
+      if (!code) return;
+      var key = st.key, seq = st.seq, kind = st.kind;
+      var wantDay = st.interval === 'D';
+      var pMin = wantDay ? Promise.resolve(null) : fetchRelayChart(code, 'minute');
+      var pDay = wantDay ? fetchRelayChart(code, 'day') : Promise.resolve(null);
+      Promise.all([pMin, pDay]).then(function (res) {
+        if (seq !== st.seq) return;
+        var changed = false;
+        if (res[0]) {
+          var nm = minFromWorker(res[0]);
+          if (sigMin(_relayMin[key]) !== sigMin(nm)) { _relayMin[key] = nm; changed = true; }
+          else _relayMin[key].at = nm.at;
+        }
+        if (res[1]) {
+          var nd = dayFromWorker(res[1]);
+          if (sigDay(_relayDay[key]) !== sigDay(nd)) { _relayDay[key] = nd; changed = true; }
+          else _relayDay[key].at = nd.at;
+        }
+        if (!changed) return;
+        var raw = combineRaw(key, kind);
+        if (!raw) return;
+        st.raw = raw;
+        st.relayData = true;
+        build(true);
+      });
+    }
+
+    /* ---------- 정적 JSON 폴백 (기존 방식) ---------- */
+
+    function loadStatic(key, seq, keepView) {
       return loadManifest().then(function (mf) {
         if (seq !== st.seq) return;
         if (!mf || !mf.keys || !mf.keys[key]) {
@@ -737,7 +967,8 @@
         }
         if (_cache[key]) {
           st.raw = _cache[key];
-          build(!changedSymbol);
+          st.relayData = false;
+          build(!!keepView);
           maybeProxy(key);
           return;
         }
@@ -749,7 +980,8 @@
             if (!d) { if (st.sourceEl) st.sourceEl.textContent = '차트 데이터를 불러오지 못했어요.'; return; }
             _cache[key] = d;
             st.raw = d;
-            build(!changedSymbol);
+            st.relayData = false;
+            build(!!keepView);
             maybeProxy(key);
           })
           .catch(function () {
@@ -759,7 +991,7 @@
     }
 
     /* Best-effort fresh intraday pull through a public CORS relay (Naver blocks browser CORS).
-       Silent on failure; at most once a minute. */
+       Silent on failure; at most once a minute. (Static fallback path only) */
     function maybeProxy(key) {
       var nowMs = Date.now();
       if (nowMs - st.proxyAt < 60000) return;
@@ -798,6 +1030,35 @@
           })
           .catch(function () { clearTimeout(to); });
       } catch (e) { if (to) clearTimeout(to); }
+    }
+
+    /* ---------- public API ---------- */
+
+    function setView(key, interval) {
+      var newIv = interval ? String(interval) : st.interval;
+      var changedSymbol = st.key !== key;
+      var changedInterval = st.interval !== newIv;
+      st.interval = newIv;
+      st.key = key;
+      var seq = ++st.seq;
+      var code = workerCode(key);
+      if (code) {
+        st.kind = isIndexKey(key) ? 'index' : 'item';
+        var rawNow = combineRaw(key, st.kind);
+        if (hasNeeded(rawNow)) {
+          st.raw = rawNow;
+          st.relayData = true;
+          build(!changedSymbol && !changedInterval);
+        } else {
+          st.raw = null;
+          chart.clear();
+          if (st.sourceEl) st.sourceEl.textContent = '실시간 차트 불러오는 중…';
+        }
+        return loadRelay(key, code, st.kind, seq);
+      }
+      st.raw = null;
+      chart.clear();
+      return loadStatic(key, seq, false);
     }
 
     function onQuote(q) {
@@ -846,8 +1107,11 @@
       }
     }
 
+    st.timer = setInterval(refreshRelay, 20000);
+
     function destroy() {
       st.seq++;
+      if (st.timer) { clearInterval(st.timer); st.timer = null; }
       if (hostEl) hostEl.innerHTML = '';
     }
 
