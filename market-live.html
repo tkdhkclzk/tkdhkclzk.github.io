@@ -159,7 +159,7 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
 }
 })();
 </script></head><body>
-<div class="wrap"><div class="hina-lang-tabs" role="navigation" aria-label="Language"><span class="seg"><a href="/market-live.html?lang=ko" data-lang="ko" hreflang="ko" class="on" aria-current="true">KO</a><a href="/market-live.html?lang=en" data-lang="en" hreflang="en">EN</a><a href="/market-live.html?lang=ja" data-lang="ja" hreflang="ja">JA</a></span></div>
+<div class="wrap"><div class="hina-lang-tabs" role="navigation" aria-label="Language"><span class="seg"><a href="/market-live.html?lang=ko" data-lang="ko" hreflang="ko" class="on" aria-current="true">KO</a><a href="/market-live.html?lang=en" data-lang="en" hreflang="en">EN</a><a href="/market-live.html?lang=ja" data-lang="ja" hreflang="ja">JA</a></span></div><script id="hina-lang-tab-normalize">(function(){var L=window.__hinaLang||'ko';document.querySelectorAll('.hina-lang-tabs a[data-lang]').forEach(function(a){var on=a.getAttribute('data-lang')===L;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});})();</script>
 <nav><a href="/">🏠 홈</a><a href="/markets.html?lang=ko">📈 아침 시장</a><a class="on" href="/market-live.html?lang=ko"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a></nav>
 
 <section class="panel">
@@ -1186,6 +1186,7 @@ var LANG=window.__hinaLang||'ko';
 var tabs=document.querySelectorAll('.hina-lang-tabs a[data-lang]');
 tabs.forEach(function(a){
   if(a.getAttribute('data-lang')===LANG){a.classList.add('on');a.setAttribute('aria-current','true');}
+  else{a.classList.remove('on');a.removeAttribute('aria-current');}
   a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
 });
 /* keep chosen language when moving to the markets page */

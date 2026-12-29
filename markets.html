@@ -407,7 +407,11 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
 })();
 </script>
 <script id="hina-lang-tab-click">
+(function(){var L=window.__hinaLang||document.documentElement.getAttribute('lang')||'ko';
 document.querySelectorAll('.hina-lang-tabs a[data-lang]').forEach(function(a){
+  var on=a.getAttribute('data-lang')===L;
+  a.classList.toggle('on',on);
+  if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
   a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
-});
-</script><script src="https://tkdhkclzk.github.io/web-tools/market-dock.js?v=20261229c" defer></script></body></html>
+});})();
+</script><script src="https://tkdhkclzk.github.io/web-tools/market-dock.js?v=20261229lang3" defer></script></body></html>
