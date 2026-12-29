@@ -112,9 +112,16 @@ button:focus-visible,a:focus-visible,.selbtn:focus-visible,input:focus-visible{o
 .small,.muted{color:#a7adb8!important;line-height:1.7}
 @media(max-width:640px){body{font-size:16px}.panel{padding:14px!important;border-radius:16px!important}.cards{gap:9px!important}.intervals{gap:8px!important;padding-bottom:2px}.intervals button{min-height:40px;padding:8px 14px!important}nav a{min-height:40px;display:inline-flex;align-items:center}}
 </style>
+<style id="live-ecg-css">
+.live-ecg{display:inline-block;width:1.25em;height:1em;vertical-align:-0.14em;margin-right:0.35em;overflow:visible}
+.ecg-track{stroke:currentColor;opacity:.32;stroke-width:1.8;fill:none}
+.ecg-line{stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-dasharray:26 42;animation:ecgSweep 1.35s linear infinite}
+@keyframes ecgSweep{from{stroke-dashoffset:68}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.ecg-line{animation:none;stroke-dasharray:none}}
+</style>
 </head><body>
 <div class="wrap">
-<nav><a href="/">🏠 홈</a><a href="/markets.html">📈 아침 시장</a><a class="on" href="/market-live.html">🔴 실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a></nav>
+<nav><a href="/">🏠 홈</a><a href="/markets.html">📈 아침 시장</a><a class="on" href="/market-live.html"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a></nav>
 
 <section class="panel">
 <div class="panel-head"><h2>시장 지표</h2><button class="addbtn" id="addBtn" type="button">＋ 추가</button></div>

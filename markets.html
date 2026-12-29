@@ -68,16 +68,23 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .linkcard b{display:block;font-size:15px;margin-bottom:2px;line-height:1.4}
 .linkcard span{display:block;font-size:12.5px;color:#93a5c4;line-height:1.5}
 </style>
+<style id="live-ecg-css">
+.live-ecg{display:inline-block;width:1.25em;height:1em;vertical-align:-0.14em;margin-right:0.35em;overflow:visible}
+.ecg-track{stroke:currentColor;opacity:.32;stroke-width:1.8;fill:none}
+.ecg-line{stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-dasharray:26 42;animation:ecgSweep 1.35s linear infinite}
+@keyframes ecgSweep{from{stroke-dashoffset:68}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.ecg-line{animation:none;stroke-dasharray:none}}
+</style>
 </head><body><div class="wrap">
-<nav><a href="/">🏠 홈</a><a href="/web-tools/">🧮 계산기</a><a class="on" href="/markets.html">📈 시장 Markets</a><a href="/market-live.html?v=20261229k" style="background:#e11d48;color:#fff;font-weight:800;border-color:#e11d48">🔴 실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a><a href="https://tkdhlckzk.blogspot.com/p/markets.html">블로그 시장 탭</a></nav>
+<nav><a href="/">🏠 홈</a><a href="/web-tools/">🧮 계산기</a><a class="on" href="/markets.html">📈 시장 Markets</a><a href="/market-live.html?v=20261229k" style="background:#e11d48;color:#fff;font-weight:800;border-color:#e11d48"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a><a href="/markets-en.html">🇺🇸 Markets EN</a><a href="https://tkdhlckzk.blogspot.com/p/markets.html">블로그 시장 탭</a></nav>
 <p class="tag">☀️ 매일 아침 5분 · <span id="today"></span></p>
 <h1>아침 시장 브리핑 <span style="color:#f5c518">Markets</span></h1>
 <div class="glance">📌 오늘 한눈에: 배당락일 · 코스피 어제 -2.05% · 미국 10년 금리 5.03%대 · 반도체 규제 경계<br><span class="small">지수 ↓ · 환율 1,335.8원(12/28 마감) · 금리 ↑ → 배당락 조정과 실제 악재를 구분하기</span></div>
-<p><a class="cta-red" href="#today-issues">🔴 오늘 주식 뉴스 바로 확인하기 ›</a></p>
-<p><a class="cta-blue" href="/market-live.html?v=20261229k">🔴 실시간 차트 바로 보기 →</a></p>
+<p><a class="cta-red" href="#today-issues"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>오늘 주식 뉴스 바로 확인하기 ›</a></p>
+<p><a class="cta-blue" href="/market-live.html?v=20261229k"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트 바로 보기 →</a></p>
 
 <section class="card" style="padding:12px">
-<h2 style="margin:4px 0 10px">🔴 실시간 차트 <span class="small">버튼 누르면 바로 전환 · 차트는 TradingView · 코스피는 네이버금융</span></h2>
+<h2 style="margin:4px 0 10px"><svg class="live-ecg" style="color:#f5c518" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트 <span class="small">버튼 누르면 바로 전환 · 차트는 TradingView · 코스피는 네이버금융</span></h2>
 <div id="symBtns" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px"></div>
 <div id="chartWrap">
 <iframe id="liveChart" title="실시간 차트" allowfullscreen></iframe>
