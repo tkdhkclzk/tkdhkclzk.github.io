@@ -891,7 +891,9 @@ function checkMissingQuotes(){
     if(relayCodeOf(item)&&relayLive(scan))return;
     var qs=quoteState[scan];
     var stale=!qs||!qs.updatedAt||now-qs.updatedAt>9000;
-    if((qs&&qs.missingFromScan)||(FALLBACK_ALTS[scan]&&stale))pollFallback(item);
+    var priceEl=document.querySelector('[data-price="'+scan+'"]');
+    var blank=!priceEl||priceEl.textContent.indexOf('불러오는 중')===0;
+    if((qs&&qs.missingFromScan)||(FALLBACK_ALTS[scan]&&(stale||blank)))pollFallback(item);
   });
 }
 setInterval(checkMissingQuotes,3000);
