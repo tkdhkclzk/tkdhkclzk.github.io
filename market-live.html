@@ -725,6 +725,12 @@ document.querySelectorAll('#intervals button').forEach(function(b){
     if(currentItem)loadChart(currentItem);
   };
 });
+function patchLegendForRelay(){
+  if(!RELAY_URL)return;
+  var el=document.getElementById('feedLegend');if(!el)return;
+  el.innerHTML=el.innerHTML.replace('한국 주식 20분 지연이에요','한국 주식 실시간(네이버 중계)이에요');
+}
 document.getElementById('chartReload').onclick=function(){if(currentItem)loadChart(currentItem);};
+patchLegendForRelay();
 render(null);
 </script></body></html>
