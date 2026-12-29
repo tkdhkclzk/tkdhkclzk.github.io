@@ -518,8 +518,12 @@ function fmtFor(item,v){
   return fmtPrice(v);
 }
 /* ---- 단위: 국내주·달러/원 → 원 · 미국주·금·원유·코인 → $ · 지수 → pt(툴팁) ---- */
+function indexScanOf(scan){
+  return /^(FX:NAS100|FOREXCOM:NSXUSD|FOREXCOM:DJI|SP:SPX|DJ:DJI|OANDA:US30USD|KRX:KOSPI|KRX:KOSDAQ|TVC:NI225|NASDAQ:NDX)$/.test(scan);
+}
 function unitOf(item){
   var scan=(item&&(item.scan||item.symbol))||'';
+  if(indexScanOf(scan))return null;
   if(/^KRX:[0-9]{6}$/.test(scan))return {suffix:'원'};
   if(scan==='FX_IDC:USDKRW')return {suffix:'원'};
   if(/^(NASDAQ|NYSE|AMEX):/.test(scan))return {prefix:'$'};
@@ -532,7 +536,7 @@ function unitNoteOf(item){
   if(u&&u.prefix)return '달러($)';
   if(u&&u.suffix==='원')return '원';
   var scan=(item&&(item.scan||item.symbol))||'';
-  if(/^(FX:NAS100|FOREXCOM:NSXUSD|FOREXCOM:DJI|SP:SPX|DJ:DJI|OANDA:US30USD|KRX:KOSPI|KRX:KOSDAQ|TVC:NI225)$/.test(scan))return 'pt';
+  if(indexScanOf(scan))return 'pt';
   return null;
 }
 function priceHTML(item,txt){
