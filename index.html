@@ -251,34 +251,42 @@
       <p>© 2026 히나 인사이트 (Hina Insight). 모든 계산 결과는 참고용이며 투자 권유가 아닙니다.</p>
     </div>
   </footer>
-</body>
-</html>
-<!-- Markets tab: moved right, stacked tight, one-tap slide-away -->
+<!-- Markets floating dock -->
 <style>
-.hina-market-stack{position:fixed;right:6px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:4px;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease;will-change:transform}
-.hina-market-stack.hina-hidden{transform:translateX(calc(100% + 14px));opacity:0;pointer-events:none}
-.hina-market-main{position:relative;color:#111;font-weight:800;font-size:13px;line-height:1.2;padding:9px 14px;border-radius:999px;text-decoration:none;font-family:sans-serif;background:linear-gradient(160deg,#ffe259 0%,#ffc800 55%,#ffb300 100%);box-shadow:0 4px 0 #d99300,0 10px 22px rgba(255,184,0,.45),inset 0 2px 3px rgba(255,255,255,.85),inset 0 -5px 9px rgba(217,147,0,.55);text-shadow:0 1px 0 rgba(255,255,255,.45);transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent}
-.hina-market-main:active{transform:translateY(2px);box-shadow:0 2px 0 #d99300,0 7px 16px rgba(255,184,0,.4),inset 0 2px 3px rgba(255,255,255,.85),inset 0 -5px 9px rgba(217,147,0,.55)}
-.hina-market-en{color:#ffd75e;font-weight:700;font-size:13px;line-height:1.2;padding:8px 13px;border-radius:999px;text-decoration:none;border:1px solid #f5c518;font-family:sans-serif;background:linear-gradient(160deg,#2a3a5c 0%,#0b1220 60%,#05080f 100%);box-shadow:0 3px 0 #000,0 8px 18px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.6);transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent}
-.hina-market-en:active{transform:translateY(2px);box-shadow:0 1px 0 #000,0 5px 12px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.6)}
-.hina-market-hide{position:absolute;left:-20px;top:50%;transform:translateY(-50%);width:20px;height:38px;padding:0;border:0;border-radius:999px 0 0 999px;background:rgba(17,17,17,.72);color:#ffd75e;font-size:16px;font-weight:800;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hina-market-show{position:fixed;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:9999;width:18px;height:46px;padding:0;border:0;border-radius:999px 0 0 999px;background:rgba(255,200,0,.92);color:#111;font-size:15px;font-weight:900;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s ease;-webkit-tap-highlight-color:transparent}
+.hina-market-dock{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:stretch;padding:5px;background:var(--surface,#fff);border:1px solid var(--line,#dde3ee);border-radius:16px;box-shadow:0 10px 30px rgba(16,24,40,.14),0 2px 8px rgba(16,24,40,.08);transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .28s ease;will-change:transform}
+.hina-market-dock.hina-hidden{transform:translateX(calc(100% + 20px));opacity:0;pointer-events:none}
+.hina-market-hide{flex:0 0 22px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:11px;background:transparent;color:var(--muted,#5a6779);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hina-market-hide:active{background:var(--surface-2,#eef2f9)}
+.hina-market-links{display:flex;flex-direction:column;gap:2px;padding-left:5px;border-left:1px solid var(--line,#dde3ee)}
+.hina-market-link{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 7px;border-radius:11px;text-decoration:none;white-space:nowrap;letter-spacing:-.02em;-webkit-tap-highlight-color:transparent;transition:background .15s ease,transform .12s ease}
+.hina-market-link:active{background:var(--surface-2,#eef2f9);transform:scale(.985)}
+.hina-market-icon{flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.hina-market-main{color:var(--text,#16202f);font-size:13px;font-weight:700;line-height:1.25}
+.hina-market-main .hina-market-icon{background:var(--chip-bg,#e8eefc);color:var(--accent,#1d4ed8)}
+.hina-market-live-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+.hina-market-en{color:var(--muted,#5a6779);font-size:12px;font-weight:600;line-height:1.25}
+.hina-market-en .hina-market-icon{background:var(--surface-2,#eef2f9);color:var(--muted,#5a6779)}
+.hina-market-show{position:fixed;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:9999;width:22px;height:52px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line,#dde3ee);border-right:0;border-radius:12px 0 0 12px;background:var(--surface,#fff);color:var(--muted,#5a6779);box-shadow:-4px 6px 18px rgba(16,24,40,.12);cursor:pointer;opacity:0;pointer-events:none;transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s ease;-webkit-tap-highlight-color:transparent}
 .hina-market-show.hina-visible{opacity:1;pointer-events:auto;transform:translateX(0)}
+.hina-market-hide:focus-visible,.hina-market-show:focus-visible,.hina-market-link:focus-visible{outline:2px solid var(--accent,#1d4ed8);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.hina-market-dock,.hina-market-show,.hina-market-link{transition:none}}
 </style>
-<div class="hina-market-stack" id="hinaMarketStack">
-<button class="hina-market-hide" id="hinaMarketHide" type="button" aria-label="시장 버튼 숨기기">›</button>
-<a class="hina-market-en" href="/markets-en.html">🇺🇸 Markets EN</a>
-<a class="hina-market-main" href="/market-live.html?v=20261229x"><span style="font-size:11px;line-height:1;vertical-align:-1px">📈</span> 시장 Markets · 실시간 차트</a>
+<div class="hina-market-dock" id="hinaMarketStack">
+  <button class="hina-market-hide" id="hinaMarketHide" type="button" aria-label="시장 버튼 숨기기" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <nav class="hina-market-links" aria-label="시장 바로가기">
+    <a class="hina-market-link hina-market-main" href="/market-live.html?v=20261229y"><span class="hina-market-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>시장 · 실시간 차트<span class="hina-market-live-dot" aria-hidden="true"></span></a>
+    <a class="hina-market-link hina-market-en" href="/markets-en.html"><span class="hina-market-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3Z"/></svg></span>Markets EN</a>
+  </nav>
 </div>
-<button class="hina-market-show" id="hinaMarketShow" type="button" aria-label="시장 버튼 열기">‹</button>
+<button class="hina-market-show" id="hinaMarketShow" type="button" aria-label="시장 버튼 열기" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <script>
 (function(){
   var stack=document.getElementById('hinaMarketStack');
   var hide=document.getElementById('hinaMarketHide');
   var show=document.getElementById('hinaMarketShow');
   if(!stack||!hide||!show)return;
-  function hideStack(){stack.classList.add('hina-hidden');show.classList.add('hina-visible');}
-  function showStack(){stack.classList.remove('hina-hidden');show.classList.remove('hina-visible');}
+  function hideStack(){stack.classList.add('hina-hidden');show.classList.add('hina-visible');hide.setAttribute('aria-expanded','false');show.setAttribute('aria-expanded','false');}
+  function showStack(){stack.classList.remove('hina-hidden');show.classList.remove('hina-visible');hide.setAttribute('aria-expanded','true');show.setAttribute('aria-expanded','true');}
   hide.addEventListener('click',hideStack);
   show.addEventListener('click',showStack);
   var startX=null;
@@ -291,3 +299,5 @@
   },{passive:true});
 })();
 </script>
+</body>
+</html>
