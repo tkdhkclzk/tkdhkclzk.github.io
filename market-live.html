@@ -207,6 +207,7 @@ function loadChart(item){
     KRXChart.loadManifest().then(function(mf){
       if(currentItem!==item||mySeq!==krxSeq)return;
       if(mf&&mf.keys&&mf.keys[kk]){showKrxChart(item,kk);return;}
+      desc.textContent='이 종목('+item.label+')은 차트 데이터가 없어서 실시간 시세만 보여줘요.';
       enableIntervals(false);showNoChart(item);
     });
     return;
