@@ -707,10 +707,11 @@
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
         var yiv={'1':'1m','5':'5m','15':'15m','30':'30m','60':'60m','D':'1d'}[iv]||'1m';
-        var range=iv==='D'?'2y':(iv==='1'?'5d':'1mo');
-        url=PROXY+encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
+        var range=iv==='D'?'2y':(iv==='1'?'2d':'1mo');
+        url='https://api.allorigins.win/get?url='+encodeURIComponent('https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
       }
       return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(j&&typeof j.contents==='string'){try{j=JSON.parse(j.contents);}catch(e){j=null;}}
         if(seq!==st.seq||!j)return;
         var bars=[];
         if(ex.type==='crypto'&&Array.isArray(j)){
@@ -1202,10 +1203,11 @@
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
         var yiv={'1':'1m','5':'5m','15':'15m','30':'30m','60':'60m','D':'1d'}[iv]||'1m';
-        var range=iv==='D'?'2y':(iv==='1'?'5d':'1mo');
-        url=PROXY+encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
+        var range=iv==='D'?'2y':(iv==='1'?'2d':'1mo');
+        url='https://api.allorigins.win/get?url='+encodeURIComponent('https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
       }
       return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(j&&typeof j.contents==='string'){try{j=JSON.parse(j.contents);}catch(e){j=null;}}
         if(seq!==st.seq||!j)return;
         var bars=[];
         if(ex.type==='crypto'&&Array.isArray(j)){
