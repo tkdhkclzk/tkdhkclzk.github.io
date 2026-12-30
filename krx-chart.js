@@ -54,11 +54,12 @@
   /* ---- Worker 호출 보호 ----
      1) 자동 갱신은 KST 평일 09:00 ≤ 시각 < 15:30(장중)에만. 장외에는 타이머만 돌고 호출하지 않는다.
         (차트 첫 로드·사용자가 누른 ↻ 새로고침 같은 1회성 로드는 장외에도 동작)
-     2) 방문자당 하루 Worker 호출 상한 1,200회 (localStorage 날짜별 카운터, KST 날짜가 바뀌면 0으로).
-        장중 6.5시간을 20초마다 갱신해도 1,170회라 영업시간 내내 켜 둬도 끊기지 않는다. */
+     2) 방문자당 하루 Worker 호출 상한 10,000회 (localStorage 날짜별 카운터, KST 날짜가 바뀌면 0으로).
+        국내 개별주 카드(3초마다 /kr)를 장중 6.5시간 내내 켜 둬도 7,800회, 코스피·코스닥 차트 20초 갱신 1,170회를 더해 약 9,000회라
+        영업시간 내내 켜 둬도 끊기지 않는다. */
   var KRX_AUTO_FROM = 540, KRX_AUTO_TO = 930; /* 09:00 ~ 15:30 미만 */
   var WORKER_QUOTA_KEY = 'hinaKrxWorkerQuota';
-  var WORKER_QUOTA_LIMIT = 1200;
+  var WORKER_QUOTA_LIMIT = 10000;
   var _quotaNotified = false;
 
   function krxMarketOpenNow() {
@@ -774,7 +775,9 @@
   function isIndexKey(key) { return /^(kospi|kosdaq)$/i.test(String(key || '')); }
 
   function fetchRelayChart(code, range, force) {
-    /* Worker 호출 한도(하루 1,200회) — 실제 fetch가 나갈 때만 카운터를 올린다 */
+    /* 여러 탭 제한: 시장 페이지가 리더 탭을 정해 두면 리더 탭만 Worker 중계를 부른다(비리더 탭은 정적 JSON으로 폴백) */
+    if (window.__hinaMarketTabLeader && typeof window.__hinaMarketTabLeader === 'function' && !window.__hinaMarketTabLeader()) return Promise.resolve(null);
+    /* Worker 호출 한도(하루 10,000회) — 실제 fetch가 나갈 때만 카운터를 올린다 */
     if (!quotaTake(!!force)) return Promise.resolve(null);
     var url = relayBase() + '/kr-chart?code=' + encodeURIComponent(code) + '&range=' + range;
     var ac = null, to = null;
