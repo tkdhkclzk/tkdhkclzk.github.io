@@ -51,6 +51,60 @@
     return now.dow >= 1 && now.dow <= 5 && now.minutes >= 540 && now.minutes <= 930;
   }
 
+  /* ---- Worker 호출 보호 ----
+     1) 자동 갱신은 KST 평일 09:00 ≤ 시각 < 15:30(장중)에만. 장외에는 타이머만 돌고 호출하지 않는다.
+        (차트 첫 로드·사용자가 누른 ↻ 새로고침 같은 1회성 로드는 장외에도 동작)
+     2) 방문자당 하루 Worker 호출 상한 1,200회 (localStorage 날짜별 카운터, KST 날짜가 바뀌면 0으로).
+        장중 6.5시간을 20초마다 갱신해도 1,170회라 영업시간 내내 켜 둬도 끊기지 않는다. */
+  var KRX_AUTO_FROM = 540, KRX_AUTO_TO = 930; /* 09:00 ~ 15:30 미만 */
+  var WORKER_QUOTA_KEY = 'hinaKrxWorkerQuota';
+  var WORKER_QUOTA_LIMIT = 1200;
+  var _quotaNotified = false;
+
+  function krxMarketOpenNow() {
+    var n = kstNow();
+    return n.dow >= 1 && n.dow <= 5 && n.minutes >= KRX_AUTO_FROM && n.minutes < KRX_AUTO_TO;
+  }
+  function quotaToday() {
+    var n = kstNow();
+    return n.ymd.slice(0, 4) + '-' + n.ymd.slice(4, 6) + '-' + n.ymd.slice(6, 8);
+  }
+  function quotaRead() {
+    var today = quotaToday(), o = null;
+    try { o = JSON.parse(localStorage.getItem(WORKER_QUOTA_KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || o.date !== today || typeof o.count !== 'number' || !isFinite(o.count) || o.count < 0) o = { date: today, count: 0 };
+    return o;
+  }
+  function quotaSave(o) {
+    try { localStorage.setItem(WORKER_QUOTA_KEY, JSON.stringify({ date: o.date, count: o.count })); } catch (e) {}
+  }
+  function quotaUsed() { return quotaRead().count; }
+  function quotaLeft() { return Math.max(0, WORKER_QUOTA_LIMIT - quotaUsed()); }
+  function quotaExhausted() { return quotaUsed() >= WORKER_QUOTA_LIMIT; }
+  function quotaNotify() {
+    if (_quotaNotified) return;
+    _quotaNotified = true;
+    try { window.dispatchEvent(new CustomEvent('hina-krx-quota-reached')); } catch (e) {}
+  }
+  /* 실제 Worker fetch가 나갈 때마다 1회 소모. 한도가 차 있으면 false.
+     force=true(사용자가 직접 누른 차트 새로고침 1회)는 한도 뒤에도 허용하고 카운터에 더한다. */
+  function quotaTake(force) {
+    var o = quotaRead();
+    if (!force && o.count >= WORKER_QUOTA_LIMIT) { quotaNotify(); return false; }
+    o.count++;
+    quotaSave(o);
+    if (o.count >= WORKER_QUOTA_LIMIT) quotaNotify();
+    return true;
+  }
+  try {
+    window.__hinaKrxMarketOpen = krxMarketOpenNow;
+    window.__hinaKrxWorkerQuota = {
+      limit: WORKER_QUOTA_LIMIT, key: WORKER_QUOTA_KEY,
+      used: quotaUsed, left: quotaLeft, exhausted: quotaExhausted,
+      take: quotaTake, notify: quotaNotify, marketOpen: krxMarketOpenNow
+    };
+  } catch (e) {}
+
   function loadManifest() {
     if (!_manifestP) {
       _manifestP = fetch(BASE + 'index.json', { cache: 'no-cache' })
@@ -719,7 +773,9 @@
   }
   function isIndexKey(key) { return /^(kospi|kosdaq)$/i.test(String(key || '')); }
 
-  function fetchRelayChart(code, range) {
+  function fetchRelayChart(code, range, force) {
+    /* Worker 호출 한도(하루 1,200회) — 실제 fetch가 나갈 때만 카운터를 올린다 */
+    if (!quotaTake(!!force)) return Promise.resolve(null);
     var url = relayBase() + '/kr-chart?code=' + encodeURIComponent(code) + '&range=' + range;
     var ac = null, to = null;
     try {
@@ -899,8 +955,8 @@
       return !!(raw.minDate || (raw.min && raw.min.length));
     }
 
-    function loadRelay(key, code, kind, seq) {
-      return Promise.all([fetchRelayChart(code, 'minute'), fetchRelayChart(code, 'day')]).then(function (res) {
+    function loadRelay(key, code, kind, seq, force) {
+      return Promise.all([fetchRelayChart(code, 'minute', force), fetchRelayChart(code, 'day', force)]).then(function (res) {
         var jm = res[0], jd = res[1];
         if (jm) {
           var nm = minFromWorker(jm);
@@ -914,7 +970,8 @@
         }
         if (seq !== st.seq) return;
         if (!jm && !jd) {
-          /* Worker를 못 쓰면 기존 정적 JSON으로 조용히 폴백 */
+          /* Worker를 못 쓰면(한도 소진·오류) 이미 받아 둔 중계 데이터가 있으면 그대로 두고, 없을 때만 기존 정적 JSON으로 조용히 폴백 */
+          if (hasNeeded(combineRaw(key, kind))) return;
           return loadStatic(key, seq, false);
         }
         var raw = combineRaw(key, kind);
@@ -932,6 +989,8 @@
       if (document.hidden || !st.key) return;
       var code = workerCode(st.key);
       if (!code) return;
+      if (!krxMarketOpenNow()) return; /* 장외에는 자동 호출 0회 (타이머만 돎) */
+      if (quotaExhausted()) { quotaNotify(); return; } /* 하루 상한 소진 */
       var key = st.key, seq = st.seq, kind = st.kind;
       var wantDay = st.interval === 'D';
       var pMin = wantDay ? Promise.resolve(null) : fetchRelayChart(code, 'minute');
@@ -1038,7 +1097,8 @@
 
     /* ---------- public API ---------- */
 
-    function setView(key, interval) {
+    function setView(key, interval, opts) {
+      var force = !!(opts && opts.force);
       var newIv = interval ? String(interval) : st.interval;
       var changedSymbol = st.key !== key;
       var changedInterval = st.interval !== newIv;
@@ -1058,7 +1118,7 @@
           chart.clear();
           if (st.sourceEl) st.sourceEl.textContent = '실시간 차트 불러오는 중…';
         }
-        return loadRelay(key, code, st.kind, seq);
+        return loadRelay(key, code, st.kind, seq, force);
       }
       st.raw = null;
       chart.clear();
@@ -1125,6 +1185,7 @@
       currentKey: function () { return st.key; },
       currentInterval: function () { return st.interval; },
       refresh: function () { chart.refresh(); },
+      quota: { used: quotaUsed, left: quotaLeft, exhausted: quotaExhausted, limit: WORKER_QUOTA_LIMIT },
       destroy: destroy
     };
   }
