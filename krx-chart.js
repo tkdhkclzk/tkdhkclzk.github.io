@@ -702,11 +702,42 @@
     function loadExternal(seq){
       var ex=st.ext; if(!ex)return Promise.resolve();
       var iv=st.interval;
+      var isSpot=(ex.symbol==='^NDX'||ex.symbol==='^GSPC');
+      function finish(bars,srcTxt){
+        if(seq!==st.seq)return;
+        if(!bars||!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
+        st.extBars=bars;
+        chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
+        if(st.sourceEl)st.sourceEl.textContent=srcTxt;
+      }
+      function agg15(bars){
+        if(iv!=='15'||!bars.length)return bars;
+        var agg=[];for(var k=0;k<bars.length;k++){var t15=Math.floor(bars[k][0]/900)*900;var lastA=agg[agg.length-1];if(lastA&&lastA[0]===t15){lastA[2]=Math.max(lastA[2],bars[k][2]);lastA[3]=Math.min(lastA[3],bars[k][3]);lastA[4]=bars[k][4];lastA[5]+=bars[k][5];}else agg.push([t15,bars[k][1],bars[k][2],bars[k][3],bars[k][4],bars[k][5]]);}return agg;
+      }
+      /* Fallback for spot indices when CNBC is blocked in the browser:
+         OKX QQQ/SPY swap candles (CORS open, live) scaled to the cash index
+         level from the TradingView scanner quote, so chart numbers match the card. */
+      function spotFallback(){
+        var inst=ex.symbol==='^NDX'?'QQQ-USDT-SWAP':'SPY-USDT-SWAP';
+        var scanSym=ex.symbol==='^NDX'?'NASDAQ:NDX':'SP:SPX';
+        var bar={'1':'1m','5':'5m','15':'5m','30':'30m','60':'1H','D':'1D'}[iv]||'1m';
+        var p1=fetch('https://www.okx.com/api/v5/market/candles?instId='+inst+'&bar='+bar+'&limit=300',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+        var p2=fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(scanSym)+'&fields=close',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+        return Promise.all([p1,p2]).then(function(res){
+          var j=res[0],q=res[1];
+          if(!j||!Array.isArray(j.data)||!j.data.length)return null;
+          var rows=j.data.slice().reverse();
+          var lastClose=+rows[rows.length-1][4];
+          var spot=q&&typeof q.close==='number'?q.close:null;
+          var scale=(spot&&lastClose>0)?spot/lastClose:(ex.symbol==='^NDX'?40.97:10.03);
+          var bars=rows.map(function(k){return [Math.floor(+k[0]/1000),+k[1]*scale,+k[2]*scale,+k[3]*scale,+k[4]*scale,+k[5]||0];});
+          return agg15(bars);
+        }).catch(function(){return null;});
+      }
       var url;
       if(ex.type==='crypto'){
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
-        /* CNBC bars API: direct fetch, CORS open (no public proxy — allorigins was timing out on phones) */
         var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW='};
         var csym=cmap[ex.symbol]||ex.symbol.replace(/-/g,'.');
         var civ={'1':'1M','5':'5M','15':'5M','30':'30M','60':'60M','D':'1D'}[iv]||'1M';
@@ -715,23 +746,32 @@
         var nowD=new Date();
         url='https://ts-api.cnbc.com/harmony/app/bars/'+encodeURIComponent(csym)+'/'+civ+'/'+fmt(new Date(nowD.getTime()-days*86400000))+'/'+fmt(nowD)+'/adjusted/EST5EDT.json';
       }
-      var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<3)return new Promise(function(res){setTimeout(res,1500*n);}).then(function(){return fetchTry(n+1);});return j;});};
+      var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<2)return new Promise(function(res){setTimeout(res,1200*n);}).then(function(){return fetchTry(n+1);});return j;});};
       return fetchTry(1).then(function(j){
         if(j&&typeof j.contents==='string'){try{j=JSON.parse(j.contents);}catch(e){j=null;}}
-        if(seq!==st.seq||!j)return;
+        if(seq!==st.seq)return;
         var bars=[];
         if(ex.type==='crypto'&&Array.isArray(j)){
           bars=j.map(function(k){return [Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4],+k[5]||0];});
-        }else if(j.barData&&Array.isArray(j.barData.priceBars)){
+        }else if(j&&j.barData&&Array.isArray(j.barData.priceBars)){
           var pb=j.barData.priceBars;
           for(var i=0;i<pb.length;i++){var b=pb[i];if(b.close==null)continue;bars.push([Math.floor(b.tradeTimeinMills/1000),+b.open,+b.high,+b.low,+b.close,+b.volume||0]);}
-          if(iv==='15'&&bars.length){var agg=[];for(var k=0;k<bars.length;k++){var t15=Math.floor(bars[k][0]/900)*900;var lastA=agg[agg.length-1];if(lastA&&lastA[0]===t15){lastA[2]=Math.max(lastA[2],bars[k][2]);lastA[3]=Math.min(lastA[3],bars[k][3]);lastA[4]=bars[k][4];lastA[5]+=bars[k][5];}else agg.push([t15,bars[k][1],bars[k][2],bars[k][3],bars[k][4],bars[k][5]]);}bars=agg;}
+          bars=agg15(bars);
         }
-        if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
-        st.extBars=bars;
-        chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
-        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신';
-      }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
+        if(bars.length){
+          finish(bars, ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':isSpot?'데이터 CNBC 현물 지수 · 카드 숫자와 같은 현물 기준 · 마지막 봉 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신');
+          return;
+        }
+        if(isSpot){
+          return spotFallback().then(function(fb){
+            finish(fb,'데이터 '+(ex.symbol==='^NDX'?'QQQ':'SPY')+' 연동 실시간 · 현물 지수 기준으로 환산 · 카드 숫자와 맞춤');
+          });
+        }
+        finish(null,'');
+      }).catch(function(){
+        if(isSpot&&seq===st.seq){spotFallback().then(function(fb){finish(fb,'데이터 '+(ex.symbol==='^NDX'?'QQQ':'SPY')+' 연동 실시간 · 현물 지수 기준으로 환산 · 카드 숫자와 맞춤');});return;}
+        if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';
+      });
     }
 
     /* ---------- public API ---------- */
@@ -1205,11 +1245,42 @@
     function loadExternal(seq){
       var ex=st.ext; if(!ex)return Promise.resolve();
       var iv=st.interval;
+      var isSpot=(ex.symbol==='^NDX'||ex.symbol==='^GSPC');
+      function finish(bars,srcTxt){
+        if(seq!==st.seq)return;
+        if(!bars||!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
+        st.extBars=bars;
+        chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
+        if(st.sourceEl)st.sourceEl.textContent=srcTxt;
+      }
+      function agg15(bars){
+        if(iv!=='15'||!bars.length)return bars;
+        var agg=[];for(var k=0;k<bars.length;k++){var t15=Math.floor(bars[k][0]/900)*900;var lastA=agg[agg.length-1];if(lastA&&lastA[0]===t15){lastA[2]=Math.max(lastA[2],bars[k][2]);lastA[3]=Math.min(lastA[3],bars[k][3]);lastA[4]=bars[k][4];lastA[5]+=bars[k][5];}else agg.push([t15,bars[k][1],bars[k][2],bars[k][3],bars[k][4],bars[k][5]]);}return agg;
+      }
+      /* Fallback for spot indices when CNBC is blocked in the browser:
+         OKX QQQ/SPY swap candles (CORS open, live) scaled to the cash index
+         level from the TradingView scanner quote, so chart numbers match the card. */
+      function spotFallback(){
+        var inst=ex.symbol==='^NDX'?'QQQ-USDT-SWAP':'SPY-USDT-SWAP';
+        var scanSym=ex.symbol==='^NDX'?'NASDAQ:NDX':'SP:SPX';
+        var bar={'1':'1m','5':'5m','15':'5m','30':'30m','60':'1H','D':'1D'}[iv]||'1m';
+        var p1=fetch('https://www.okx.com/api/v5/market/candles?instId='+inst+'&bar='+bar+'&limit=300',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+        var p2=fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(scanSym)+'&fields=close',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+        return Promise.all([p1,p2]).then(function(res){
+          var j=res[0],q=res[1];
+          if(!j||!Array.isArray(j.data)||!j.data.length)return null;
+          var rows=j.data.slice().reverse();
+          var lastClose=+rows[rows.length-1][4];
+          var spot=q&&typeof q.close==='number'?q.close:null;
+          var scale=(spot&&lastClose>0)?spot/lastClose:(ex.symbol==='^NDX'?40.97:10.03);
+          var bars=rows.map(function(k){return [Math.floor(+k[0]/1000),+k[1]*scale,+k[2]*scale,+k[3]*scale,+k[4]*scale,+k[5]||0];});
+          return agg15(bars);
+        }).catch(function(){return null;});
+      }
       var url;
       if(ex.type==='crypto'){
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
-        /* CNBC bars API: direct fetch, CORS open (no public proxy — allorigins was timing out on phones) */
         var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW='};
         var csym=cmap[ex.symbol]||ex.symbol.replace(/-/g,'.');
         var civ={'1':'1M','5':'5M','15':'5M','30':'30M','60':'60M','D':'1D'}[iv]||'1M';
@@ -1218,23 +1289,32 @@
         var nowD=new Date();
         url='https://ts-api.cnbc.com/harmony/app/bars/'+encodeURIComponent(csym)+'/'+civ+'/'+fmt(new Date(nowD.getTime()-days*86400000))+'/'+fmt(nowD)+'/adjusted/EST5EDT.json';
       }
-      var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<3)return new Promise(function(res){setTimeout(res,1500*n);}).then(function(){return fetchTry(n+1);});return j;});};
+      var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<2)return new Promise(function(res){setTimeout(res,1200*n);}).then(function(){return fetchTry(n+1);});return j;});};
       return fetchTry(1).then(function(j){
         if(j&&typeof j.contents==='string'){try{j=JSON.parse(j.contents);}catch(e){j=null;}}
-        if(seq!==st.seq||!j)return;
+        if(seq!==st.seq)return;
         var bars=[];
         if(ex.type==='crypto'&&Array.isArray(j)){
           bars=j.map(function(k){return [Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4],+k[5]||0];});
-        }else if(j.barData&&Array.isArray(j.barData.priceBars)){
+        }else if(j&&j.barData&&Array.isArray(j.barData.priceBars)){
           var pb=j.barData.priceBars;
           for(var i=0;i<pb.length;i++){var b=pb[i];if(b.close==null)continue;bars.push([Math.floor(b.tradeTimeinMills/1000),+b.open,+b.high,+b.low,+b.close,+b.volume||0]);}
-          if(iv==='15'&&bars.length){var agg=[];for(var k=0;k<bars.length;k++){var t15=Math.floor(bars[k][0]/900)*900;var lastA=agg[agg.length-1];if(lastA&&lastA[0]===t15){lastA[2]=Math.max(lastA[2],bars[k][2]);lastA[3]=Math.min(lastA[3],bars[k][3]);lastA[4]=bars[k][4];lastA[5]+=bars[k][5];}else agg.push([t15,bars[k][1],bars[k][2],bars[k][3],bars[k][4],bars[k][5]]);}bars=agg;}
+          bars=agg15(bars);
         }
-        if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
-        st.extBars=bars;
-        chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
-        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신';
-      }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
+        if(bars.length){
+          finish(bars, ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':isSpot?'데이터 CNBC 현물 지수 · 카드 숫자와 같은 현물 기준 · 마지막 봉 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신');
+          return;
+        }
+        if(isSpot){
+          return spotFallback().then(function(fb){
+            finish(fb,'데이터 '+(ex.symbol==='^NDX'?'QQQ':'SPY')+' 연동 실시간 · 현물 지수 기준으로 환산 · 카드 숫자와 맞춤');
+          });
+        }
+        finish(null,'');
+      }).catch(function(){
+        if(isSpot&&seq===st.seq){spotFallback().then(function(fb){finish(fb,'데이터 '+(ex.symbol==='^NDX'?'QQQ':'SPY')+' 연동 실시간 · 현물 지수 기준으로 환산 · 카드 숫자와 맞춤');});return;}
+        if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';
+      });
     }
 
     /* ---------- public API ---------- */
