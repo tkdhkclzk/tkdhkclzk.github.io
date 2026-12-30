@@ -148,6 +148,8 @@
     var W = 0, H = 0, dpr = 1;
     var css = {};
     var tvStyle = false; /* KOSPI only: Nasdaq-futures (TradingView) look */
+    var yScale = 1; /* KOSPI only: price-axis drag vertical scale */
+    var axisDrag = null;
     var geom = { plotLeft: 6, plotW: 100, priceTop: 8, priceH: 100, volTop: 120, volH: 20, right: 106 };
     var ro = null;
 
@@ -272,7 +274,12 @@
       if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
       if (lo === hi) { var d = Math.abs(lo) * 0.01 || 1; lo -= d; hi += d; }
       var padD = (hi - lo) * 0.06;
-      return { lo: lo - padD, hi: hi + padD };
+      lo -= padD; hi += padD;
+      if (tvStyle && yScale !== 1) {
+        var mid = (lo + hi) / 2, half = (hi - lo) / 2 * yScale;
+        lo = mid - half; hi = mid + half;
+      }
+      return { lo: lo, hi: hi };
     }
 
     function yOfPrice(p, pb) {
@@ -416,7 +423,7 @@
 
       /* candles + volume */
       var slot = slotW();
-      var bw = Math.max(1, Math.min(Math.round(slot * (tvStyle ? 0.72 : 0.66)), 18));
+      var bw = Math.max(1, Math.min(Math.round(slot * (tvStyle ? 0.8 : 0.66)), tvStyle ? 28 : 18));
       var half = bw / 2;
       for (var j = view.i0; j < view.i1; j++) {
         var b = bars[j];
@@ -572,8 +579,14 @@
     }
 
     function resetView() {
-      view.i0 = 0;
-      view.i1 = bars.length;
+      yScale = 1;
+      if (tvStyle && bars.length > 70) {
+        view.i0 = bars.length - 70;
+        view.i1 = bars.length;
+      } else {
+        view.i0 = 0;
+        view.i1 = bars.length;
+      }
       hover = null;
       draw();
     }
@@ -602,7 +615,11 @@
       pointers[ev.pointerId] = p;
       try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
       var ids = Object.keys(pointers);
-      if (ids.length === 1) {
+      if (ids.length === 1 && tvStyle && p.x > geom.right) {
+        axisDrag = { y: p.y, scale: yScale };
+        drag = null;
+        canvas.style.cursor = 'ns-resize';
+      } else if (ids.length === 1) {
         drag = { x: p.x, i0: view.i0, i1: view.i1 };
         canvas.classList.add('is-dragging');
       } else if (ids.length === 2) {
@@ -619,6 +636,13 @@
       var p = pos(ev);
       if (pointers[ev.pointerId]) pointers[ev.pointerId] = p;
       var ids = Object.keys(pointers);
+      if (axisDrag && ids.length === 1) {
+        var dy = p.y - axisDrag.y;
+        yScale = Math.max(0.15, Math.min(6, axisDrag.scale * Math.exp(dy * 0.006)));
+        hover = null;
+        draw();
+        return;
+      }
       if (ids.length === 2 && pinch) {
         var a = pointers[ids[0]], b = pointers[ids[1]];
         var dist = Math.abs(a.x - b.x) || 1;
@@ -637,6 +661,7 @@
         return;
       }
       hover = { x: p.x, y: p.y };
+      if (tvStyle) canvas.style.cursor = p.x > geom.right ? 'ns-resize' : 'crosshair';
       draw();
     });
 
@@ -645,6 +670,7 @@
       if (Object.keys(pointers).length === 0) {
         drag = null;
         pinch = null;
+        axisDrag = null;
         canvas.classList.remove('is-dragging');
       } else if (Object.keys(pointers).length === 1) {
         pinch = null;
@@ -689,6 +715,11 @@
           var cnt = Math.min(prevCount, n);
           view.i0 = n - cnt; view.i1 = n;
         }
+      } else if (tvStyle) {
+        yScale = 1;
+        var vis = rangeKey === 'DAY' ? 60 : 70;
+        if (n > vis) { view.i0 = n - vis; view.i1 = n; }
+        else { view.i0 = 0; view.i1 = n; }
       } else if (opt && opt.visibleLast && opt.visibleLast < n) {
         view.i0 = n - opt.visibleLast; view.i1 = n;
       } else {
@@ -748,7 +779,7 @@
       upsertLast: upsertLast,
       clear: clear,
       refresh: refresh,
-      setTvStyle: function (on) { tvStyle = !!on; },
+      setTvStyle: function (on) { tvStyle = !!on; canvas.style.touchAction = tvStyle ? 'none' : ''; if (!tvStyle) { yScale = 1; axisDrag = null; } },
       resize: function () { measure(); draw(); },
       count: function () { return bars.length; },
       last: function () { return bars.length ? bars[bars.length - 1] : null; }
