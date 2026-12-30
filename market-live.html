@@ -308,7 +308,7 @@ function loadChart(item){
   desc.textContent=item.desc||item.label+' 실시간 차트예요.';setTimeout(updateBadge,0);
   cards.querySelectorAll('.ind').forEach(function(c){c.classList.toggle('on',c.dataset.symbol===item.symbol);});
   var kk=krxKeyOf(item);
-  if(kk){
+  if(kk&&kk!=='kospi'){ /* 코스피만 나스닥 선물과 같은 TradingView 차트 틀로 표시 */
     var mySeq=++krxSeq;
     enableIntervals(true);
     showChartLoading();
