@@ -1169,7 +1169,7 @@
       var changedInterval = st.interval !== newIv;
       st.interval = newIv;
       st.key = key;
-      if (chart.setTvStyle) chart.setTvStyle(/^kospi$/i.test(String(key || '')));
+      if (chart.setTvStyle) chart.setTvStyle(true); /* all canvas charts: Nasdaq-futures look */
       var seq = ++st.seq;
       var code = workerCode(key);
       if (code) {
