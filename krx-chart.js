@@ -706,9 +706,14 @@
       if(ex.type==='crypto'){
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
-        var yiv={'1':'1m','5':'5m','15':'15m','30':'30m','60':'60m','D':'1d'}[iv]||'1m';
-        var range=iv==='D'?'2y':(iv==='1'?'2d':'1mo');
-        url='https://api.allorigins.win/get?url='+encodeURIComponent('https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
+        /* CNBC bars API: direct fetch, CORS open (no public proxy — allorigins was timing out on phones) */
+        var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW='};
+        var csym=cmap[ex.symbol]||ex.symbol.replace(/-/g,'.');
+        var civ={'1':'1M','5':'5M','15':'5M','30':'30M','60':'60M','D':'1D'}[iv]||'1M';
+        var days={'1':3,'5':10,'15':10,'30':40,'60':90,'D':730}[iv]||3;
+        var fmt=function(d){var p=function(n){return (n<10?'0':'')+n;};return ''+d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds());};
+        var nowD=new Date();
+        url='https://ts-api.cnbc.com/harmony/app/bars/'+encodeURIComponent(csym)+'/'+civ+'/'+fmt(new Date(nowD.getTime()-days*86400000))+'/'+fmt(nowD)+'/adjusted/EST5EDT.json';
       }
       var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<3)return new Promise(function(res){setTimeout(res,1500*n);}).then(function(){return fetchTry(n+1);});return j;});};
       return fetchTry(1).then(function(j){
@@ -717,14 +722,15 @@
         var bars=[];
         if(ex.type==='crypto'&&Array.isArray(j)){
           bars=j.map(function(k){return [Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4],+k[5]||0];});
-        }else if(j.chart&&j.chart.result&&j.chart.result[0]){
-          var res=j.chart.result[0],q=res.indicators&&res.indicators.quote&&res.indicators.quote[0];
-          if(q&&res.timestamp){for(var i=0;i<res.timestamp.length;i++){if(q.close[i]==null)continue;bars.push([res.timestamp[i],q.open[i],q.high[i],q.low[i],q.close[i],q.volume?q.volume[i]||0:0]);}}
+        }else if(j.barData&&Array.isArray(j.barData.priceBars)){
+          var pb=j.barData.priceBars;
+          for(var i=0;i<pb.length;i++){var b=pb[i];if(b.close==null)continue;bars.push([Math.floor(b.tradeTimeinMills/1000),+b.open,+b.high,+b.low,+b.close,+b.volume||0]);}
+          if(iv==='15'&&bars.length){var agg=[];for(var k=0;k<bars.length;k++){var t15=Math.floor(bars[k][0]/900)*900;var lastA=agg[agg.length-1];if(lastA&&lastA[0]===t15){lastA[2]=Math.max(lastA[2],bars[k][2]);lastA[3]=Math.min(lastA[3],bars[k][3]);lastA[4]=bars[k][4];lastA[5]+=bars[k][5];}else agg.push([t15,bars[k][1],bars[k][2],bars[k][3],bars[k][4],bars[k][5]]);}bars=agg;}
         }
         if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
         st.extBars=bars;
         chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
-        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
+        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신';
       }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
     }
 
@@ -1203,9 +1209,14 @@
       if(ex.type==='crypto'){
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
-        var yiv={'1':'1m','5':'5m','15':'15m','30':'30m','60':'60m','D':'1d'}[iv]||'1m';
-        var range=iv==='D'?'2y':(iv==='1'?'2d':'1mo');
-        url='https://api.allorigins.win/get?url='+encodeURIComponent('https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
+        /* CNBC bars API: direct fetch, CORS open (no public proxy — allorigins was timing out on phones) */
+        var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW='};
+        var csym=cmap[ex.symbol]||ex.symbol.replace(/-/g,'.');
+        var civ={'1':'1M','5':'5M','15':'5M','30':'30M','60':'60M','D':'1D'}[iv]||'1M';
+        var days={'1':3,'5':10,'15':10,'30':40,'60':90,'D':730}[iv]||3;
+        var fmt=function(d){var p=function(n){return (n<10?'0':'')+n;};return ''+d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds());};
+        var nowD=new Date();
+        url='https://ts-api.cnbc.com/harmony/app/bars/'+encodeURIComponent(csym)+'/'+civ+'/'+fmt(new Date(nowD.getTime()-days*86400000))+'/'+fmt(nowD)+'/adjusted/EST5EDT.json';
       }
       var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<3)return new Promise(function(res){setTimeout(res,1500*n);}).then(function(){return fetchTry(n+1);});return j;});};
       return fetchTry(1).then(function(j){
@@ -1214,14 +1225,15 @@
         var bars=[];
         if(ex.type==='crypto'&&Array.isArray(j)){
           bars=j.map(function(k){return [Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4],+k[5]||0];});
-        }else if(j.chart&&j.chart.result&&j.chart.result[0]){
-          var res=j.chart.result[0],q=res.indicators&&res.indicators.quote&&res.indicators.quote[0];
-          if(q&&res.timestamp){for(var i=0;i<res.timestamp.length;i++){if(q.close[i]==null)continue;bars.push([res.timestamp[i],q.open[i],q.high[i],q.low[i],q.close[i],q.volume?q.volume[i]||0:0]);}}
+        }else if(j.barData&&Array.isArray(j.barData.priceBars)){
+          var pb=j.barData.priceBars;
+          for(var i=0;i<pb.length;i++){var b=pb[i];if(b.close==null)continue;bars.push([Math.floor(b.tradeTimeinMills/1000),+b.open,+b.high,+b.low,+b.close,+b.volume||0]);}
+          if(iv==='15'&&bars.length){var agg=[];for(var k=0;k<bars.length;k++){var t15=Math.floor(bars[k][0]/900)*900;var lastA=agg[agg.length-1];if(lastA&&lastA[0]===t15){lastA[2]=Math.max(lastA[2],bars[k][2]);lastA[3]=Math.min(lastA[3],bars[k][3]);lastA[4]=bars[k][4];lastA[5]+=bars[k][5];}else agg.push([t15,bars[k][1],bars[k][2],bars[k][3],bars[k][4],bars[k][5]]);}bars=agg;}
         }
         if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
         st.extBars=bars;
         chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
-        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
+        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신';
       }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
     }
 
