@@ -710,7 +710,8 @@
         var range=iv==='D'?'2y':(iv==='1'?'2d':'1mo');
         url='https://api.allorigins.win/get?url='+encodeURIComponent('https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
       }
-      return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<3)return new Promise(function(res){setTimeout(res,1500*n);}).then(function(){return fetchTry(n+1);});return j;});};
+      return fetchTry(1).then(function(j){
         if(j&&typeof j.contents==='string'){try{j=JSON.parse(j.contents);}catch(e){j=null;}}
         if(seq!==st.seq||!j)return;
         var bars=[];
@@ -1206,7 +1207,8 @@
         var range=iv==='D'?'2y':(iv==='1'?'2d':'1mo');
         url='https://api.allorigins.win/get?url='+encodeURIComponent('https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
       }
-      return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var fetchTry=function(n){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(!j&&n<3)return new Promise(function(res){setTimeout(res,1500*n);}).then(function(){return fetchTry(n+1);});return j;});};
+      return fetchTry(1).then(function(j){
         if(j&&typeof j.contents==='string'){try{j=JSON.parse(j.contents);}catch(e){j=null;}}
         if(seq!==st.seq||!j)return;
         var bars=[];
