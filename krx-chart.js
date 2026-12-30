@@ -696,6 +696,36 @@
       resetView();
     });
 
+
+    /* ---------- external (crypto / global) canvas charts ---------- */
+    function extIntervalMap(iv){return {'1':'1m','5':'5m','15':'15m','30':'30m','60':'1h','D':'1d'}[iv]||'1m';}
+    function loadExternal(seq){
+      var ex=st.ext; if(!ex)return Promise.resolve();
+      var iv=st.interval;
+      var url;
+      if(ex.type==='crypto'){
+        url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
+      }else{
+        var yiv={'1':'1m','5':'5m','15':'15m','30':'30m','60':'60m','D':'1d'}[iv]||'1m';
+        var range=iv==='D'?'2y':(iv==='1'?'5d':'1mo');
+        url=PROXY+encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
+      }
+      return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(seq!==st.seq||!j)return;
+        var bars=[];
+        if(ex.type==='crypto'&&Array.isArray(j)){
+          bars=j.map(function(k){return [Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4],+k[5]||0];});
+        }else if(j.chart&&j.chart.result&&j.chart.result[0]){
+          var res=j.chart.result[0],q=res.indicators&&res.indicators.quote&&res.indicators.quote[0];
+          if(q&&res.timestamp){for(var i=0;i<res.timestamp.length;i++){if(q.close[i]==null)continue;bars.push([res.timestamp[i],q.open[i],q.high[i],q.low[i],q.close[i],q.volume?q.volume[i]||0:0]);}}
+        }
+        if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
+        st.extBars=bars;
+        chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
+        if(st.sourceEl)st.sourceEl.textContent=ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
+      }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
+    }
+
     /* ---------- public API ---------- */
 
     function setSeries(arr, rk, opt) {
@@ -910,6 +940,7 @@
       relayData: false,
       builtKey: null,
       builtIv: null,
+      ext: null,
       timer: null
     };
 
@@ -1160,6 +1191,36 @@
       } catch (e) { if (to) clearTimeout(to); }
     }
 
+
+    /* ---------- external (crypto / global) canvas charts ---------- */
+    function extIntervalMap(iv){return {'1':'1m','5':'5m','15':'15m','30':'30m','60':'1h','D':'1d'}[iv]||'1m';}
+    function loadExternal(seq){
+      var ex=st.ext; if(!ex)return Promise.resolve();
+      var iv=st.interval;
+      var url;
+      if(ex.type==='crypto'){
+        url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
+      }else{
+        var yiv={'1':'1m','5':'5m','15':'15m','30':'30m','60':'60m','D':'1d'}[iv]||'1m';
+        var range=iv==='D'?'2y':(iv==='1'?'5d':'1mo');
+        url=PROXY+encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ex.symbol)+'?interval='+yiv+'&range='+range+'&includePrePost=true');
+      }
+      return fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(seq!==st.seq||!j)return;
+        var bars=[];
+        if(ex.type==='crypto'&&Array.isArray(j)){
+          bars=j.map(function(k){return [Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4],+k[5]||0];});
+        }else if(j.chart&&j.chart.result&&j.chart.result[0]){
+          var res=j.chart.result[0],q=res.indicators&&res.indicators.quote&&res.indicators.quote[0];
+          if(q&&res.timestamp){for(var i=0;i<res.timestamp.length;i++){if(q.close[i]==null)continue;bars.push([res.timestamp[i],q.open[i],q.high[i],q.low[i],q.close[i],q.volume?q.volume[i]||0:0]);}}
+        }
+        if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
+        st.extBars=bars;
+        chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
+        if(st.sourceEl)st.sourceEl.textContent=ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
+      }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
+    }
+
     /* ---------- public API ---------- */
 
     function setView(key, interval, opts) {
@@ -1171,6 +1232,15 @@
       st.key = key;
       if (chart.setTvStyle) chart.setTvStyle(true); /* all canvas charts: Nasdaq-futures look */
       var seq = ++st.seq;
+      if (key && key.indexOf('ext:') === 0) {
+        var parts = key.split(':');
+        st.ext = { type: parts[1], symbol: parts.slice(2).join(':') };
+        st.raw = null; st.liveIntraday = true;
+        chart.clear();
+        if (st.sourceEl) st.sourceEl.textContent = '실시간 차트 불러오는 중…';
+        return loadExternal(seq);
+      }
+      st.ext = null;
       var code = workerCode(key);
       if (code) {
         st.kind = isIndexKey(key) ? 'index' : 'item';
@@ -1192,7 +1262,17 @@
     }
 
     function onQuote(q) {
-      if (!st.raw || !q || typeof q.price !== 'number') return;
+      if (!q || typeof q.price !== 'number') return;
+      if (st.ext) {
+        var ivSec = st.interval === 'D' ? 86400 : (Number(st.interval) || 1) * 60;
+        var bt = Math.floor(Date.now() / 1000 / ivSec) * ivSec;
+        var lastE = chart.last();
+        if (!lastE) return;
+        if (lastE.t === bt) chart.upsertLast([bt, lastE.o, Math.max(lastE.h, q.price), Math.min(lastE.l, q.price), q.price, lastE.v]);
+        else if (bt > lastE.t) chart.upsertLast([bt, q.price, q.price, q.price, q.price, 0]);
+        return;
+      }
+      if (!st.raw) return;
       var raw = st.raw;
       var now = kstNow();
       var price = q.price;
