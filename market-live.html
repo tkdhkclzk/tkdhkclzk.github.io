@@ -232,6 +232,7 @@ function extKeyOf(item){
   if(!item)return null;
   var sym=item.symbol||'';
   if(sym==='OANDA:NAS100USD')return null; /* 기준 차트(나스닥 선물)는 위젯 그대로 */
+  if(sym==='FOREXCOM:NSXUSD'||sym==='FOREXCOM:SPXUSD'||sym==='NASDAQ:NDX'||sym==='SP:SPX')return null; /* CNBC 직접 연결이 브라우저에서 막혀 나스닥 선물과 같은 위젯 차트 사용 */
   var ci=(typeof cryptoInfo==='function')?cryptoInfo(item):null;
   if(ci)return 'ext:crypto:'+ci.binance.toUpperCase();
   if(sym==='TVC:GOLD')return 'ext:crypto:PAXGUSDT'; /* gold candles via Binance PAXG (Yahoo proxy timeout) */
@@ -242,7 +243,10 @@ function extKeyOf(item){
 }
 function canvasKeyOf(item){return krxKeyOf(item)||extKeyOf(item);}
 function chartUrl(item,interval){
-  var cfg={symbol:item.chartSymbol||item.symbol,interval:String(interval),theme:'dark',style:'1',locale:'kr',timezone:'Asia/Seoul',hide_side_toolbar:true,hide_top_toolbar:true,hide_volume:true,withdateranges:false,details:false,hotlist:false,calendar:false,show_popup_button:false,allow_symbol_change:false,save_image:false,width:'100%',height:'100%'};
+  var wsym=item.chartSymbol||item.symbol;
+  if(wsym==='NASDAQ:NDX')wsym='FOREXCOM:NSXUSD';
+  if(wsym==='SP:SPX')wsym='FOREXCOM:SPXUSD';
+  var cfg={symbol:wsym,interval:String(interval),theme:'dark',style:'1',locale:'kr',timezone:'Asia/Seoul',hide_side_toolbar:true,hide_top_toolbar:true,hide_volume:true,withdateranges:false,details:false,hotlist:false,calendar:false,show_popup_button:false,allow_symbol_change:false,save_image:false,width:'100%',height:'100%'};
   return 'https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=kr#'+encodeURIComponent(JSON.stringify(cfg));
 }
 function enableIntervals(on){
