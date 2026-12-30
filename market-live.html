@@ -416,7 +416,7 @@ function scheduleRelay(){
   relay.timer=setTimeout(function(){relay.timer=null;pollRelay();},ms);
 }
 function pollRelay(){
-  if(!RELAY_URL||relay.inflight||document.hidden)return;
+  if(!RELAY_URL||relay.inflight||document.hidden||!tabLeader)return;
   var scans=relayScans();
   if(!scans.length)return;
   if(!krxAutoWindow()){scheduleRelay();return;} /* 장외에는 자동 호출 0회 (타이머만 돎) */
@@ -938,7 +938,7 @@ function pollFallback(item){
   }).catch(function(){trySingle(0);});
 }
 function checkMissingQuotes(){
-  if(document.hidden)return;
+  if(document.hidden||!tabLeader)return;
   var now=Date.now();
   all().forEach(function(item){
     var scan=item.scan||item.symbol;
@@ -953,7 +953,7 @@ function checkMissingQuotes(){
 }
 setInterval(checkMissingQuotes,3000);
 function pollQuotes(){
-  if(poll.inflight||document.hidden)return;
+  if(poll.inflight||document.hidden||!tabLeader)return;
   var items=all();if(!items.length)return;
   poll.inflight=true;poll.lastAt=Date.now();
   var ctrl=null,to=null;
