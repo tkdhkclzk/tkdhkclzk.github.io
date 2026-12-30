@@ -147,6 +147,7 @@
     var pinch = null;
     var W = 0, H = 0, dpr = 1;
     var css = {};
+    var tvStyle = false; /* KOSPI only: Nasdaq-futures (TradingView) look */
     var geom = { plotLeft: 6, plotW: 100, priceTop: 8, priceH: 100, volTop: 120, volH: 20, right: 106 };
     var ro = null;
 
@@ -353,6 +354,7 @@
       var g = geom;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
+      if (tvStyle) { ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); }
       ctx.textBaseline = 'middle';
 
       if (!bars.length || view.i1 <= view.i0) {
@@ -376,17 +378,21 @@
       /* horizontal grid + price labels */
       ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.lineWidth = 1;
-      var ticks = 4;
+      var ticks = tvStyle ? 6 : 4;
+      var gridCol = tvStyle ? 'rgba(255,255,255,0.06)' : css.border;
+      var axisCol = tvStyle ? '#787b86' : css.text2;
+      var upCol = tvStyle ? '#089981' : css.up;
+      var downCol = tvStyle ? '#f23645' : css.down;
       ctx.textAlign = 'left';
       for (var k = 0; k <= ticks; k++) {
         var p = pb.lo + (pb.hi - pb.lo) * (k / ticks);
         var y = Math.round(yOfPrice(p, pb)) + 0.5;
-        ctx.strokeStyle = css.border;
+        ctx.strokeStyle = gridCol;
         ctx.beginPath();
         ctx.moveTo(g.plotLeft, y);
         ctx.lineTo(g.right, y);
         ctx.stroke();
-        ctx.fillStyle = css.text2;
+        ctx.fillStyle = axisCol;
         ctx.fillText(fmtPrice(p, digits), g.right + 6, y);
       }
 
@@ -396,12 +402,12 @@
         var idx = tickIdxs[ti];
         if (idx < view.i0 || idx >= view.i1) continue;
         var xi = Math.round(xOf(idx)) + 0.5;
-        ctx.strokeStyle = css.border;
+        ctx.strokeStyle = gridCol;
         ctx.beginPath();
         ctx.moveTo(xi, g.priceTop);
         ctx.lineTo(xi, g.volTop + g.volH);
         ctx.stroke();
-        ctx.fillStyle = css.text2;
+        ctx.fillStyle = axisCol;
         var nearL = xi < g.plotLeft + 22, nearR = xi > g.right - 22;
         ctx.textAlign = nearL ? 'left' : (nearR ? 'right' : 'center');
         ctx.fillText(fmtTick(bars[idx].t, idx), xi, g.volTop + g.volH + 13);
@@ -410,14 +416,14 @@
 
       /* candles + volume */
       var slot = slotW();
-      var bw = Math.max(1, Math.min(Math.round(slot * 0.66), 18));
+      var bw = Math.max(1, Math.min(Math.round(slot * (tvStyle ? 0.72 : 0.66)), 18));
       var half = bw / 2;
       for (var j = view.i0; j < view.i1; j++) {
         var b = bars[j];
         if (!b) continue;
         var x = g.plotLeft + (j - view.i0 + 0.5) * slot;
         var up = b.c >= b.o;
-        var col = up ? css.up : css.down;
+        var col = up ? upCol : downCol;
 
         var yO = yOfPrice(b.o, pb);
         var yC = yOfPrice(b.c, pb);
@@ -451,20 +457,42 @@
         }
       }
 
+      /* moving averages (KOSPI tvStyle only, like Nasdaq futures chart) */
+      if (tvStyle) {
+        var maDefs = [[5, '#2962ff'], [20, '#ff6d00'], [60, '#e040fb']];
+        for (var md = 0; md < maDefs.length; md++) {
+          var period = maDefs[md][0];
+          if (bars.length < period) continue;
+          ctx.strokeStyle = maDefs[md][1];
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          var started = false, runSum = 0;
+          for (var mi = 0; mi < bars.length; mi++) {
+            runSum += bars[mi].c;
+            if (mi >= period) runSum -= bars[mi - period].c;
+            if (mi < period - 1 || mi < view.i0 || mi >= view.i1) continue;
+            var mx = g.plotLeft + (mi - view.i0 + 0.5) * slot;
+            var my = yOfPrice(runSum / period, pb);
+            if (!started) { ctx.moveTo(mx, my); started = true; } else ctx.lineTo(mx, my);
+          }
+          if (started) ctx.stroke();
+        }
+      }
+
       /* last price line + tag */
       var last = bars[view.i1 - 1];
       var yLast = Math.round(yOfPrice(last.c, pb)) + 0.5;
       var prevIdx = view.i1 - 2;
       var prevC = prevIdx >= 0 && bars[prevIdx] ? bars[prevIdx].c : last.o;
       var lastUp = last.c >= prevC;
-      ctx.strokeStyle = lastUp ? css.up : css.down;
+      ctx.strokeStyle = lastUp ? upCol : downCol;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(g.plotLeft, yLast);
       ctx.lineTo(g.right, yLast);
       ctx.stroke();
       ctx.setLineDash([]);
-      drawTag(fmtPrice(last.c, digits), g.right + 3, yLast, lastUp ? css.up : css.down, '#ffffff', 'left');
+      drawTag(fmtPrice(last.c, digits), g.right + 3, yLast, lastUp ? upCol : downCol, '#ffffff', 'left');
 
       /* crosshair */
       if (hover && hover.x >= g.plotLeft && hover.x <= g.right && hover.y >= g.priceTop && hover.y <= g.volTop + g.volH) {
@@ -720,6 +748,7 @@
       upsertLast: upsertLast,
       clear: clear,
       refresh: refresh,
+      setTvStyle: function (on) { tvStyle = !!on; },
       resize: function () { measure(); draw(); },
       count: function () { return bars.length; },
       last: function () { return bars.length ? bars[bars.length - 1] : null; }
@@ -1109,6 +1138,7 @@
       var changedInterval = st.interval !== newIv;
       st.interval = newIv;
       st.key = key;
+      if (chart.setTvStyle) chart.setTvStyle(/^kospi$/i.test(String(key || '')));
       var seq = ++st.seq;
       var code = workerCode(key);
       if (code) {
