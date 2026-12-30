@@ -990,6 +990,8 @@
       var code = workerCode(st.key);
       if (!code) return;
       if (!krxMarketOpenNow()) return; /* 장외에는 자동 호출 0회 (타이머만 돎) */
+      /* 여러 탭 제한: 시장 페이지가 리더 탭을 정해 두면 리더 탭만 자동 갱신(20초)을 돌린다 */
+      if (window.__hinaMarketTabLeader && typeof window.__hinaMarketTabLeader === 'function' && !window.__hinaMarketTabLeader()) return;
       if (quotaExhausted()) { quotaNotify(); return; } /* 하루 상한 소진 */
       var key = st.key, seq = st.seq, kind = st.kind;
       var wantDay = st.interval === 'D';
@@ -1185,6 +1187,7 @@
       currentKey: function () { return st.key; },
       currentInterval: function () { return st.interval; },
       refresh: function () { chart.refresh(); },
+      refreshNow: refreshRelay,
       quota: { used: quotaUsed, left: quotaLeft, exhausted: quotaExhausted, limit: WORKER_QUOTA_LIMIT },
       destroy: destroy
     };
