@@ -722,7 +722,7 @@
         if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
         st.extBars=bars;
         chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
-        if(st.sourceEl)st.sourceEl.textContent=ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
+        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
       }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
     }
 
@@ -1217,7 +1217,7 @@
         if(!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
         st.extBars=bars;
         chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
-        if(st.sourceEl)st.sourceEl.textContent=ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
+        if(st.sourceEl)st.sourceEl.textContent=ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':'데이터 Yahoo Finance · 실시간 시세로 마지막 봉 갱신';
       }).catch(function(){if(seq===st.seq&&st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';});
     }
 
