@@ -1060,6 +1060,9 @@
         }
         st.liveIntraday = live;
         st.date = date;
+        /* 검색 종목 포함 국내 차트: 장후 얇은 봉(15:30 이후)이 붙으면 최근 70봉이
+           납작한 선으로 보인다. 나스닥 선물처럼 정규장(09:00~15:30) 봉만 그린다. */
+        use = use.filter(function (r) { return r[0] >= 900 && r[0] <= 1530; });
         var minBars = use.map(function (r) {
           return { t: hmEpoch(date, r[0]), o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] || 0 };
         });
@@ -1251,7 +1254,7 @@
         /* 나스닥 현물: 장 마감 뒤 CNBC가 종가로 채운 평평한 봉이 수십 개 붙어
            화면(최근 70봉)이 전부 납작해진다. 선물 차트처럼 실제 봉이 보이게
            꼬리의 평평한 봉은 마지막 1개만 남긴다. 카드 숫자(종가)는 그대로다. */
-        if(ex.symbol==='^NDX'&&bars&&bars.length>1){
+        if(ex.type!=='crypto'&&bars&&bars.length>1){
           var end=bars.length;
           while(end>1){var bb=bars[end-1];if(bb[1]===bb[2]&&bb[2]===bb[3]&&bb[3]===bb[4])end--;else break;}
           if(end<bars.length)bars=bars.slice(0,end+1);
@@ -1374,7 +1377,7 @@
         if (!lastE) return;
         if (lastE.t === bt) chart.upsertLast([bt, lastE.o, Math.max(lastE.h, q.price), Math.min(lastE.l, q.price), q.price, lastE.v]);
         /* 나스닥 현물 장외: 종가 그대로 평평한 봉을 매분 쌓지 않는다 */
-        else if (bt > lastE.t && !(st.ext.symbol==='^NDX' && q.price===lastE.c && lastE.o===lastE.h && lastE.h===lastE.l && lastE.l===lastE.c)) chart.upsertLast([bt, q.price, q.price, q.price, q.price, 0]);
+        else if (bt > lastE.t && !(st.ext.type!=='crypto' && q.price===lastE.c && lastE.o===lastE.h && lastE.h===lastE.l && lastE.l===lastE.c)) chart.upsertLast([bt, q.price, q.price, q.price, q.price, 0]);
         return;
       }
       if (!st.raw) return;
