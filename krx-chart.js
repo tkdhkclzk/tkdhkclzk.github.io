@@ -1248,6 +1248,14 @@
       var isSpot=(ex.symbol==='^NDX'||ex.symbol==='^GSPC');
       function finish(bars,srcTxt){
         if(seq!==st.seq)return;
+        /* 나스닥 현물: 장 마감 뒤 CNBC가 종가로 채운 평평한 봉이 수십 개 붙어
+           화면(최근 70봉)이 전부 납작해진다. 선물 차트처럼 실제 봉이 보이게
+           꼬리의 평평한 봉은 마지막 1개만 남긴다. 카드 숫자(종가)는 그대로다. */
+        if(ex.symbol==='^NDX'&&bars&&bars.length>1){
+          var end=bars.length;
+          while(end>1){var bb=bars[end-1];if(bb[1]===bb[2]&&bb[2]===bb[3]&&bb[3]===bb[4])end--;else break;}
+          if(end<bars.length)bars=bars.slice(0,end+1);
+        }
         if(!bars||!bars.length){if(st.sourceEl)st.sourceEl.textContent='차트 데이터를 불러오지 못했어요. 잠시 후 다시 눌러줘요.';return;}
         st.extBars=bars;
         chart.setSeries(bars, iv==='D'?'DAY':'1D', {visibleLast:70});
@@ -1365,7 +1373,8 @@
         var lastE = chart.last();
         if (!lastE) return;
         if (lastE.t === bt) chart.upsertLast([bt, lastE.o, Math.max(lastE.h, q.price), Math.min(lastE.l, q.price), q.price, lastE.v]);
-        else if (bt > lastE.t) chart.upsertLast([bt, q.price, q.price, q.price, q.price, 0]);
+        /* 나스닥 현물 장외: 종가 그대로 평평한 봉을 매분 쌓지 않는다 */
+        else if (bt > lastE.t && !(st.ext.symbol==='^NDX' && q.price===lastE.c && lastE.o===lastE.h && lastE.h===lastE.l && lastE.l===lastE.c)) chart.upsertLast([bt, q.price, q.price, q.price, q.price, 0]);
         return;
       }
       if (!st.raw) return;
