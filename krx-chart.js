@@ -391,6 +391,7 @@
       var upCol = tvStyle ? '#089981' : css.up;
       var downCol = tvStyle ? '#f23645' : css.down;
       ctx.textAlign = 'left';
+      var yLastTick = yOfPrice(bars[view.i1 - 1].c, pb);
       for (var k = 0; k <= ticks; k++) {
         var p = pb.lo + (pb.hi - pb.lo) * (k / ticks);
         var y = Math.round(yOfPrice(p, pb)) + 0.5;
@@ -399,6 +400,8 @@
         ctx.moveTo(g.plotLeft, y);
         ctx.lineTo(g.right, y);
         ctx.stroke();
+        /* skip the tick label where the last-price tag sits, so they never overlap */
+        if (Math.abs(y - yLastTick) < 12) continue;
         ctx.fillStyle = axisCol;
         ctx.fillText(fmtPrice(p, digits), g.right + 6, y);
       }
@@ -517,6 +520,11 @@
       var tw = ctx.measureText(text).width + 10;
       var th = 20;
       var left = align === 'center' ? x - tw / 2 : x;
+      /* opaque cover across the axis strip so tick numbers never peek out behind the tag */
+      if (align === 'left') {
+        ctx.fillStyle = tvStyle ? '#000000' : css.surface;
+        ctx.fillRect(left, y - th / 2, W - left, th);
+      }
       ctx.fillStyle = bg;
       roundRect(left, y - th / 2, tw, th, 4);
       ctx.fill();
