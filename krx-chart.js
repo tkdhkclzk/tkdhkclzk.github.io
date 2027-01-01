@@ -237,7 +237,7 @@
         canvas.style.width = W + 'px';
         canvas.style.height = H + 'px';
       }
-      var rightPad = 70;
+      var rightPad = 84;
       var leftPad = 6;
       var legendH = legendEl ? legendEl.offsetHeight : 0;
       var topPad = Math.max(26, legendH + 8);
@@ -383,7 +383,7 @@
       if (volMax <= 0) volMax = 1;
 
       /* horizontal grid + price labels */
-      ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.lineWidth = 1;
       var ticks = tvStyle ? 6 : 4;
       var gridCol = tvStyle ? 'rgba(255,255,255,0.06)' : css.border;
@@ -403,6 +403,7 @@
         ctx.fillText(fmtPrice(p, digits), g.right + 6, y);
       }
 
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       /* vertical grid + time labels (round times, TradingView-style) */
       var tickIdxs = pickTimeTicks(g);
       for (var ti = 0; ti < tickIdxs.length; ti++) {
@@ -534,9 +535,9 @@
     }
 
     function drawTag(text, x, y, bg, fg, align) {
-      ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       var tw = ctx.measureText(text).width + 10;
-      var th = 18;
+      var th = 20;
       var left = align === 'center' ? x - tw / 2 : x;
       ctx.fillStyle = bg;
       roundRect(left, y - th / 2, tw, th, 4);
