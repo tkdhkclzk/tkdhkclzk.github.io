@@ -465,28 +465,6 @@
         }
       }
 
-      /* moving averages (KOSPI tvStyle only, like Nasdaq futures chart) */
-      if (tvStyle) {
-        var maDefs = [[5, '#2962ff'], [20, '#ff6d00'], [60, '#e040fb']];
-        for (var md = 0; md < maDefs.length; md++) {
-          var period = maDefs[md][0];
-          if (bars.length < period) continue;
-          ctx.strokeStyle = maDefs[md][1];
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          var started = false, runSum = 0;
-          for (var mi = 0; mi < bars.length; mi++) {
-            runSum += bars[mi].c;
-            if (mi >= period) runSum -= bars[mi - period].c;
-            if (mi < period - 1 || mi < view.i0 || mi >= view.i1) continue;
-            var mx = g.plotLeft + (mi - view.i0 + 0.5) * slot;
-            var my = yOfPrice(runSum / period, pb);
-            if (!started) { ctx.moveTo(mx, my); started = true; } else ctx.lineTo(mx, my);
-          }
-          if (started) ctx.stroke();
-        }
-      }
-
       /* last price line + tag */
       var last = bars[view.i1 - 1];
       var yLast = Math.round(yOfPrice(last.c, pb)) + 0.5;
