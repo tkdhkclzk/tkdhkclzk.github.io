@@ -24,7 +24,7 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}nav a{flex:0 0 auto;
 .addbtn{background:#f5c518;color:#111;border:0;border-radius:999px;padding:8px 15px;font-size:14px;font-weight:900;cursor:pointer}
 .addbtn:disabled{opacity:.45}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ind{background:#0a0a0c;border:1px solid #232329;border-radius:12px;overflow:hidden;min-width:0}
+.ind{background:#0a0a0c;border:1px solid #232329;border-radius:12px;overflow:hidden;min-width:0;cursor:pointer}
 .ind.on{border-color:#f5c518;box-shadow:inset 0 0 0 1px #f5c518}
 .ind-head{width:100%;display:flex;align-items:center;gap:5px;background:none;border:0;color:#e8e8ee;font-size:13px;font-weight:700;padding:8px 9px 0;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden}
 .dot{width:8px;height:8px;border-radius:50%;background:#4b5563;flex:0 0 auto;position:relative}
@@ -180,7 +180,7 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
 <p class="count" id="count"></p><div class="presets" id="presets"></div>
 </div>
 <div class="cards" id="cards"></div>
-<p class="count">카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.</p>
+<p class="count">카드를 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.</p>
 <p class="count" id="liveStatus" aria-live="off"></p>
 <p class="count" id="relayQuotaNote" hidden></p>
 <p class="count" id="tabLeaderNote" hidden></p>
@@ -376,8 +376,8 @@ function render(selectSymbol){
     head.innerHTML='<span class="dot"></span><span class="nm"></span><span class="feed" hidden></span>'+(isAdded?'<span class="x" title="빼기">×</span>':'');
     head.querySelector('.nm').textContent=item.label;
     head.querySelector('.feed').setAttribute('data-feed',scan);
-    head.onclick=function(e){
-      if(e.target.classList.contains('x')){
+    d.onclick=function(e){
+      if(e.target.closest&&e.target.closest('.x')){
         added.splice(idx-DEFAULTS.length,1);save();
         render(currentItem&&currentItem.symbol!==item.symbol?currentItem.symbol:DEFAULTS[0].symbol);return;
       }
@@ -1376,7 +1376,7 @@ var EN={
 '🏠 홈':'🏠 Home','📈 아침 시장':'📈 Morning Markets','실시간 차트':'Live Chart','시장 지표':'Market Indicators','차트':'Chart',
 '＋ 추가':'＋ Add','＋ 추가 (3/3)':'＋ Add (3/3)','추가':'Add','빼기':'Remove',
 '종목 입력 예: 삼성전자, NVDA, 005930':'Enter a symbol e.g. NVDA, 005930, Samsung',
-'카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.':'Tap a card name to switch the chart below. 6 defaults + up to 3 added.',
+'카드를 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.':'Tap a card to switch the chart below. 6 defaults + up to 3 added.',
 '1분':'1m','5분':'5m','15분':'15m','30분':'30m','1시간':'1h','일봉':'1D',
 '차트 불러오는 중…':'Loading chart…','불러오는 중…':'Loading…','불러오는 중':'Loading',
 '아직 개장 전이거나 거래가 멈춰 있어요':'Market not open yet, or trading is paused',
@@ -1414,7 +1414,7 @@ var JA={
 '🏠 홈':'🏠 ホーム','📈 아침 시장':'📈 朝のマーケット','실시간 차트':'リアルタイムチャート','시장 지표':'市場指標','차트':'チャート',
 '＋ 추가':'＋ 追加','＋ 추가 (3/3)':'＋ 追加 (3/3)','추가':'追加','빼기':'削除',
 '종목 입력 예: 삼성전자, NVDA, 005930':'銘柄を入力 例: NVDA、005930、サムスン電子',
-'카드 이름을 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.':'カード名を押すと下のチャートがすぐ切り替わります。基本6つ＋追加は最大3つ。',
+'카드를 누르면 아래 차트가 바로 바뀌어요. 기본 6개 + 추가 최대 3개.':'カードを押すと下のチャートがすぐ切り替わります。基本6つ＋追加は最大3つ。',
 '1분':'1分','5분':'5分','15분':'15分','30분':'30分','1시간':'1時間','일봉':'日足',
 '차트 불러오는 중…':'チャート読み込み中…','불러오는 중…':'読み込み中…','불러오는 중':'読み込み中',
 '아직 개장 전이거나 거래가 멈춰 있어요':'まだ開場前か、取引が止まっています',
