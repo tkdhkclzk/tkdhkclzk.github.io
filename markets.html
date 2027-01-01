@@ -156,7 +156,7 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
   location.replace(target);
 }
 })();
-</script><style id="nav-spacing-fix">nav{display:flex;flex-wrap:wrap;gap:8px}nav a{margin:0;line-height:1;padding-top:10px;padding-bottom:10px;display:inline-flex;align-items:center}.tag{margin-top:10px}</style></head><body><div class="wrap"><div class="hina-lang-tabs" role="navigation" aria-label="Language"><span class="seg"><a href="/markets.html?lang=ko" data-lang="ko" hreflang="ko" class="on" aria-current="true">KO</a><a href="/markets-en.html?lang=en" data-lang="en" hreflang="en">EN</a><a href="/markets-ja.html?lang=ja" data-lang="ja" hreflang="ja">JA</a></span></div>
+</script><style id="nav-spacing-fix">nav{display:flex;flex-wrap:wrap;gap:8px}nav a{margin:0;line-height:1;padding-top:10px;padding-bottom:10px;display:inline-flex;align-items:center}.tag{margin-top:10px}</style><style id="hina-no-dock">/* 시장 페이지: 큰 실시간 차트·뉴스 버튼과 중복이라 우측 플로팅 버튼 표시 안 함(다른 화면은 그대로) */.mkt-dock,.mkt-dock-show{display:none!important}</style></head><body><div class="wrap"><div class="hina-lang-tabs" role="navigation" aria-label="Language"><span class="seg"><a href="/markets.html?lang=ko" data-lang="ko" hreflang="ko" class="on" aria-current="true">KO</a><a href="/markets-en.html?lang=en" data-lang="en" hreflang="en">EN</a><a href="/markets-ja.html?lang=ja" data-lang="ja" hreflang="ja">JA</a></span></div>
 <nav><a href="/">🏠 홈</a><a href="/web-tools/">🧮 계산기</a><a class="on" href="/markets.html">📈 시장 Markets</a><a href="/market-live.html?lang=ko" style="background:#e11d48;color:#fff;font-weight:800;border-color:#e11d48"><svg class="live-ecg" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="ecg-track" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/><path class="ecg-line" d="M1 8 H5 L8 2 L12 14 L15.5 5 L18 8 H23"/></svg>실시간 차트</a><a href="https://tkdhlckzk.blogspot.com/p/markets.html">블로그 시장 탭</a></nav>
 <p class="tag">☀️ 매일 아침 5분 · <span id="today"></span></p>
 <h1>아침 시장 브리핑 <span style="color:#f5c518">Markets</span></h1>
@@ -340,7 +340,8 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
   var box=document.getElementById("ticker"),note=document.getElementById("tickerNote"),snap=document.getElementById("snapshot");
   /* 마지막 확인 종가(2027-01-01 기준). 시세 호출이 실패해도 빈 카드("…")가 되지 않게 먼저 표시하고, 호출이 성공하면 바로 덮어쓴다. */
   var SEED={"KRX:KOSPI":[5177.8,-1.16,-60.64],"KRX:KOSDAQ":[779.11,2.27,17.31],"SP:SPX":[7265.61,-0.9,-65.83],"NASDAQ:NDX":[27264.36,-1.06,-290.82],"DJ:DJI":[49520.78,-0.88,-441.73],"TVC:NI225":[61060.24,0.5,304.5],"FX_IDC:USDKRW":[1326.8,-0.3,-3.97],"FX:EURUSD":[1.0545,-0.5,-0.0053],"FX:USDJPY":[162.9,0.3,0.49],"TVC:US10Y":[5.2,2.44,0.124],"TVC:US02Y":[4.983,2.66,0.129],"TVC:GOLD":[3577.31,1.47,51.94],"TVC:USOIL":[80.66,4.17,3.23],"BITSTAMP:BTCUSD":[49222.94,-0.19,-93.45],"AMEX:EWY":[123.33,-0.32,-0.4]};
-  var last={};try{last=JSON.parse(localStorage.getItem("hina_snap_v1")||"{}")||{};}catch(e){last={};}
+  /* 저장된 옛 값이 종가를 덮지 않게 localStorage 스냅샷은 읽지 않는다. SEED(마지막 확인 종가) 먼저 표시 후 실시간 호출로 덮어쓴다. */
+  try{localStorage.removeItem("hina_snap_v1");}catch(e){}
   function fmt(v,d){return Number(v).toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d});}
   function paint(sym,close,change,change_abs){
     if(typeof close!=="number"||!isFinite(close))return false;
@@ -362,7 +363,7 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
   });
   var SYMS={};TICKS.concat.apply(TICKS,GROUPS.map(function(g){return g.items;})).forEach(function(t){SYMS[t[1]]=1;});
   var SYM_LIST=Object.keys(SYMS);
-  SYM_LIST.forEach(function(sym){var v=last[sym]||SEED[sym];if(v)paint(sym,v[0],v[1],v[2]);});
+  SYM_LIST.forEach(function(sym){var v=SEED[sym];if(v)paint(sym,v[0],v[1],v[2]);});
   function load(){
     /* 종목별 GET 14번 대신 실시간 차트 페이지와 같은 POST 묶음 호출 1번으로 받는다(브라우저에서 GET 개별 호출이 막혀 카드가 전부 빈 값으로 남던 문제). */
     var body=JSON.stringify({symbols:{tickers:SYM_LIST,query:{types:[]}},columns:["close","change","change_abs"]});
@@ -377,7 +378,6 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
         .then(function(r){return r.json();}).then(function(q){if(q)paint(sym,q.close,q.change,q.change_abs);}).catch(function(){});
       });
       if(Object.keys(got).length){
-        try{localStorage.setItem("hina_snap_v1",JSON.stringify(store));}catch(e){}
         note.textContent="TradingView 기준 · 30초마다 자동 갱신 · "+new Date().toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"})+" 갱신";
       }
     }).catch(function(){/* 호출 실패 시 마지막 확인값/종가 표시를 그대로 유지한다 */});
