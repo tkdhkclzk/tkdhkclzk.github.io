@@ -228,7 +228,7 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
 <p style="margin:14px 0 6px"><label for="memo" class="small"><b>오늘의 한 줄 메모</b> (로그인 없이 이 브라우저에만 저장)</label></p>
 <textarea id="memo" rows="2" maxlength="300" placeholder="예: 코스피 반등하면 반도체 비중 점검"></textarea>
 <p class="small" id="memoState" style="margin:6px 0 0"></p>
-<p><a class="cta" href="/markets.html">🔖 북마크하고 내일 아침 다시 보기</a></p>
+<p><button type="button" class="cta" id="bookmarkBtn" style="border:0;font:inherit;cursor:pointer">🔖 북마크하고 내일 아침 다시 보기</button></p>
 </section>
 
 <section class="card" id="tools">
@@ -431,4 +431,4 @@ document.querySelectorAll('.hina-lang-tabs a[data-lang]').forEach(function(a){
   if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
   a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
 });})();
-</script></body></html>
+</script><script id="hina-bookmark-hint">(function(){var b=document.getElementById("bookmarkBtn");if(!b)return;b.addEventListener("click",function(){var ua=navigator.userAgent||"";var isMobile=/Android|iPhone|iPad|iPod/i.test(ua)||window.matchMedia("(pointer:coarse)").matches;var isMac=/Macintosh|Mac OS X/i.test(ua);var msg=isMobile?"모바일에서는 브라우저 메뉴(⋮ 또는 공유)에서 ‘북마크 추가’를 눌러 주세요.":(isMac?"Mac에서는 ⌘+D를 눌러 북마크에 추가해 주세요.":"PC에서는 Ctrl+D를 눌러 북마크에 추가해 주세요.");var t=document.getElementById("bookmarkHint");if(!t){t=document.createElement("div");t.id="bookmarkHint";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,520px);box-sizing:border-box;background:#f5c518;color:#111;font-weight:700;font-size:14px;line-height:1.45;text-align:center;padding:12px 16px;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)";document.body.appendChild(t);}t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},4500);});})();</script></body></html>
