@@ -607,6 +607,18 @@
       return { x: ev.clientX - r.left, y: ev.clientY - r.top };
     }
 
+    /* Axis strip cursor: ns-resize over the price numbers (and while axis
+       dragging), same as the TradingView widget. Set with !important so the
+       .chart-canvas crosshair rule can never win; elsewhere remove the
+       inline value so the stylesheet cursor (crosshair / grabbing) applies. */
+    function updateCursor(x) {
+      if (tvStyle && (axisDrag || x > geom.right)) {
+        canvas.style.setProperty('cursor', 'ns-resize', 'important');
+      } else {
+        canvas.style.removeProperty('cursor');
+      }
+    }
+
     canvas.addEventListener('pointerdown', function (ev) {
       var p = pos(ev);
       pointers[ev.pointerId] = p;
@@ -615,7 +627,7 @@
       if (ids.length === 1 && tvStyle && p.x > geom.right) {
         axisDrag = { y: p.y, scale: yScale };
         drag = null;
-        canvas.style.cursor = 'ns-resize';
+        updateCursor(p.x);
       } else if (ids.length === 1) {
         drag = { x: p.x, i0: view.i0, i1: view.i1 };
         canvas.classList.add('is-dragging');
@@ -634,6 +646,7 @@
       if (pointers[ev.pointerId]) pointers[ev.pointerId] = p;
       var ids = Object.keys(pointers);
       if (axisDrag && ids.length === 1) {
+        updateCursor(p.x);
         var dy = p.y - axisDrag.y;
         yScale = Math.max(0.15, Math.min(6, axisDrag.scale * Math.exp(-dy * 0.005)));
         hover = null;
@@ -649,6 +662,7 @@
         return;
       }
       if (drag) {
+        canvas.style.removeProperty('cursor');
         var dx = p.x - drag.x;
         var shift = Math.round(-dx / slotW());
         var count = drag.i1 - drag.i0;
@@ -658,13 +672,24 @@
         return;
       }
       hover = { x: p.x, y: p.y };
-      if (tvStyle) canvas.style.cursor = p.x > geom.right ? 'ns-resize' : 'crosshair';
+      updateCursor(p.x);
       draw();
     });
 
+    /* Hover without buttons: also listen to mousemove/pointerover so the
+       axis cursor flips the moment the pointer enters the number strip,
+       even if a pointermove is coalesced or missed. */
+    function hoverCursor(ev) {
+      if (Object.keys(pointers).length) return;
+      updateCursor(pos(ev).x);
+    }
+    canvas.addEventListener('mousemove', hoverCursor);
+    canvas.addEventListener('pointerover', hoverCursor);
+
     function endPointer(ev) {
       delete pointers[ev.pointerId];
-      if (tvStyle) canvas.style.cursor = pos(ev).x > geom.right ? 'ns-resize' : 'crosshair';
+      if (Object.keys(pointers).length === 0) axisDrag = null;
+      updateCursor(pos(ev).x);
       if (Object.keys(pointers).length === 0) {
         drag = null;
         pinch = null;
@@ -679,6 +704,7 @@
     canvas.addEventListener('pointercancel', endPointer);
 
     canvas.addEventListener('pointerleave', function () {
+      if (!axisDrag) canvas.style.removeProperty('cursor');
       if (!drag) { hover = null; draw(); }
     });
 
