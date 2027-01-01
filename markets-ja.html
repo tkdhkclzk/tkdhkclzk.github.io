@@ -126,6 +126,20 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
     {title:"コモディティ",items:[["金","TVC:GOLD",2],["WTI原油","TVC:USOIL",2],["ビットコイン","BITSTAMP:BTCUSD",0]]}
   ];
   var box=document.getElementById("ticker"),note=document.getElementById("tickerNote"),snap=document.getElementById("snapshot");
+  /* 마지막 확인 종가(2027-01-01 기준). 시세 호출이 실패해도 빈 카드("…")가 되지 않게 먼저 표시하고, 호출이 성공하면 바로 덮어쓴다. */
+  var SEED={"KRX:KOSPI":[5177.8,-1.16,-60.64],"KRX:KOSDAQ":[779.11,2.27,17.31],"SP:SPX":[7265.61,-0.9,-65.83],"NASDAQ:NDX":[27264.36,-1.06,-290.82],"DJ:DJI":[49520.78,-0.88,-441.73],"TVC:NI225":[61060.24,0.5,304.5],"FX_IDC:USDKRW":[1326.8,-0.3,-3.97],"FX:EURUSD":[1.0545,-0.5,-0.0053],"FX:USDJPY":[162.9,0.3,0.49],"TVC:US10Y":[5.2,2.44,0.124],"TVC:US02Y":[4.983,2.66,0.129],"TVC:GOLD":[3577.31,1.47,51.94],"TVC:USOIL":[80.66,4.17,3.23],"BITSTAMP:BTCUSD":[49222.94,-0.19,-93.45],"AMEX:EWY":[123.33,-0.32,-0.4]};
+  var last={};try{last=JSON.parse(localStorage.getItem("hina_snap_v1")||"{}")||{};}catch(e){last={};}
+  function fmt(v,d){return Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});}
+  function paint(sym,close,change,change_abs){
+    if(typeof close!=="number"||!isFinite(close))return false;
+    document.querySelectorAll('[data-v="'+sym+'"]').forEach(function(el){el.textContent=fmt(close,Number(el.dataset.d));});
+    document.querySelectorAll('[data-c="'+sym+'"]').forEach(function(el){
+      var up=change>0,dn=change<0,d=Number(el.dataset.d);
+      el.className="chg "+(up?"up":dn?"down":"flat");
+      el.textContent=(up?"+ ":dn?"− ":"")+fmt(Math.abs(change_abs),d)+" ("+(up?"+":"")+Number(change).toFixed(2)+"%)";
+    });
+    return true;
+  }
   function card(name,sym,dec,cls){return '<div class="'+cls+'"><span class="nm">'+name+'</span><span class="val" data-v="'+sym+'" data-d="'+dec+'">…</span><span class="chg flat" data-c="'+sym+'" data-d="'+dec+'">—</span></div>';}
   TICKS.forEach(function(t){box.insertAdjacentHTML("beforeend",card(t[0],t[1],t[2],"tick"));});
   GROUPS.forEach(function(g){
@@ -136,21 +150,25 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
   });
   var SYMS={};TICKS.concat.apply(TICKS,GROUPS.map(function(g){return g.items;})).forEach(function(t){SYMS[t[1]]=1;});
   var SYM_LIST=Object.keys(SYMS);
-  function fmt(v,d){return Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});}
+  SYM_LIST.forEach(function(sym){var v=last[sym]||SEED[sym];if(v)paint(sym,v[0],v[1],v[2]);});
   function load(){
-    SYM_LIST.forEach(function(sym){
-      fetch("https://scanner.tradingview.com/symbol?symbol="+encodeURIComponent(sym)+"&fields=close,change,change_abs",{cache:"no-store"})
-      .then(function(r){return r.json();}).then(function(j){
-        if(!j||typeof j.close!=="number")return;
-        document.querySelectorAll('[data-v="'+sym+'"]').forEach(function(el){el.textContent=fmt(j.close,Number(el.dataset.d));});
-        document.querySelectorAll('[data-c="'+sym+'"]').forEach(function(el){
-          var up=j.change>0,dn=j.change<0,d=Number(el.dataset.d);
-          el.className="chg "+(up?"up":dn?"down":"flat");
-          el.textContent=(up?"+ ":dn?"− ":"")+fmt(Math.abs(j.change_abs),d)+" ("+(up?"+":"")+Number(j.change).toFixed(2)+"%)";
-        });
+    /* 종목별 GET 14번 대신 실시간 차트 페이지와 같은 POST 묶음 호출 1번으로 받는다(브라우저에서 GET 개별 호출이 막혀 카드가 전부 빈 값으로 남던 문제). */
+    var body=JSON.stringify({symbols:{tickers:SYM_LIST,query:{types:[]}},columns:["close","change","change_abs"]});
+    fetch("https://scanner.tradingview.com/global/scan",{method:"POST",headers:{"Content-Type":"text/plain"},body:body,cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(j){
+      var got={},store={};
+      (j&&j.data||[]).forEach(function(row){if(row&&row.s&&row.d&&paint(row.s,row.d[0],row.d[1],row.d[2])){got[row.s]=1;store[row.s]=[row.d[0],row.d[1],row.d[2]];}});
+      var missing=SYM_LIST.filter(function(sym){return !got[sym];});
+      missing.forEach(function(sym){
+        fetch("https://scanner.tradingview.com/symbol?symbol="+encodeURIComponent(sym)+"&fields=close,change,change_abs",{cache:"no-store"})
+        .then(function(r){return r.json();}).then(function(q){if(q)paint(sym,q.close,q.change,q.change_abs);}).catch(function(){});
+      });
+      if(Object.keys(got).length){
+        try{localStorage.setItem("hina_snap_v1",JSON.stringify(store));}catch(e){}
         note.textContent="出典: TradingView · 30秒ごとに自動更新 · 更新 "+new Date().toLocaleTimeString("ja-JP",{hour12:false,hour:"2-digit",minute:"2-digit"});
-      }).catch(function(){});
-    });
+      }
+    }).catch(function(){/* 호출 실패 시 마지막 확인값/종가 표시를 그대로 유지한다 */});
   }
   load();
   setInterval(function(){if(!document.hidden)load();},30000);
@@ -163,5 +181,5 @@ document.querySelectorAll('.hina-lang-tabs a[data-lang]').forEach(function(a){
   if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
   a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
 });})();
-</script><script src="https://tkdhkclzk.github.io/web-tools/market-dock.js?v=20261229pc1" defer></script></body></html>
+</script></body></html>
 <script>var b=document.createElement('div');b.style.cssText='background:#f5c518;color:#111;border-radius:10px;padding:14px;margin:12px 0;font-weight:600';b.innerHTML='📌 一目でわかる: ソウルは配当落ち日 · KOSPI 月曜 -2.05% · 米10年債 ~5.03% · 半導体規制に注意<br>指数 ↓ ドル/ウォン 1,335.8（12月28日終値）利回り ↑ → 機械的な配当落ち下落と本当の悪材料を分けましょう';document.querySelector('h1').after(b);</script>
