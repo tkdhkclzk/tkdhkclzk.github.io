@@ -392,9 +392,19 @@
       var downCol = tvStyle ? '#f23645' : css.down;
       ctx.textAlign = 'left';
       var yLastTick = yOfPrice(bars[view.i1 - 1].c, pb);
-      for (var k = 0; k <= ticks; k++) {
-        var p = pb.lo + (pb.hi - pb.lo) * (k / ticks);
+      /* round-number ticks (like TradingView): while the axis is dragged the
+         label values stay round and their positions move with the scale */
+      var rawStep = (pb.hi - pb.lo) / ticks;
+      var mag = Math.pow(10, Math.floor(Math.log(rawStep) / Math.LN10));
+      var norm = rawStep / mag;
+      var step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+      var tickDigits = digits;
+      if (step < 1) tickDigits = Math.max(digits, Math.min(4, Math.ceil(-Math.log(step) / Math.LN10 - 1e-9)));
+      var kFirst = Math.ceil(pb.lo / step - 1e-9), kLast = Math.floor(pb.hi / step + 1e-9);
+      for (var k = kFirst; k <= kLast; k++) {
+        var p = k * step;
         var y = Math.round(yOfPrice(p, pb)) + 0.5;
+        if (y < g.priceTop - 1 || y > g.priceTop + g.priceH + 1) continue;
         ctx.strokeStyle = gridCol;
         ctx.beginPath();
         ctx.moveTo(g.plotLeft, y);
@@ -403,7 +413,7 @@
         /* skip the tick label where the last-price tag sits, so they never overlap */
         if (Math.abs(y - yLastTick) < 12) continue;
         ctx.fillStyle = axisCol;
-        ctx.fillText(fmtPrice(p, digits), g.right + 6, y);
+        ctx.fillText(fmtPrice(p, tickDigits), g.right + 6, y);
       }
 
       ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -625,7 +635,7 @@
       var ids = Object.keys(pointers);
       if (axisDrag && ids.length === 1) {
         var dy = p.y - axisDrag.y;
-        yScale = Math.max(0.15, Math.min(6, axisDrag.scale * Math.exp(dy * 0.006)));
+        yScale = Math.max(0.15, Math.min(6, axisDrag.scale * Math.exp(-dy * 0.005)));
         hover = null;
         draw();
         return;
@@ -654,6 +664,7 @@
 
     function endPointer(ev) {
       delete pointers[ev.pointerId];
+      if (tvStyle) canvas.style.cursor = pos(ev).x > geom.right ? 'ns-resize' : 'crosshair';
       if (Object.keys(pointers).length === 0) {
         drag = null;
         pinch = null;
@@ -781,7 +792,7 @@
           view.i0 = n - cnt; view.i1 = n;
         }
       } else if (tvStyle) {
-        yScale = 1;
+        if (!(opt && opt.keepView)) yScale = 1;
         var vis = rangeKey === 'DAY' ? 60 : 70;
         if (n > vis) { view.i0 = n - vis; view.i1 = n; }
         else { view.i0 = 0; view.i1 = n; }
