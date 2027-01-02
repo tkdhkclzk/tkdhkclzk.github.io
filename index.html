@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><script src="/hina-lang-keep.js?v=20270102ext"></script>
+<head><script src="/hina-lang-keep.js?v=20270102home"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script>
@@ -18,7 +18,7 @@
     var target='en';
     for(var i=0;i<langs.length;i++){var q=String(langs[i]).toLowerCase().slice(0,2);if(q==='ko'||q==='en'||q==='ja'){target=q;break;}}
     mark();
-    if(target!=='ko')window.location.replace('/web-tools/'+target+'/'+window.location.search+window.location.hash);
+    if(target!=='ko')window.location.replace('/'+target+'/'+window.location.search+window.location.hash);
   }catch(e){}})();
   </script>
   <title>히나 인사이트 (Hina Insight) — 무료 금융·투자·부동산 계산기와 머니 분석</title>
@@ -44,6 +44,9 @@
   <meta name="twitter:image" content="https://tkdhkclzk.github.io/og-image.png">
   <meta name="twitter:image:alt" content="히나 인사이트 (Hina Insight) — 무료 금융·투자·부동산 계산기와 머니 분석">
   <link rel="canonical" href="https://tkdhkclzk.github.io/">
+  <link rel="alternate" hreflang="ko" href="https://tkdhkclzk.github.io/">
+  <link rel="alternate" hreflang="en" href="https://tkdhkclzk.github.io/en/">
+  <link rel="alternate" hreflang="ja" href="https://tkdhkclzk.github.io/ja/">
   <link rel="alternate" type="application/rss+xml" title="히나 인사이트 RSS" href="https://tkdhkclzk.github.io/web-tools/blog/feed.xml">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='white'%3E%3Crect x='16' y='16' width='14' height='14' rx='3'/%3E%3Crect x='34' y='16' width='14' height='14' rx='3'/%3E%3Crect x='16' y='34' width='14' height='14' rx='3'/%3E%3Crect x='34' y='34' width='14' height='14' rx='3'/%3E%3C/g%3E%3C/svg%3E">
   <script type="application/ld+json">
@@ -185,8 +188,8 @@
       </a>
       <nav class="lang-switch" aria-label="언어 바로가기">
         <a href="/web-tools/" aria-current="true">한국어</a>
-        <a href="/web-tools/en/">English</a>
-        <a href="/web-tools/ja/">日本語</a>
+        <a href="/en/">English</a>
+        <a href="/ja/">日本語</a>
       </nav>
     </div>
   </header>
