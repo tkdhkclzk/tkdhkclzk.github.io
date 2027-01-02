@@ -762,7 +762,7 @@
       if(ex.type==='crypto'){
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
-        var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW='};
+        var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW=','NQ=F':'@ND.1'}; /* NQ=F = CME E-mini Nasdaq-100 front month on CNBC (@ND.1) */
         var csym=cmap[ex.symbol]||ex.symbol.replace(/-/g,'.');
         var civ={'1':'1M','5':'5M','15':'5M','30':'30M','60':'60M','D':'1D'}[iv]||'1M';
         var days={'1':3,'5':10,'15':10,'30':40,'60':90,'D':730}[iv]||3;
@@ -783,7 +783,7 @@
           bars=agg15(bars);
         }
         if(bars.length){
-          finish(bars, ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':isSpot?'데이터 CNBC 현물 지수 · 카드 숫자와 같은 현물 기준 · 마지막 봉 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신');
+          finish(bars, ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':ex.symbol==='NQ=F'?'데이터 CNBC E-mini 나스닥 선물(근월물) · 10분 지연 · 카드 숫자로 마지막 봉 갱신':isSpot?'데이터 CNBC 현물 지수 · 카드 숫자와 같은 현물 기준 · 마지막 봉 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신');
           return;
         }
         if(isSpot){
@@ -1316,7 +1316,7 @@
       if(ex.type==='crypto'){
         url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(ex.symbol)+'&interval='+extIntervalMap(iv)+'&limit=500';
       }else{
-        var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW='};
+        var cmap={'^NDX':'.NDX','^GSPC':'.SPX','^DJI':'.DJI','GC=F':'@GC.1','CL=F':'@CL.1','USDKRW=X':'KRW=','NQ=F':'@ND.1'}; /* NQ=F = CME E-mini Nasdaq-100 front month on CNBC (@ND.1) */
         var csym=cmap[ex.symbol]||ex.symbol.replace(/-/g,'.');
         var civ={'1':'1M','5':'5M','15':'5M','30':'30M','60':'60M','D':'1D'}[iv]||'1M';
         var days={'1':3,'5':10,'15':10,'30':40,'60':90,'D':730}[iv]||3;
@@ -1337,7 +1337,7 @@
           bars=agg15(bars);
         }
         if(bars.length){
-          finish(bars, ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':isSpot?'데이터 CNBC 현물 지수 · 카드 숫자와 같은 현물 기준 · 마지막 봉 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신');
+          finish(bars, ex.symbol==='PAXGUSDT'?'데이터 Binance 금 토큰(PAXG) 실시간 · 마지막 봉 실시간 갱신':ex.type==='crypto'?'데이터 Binance 실시간 WebSocket(1초) · 마지막 봉 실시간 갱신':ex.symbol==='NQ=F'?'데이터 CNBC E-mini 나스닥 선물(근월물) · 10분 지연 · 카드 숫자로 마지막 봉 갱신':isSpot?'데이터 CNBC 현물 지수 · 카드 숫자와 같은 현물 기준 · 마지막 봉 갱신':'데이터 CNBC · 실시간 시세로 마지막 봉 갱신');
           return;
         }
         if(isSpot){
