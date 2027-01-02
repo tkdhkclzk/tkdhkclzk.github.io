@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head>
+<!doctype html><html lang="ja"><head><script src="/hina-lang-keep.js?v=20270102b"></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V76NEQD7BP"></script>
 <script>
@@ -85,7 +85,7 @@ function ok(v){return v==='ko'||v==='en'||v==='ja';}
 var q=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}
 var stored=null;try{stored=localStorage.getItem('hina-market-lang');}catch(e){}
 var lang=ok(q)?q:(ok(stored)?stored:null);
-if(ok(q)){try{localStorage.setItem('hina-market-lang',q);}catch(e){}}
+/* language choice storage handled by hina-lang-keep.js */
 if(!lang){
   if(PAGE==='en'||PAGE==='ja')lang=PAGE;
   else{
