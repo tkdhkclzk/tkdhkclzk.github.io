@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><script src="/hina-lang-keep.js?v=20270102home"></script>
+<html lang="ko"><head><script src="/hina-lang-keep.js?v=20270102home2"></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V76NEQD7BP"></script>
 <script>
@@ -1449,7 +1449,7 @@ tabs.forEach(function(a){
 });
 /* keep chosen language when moving to the home/main page */
 document.querySelectorAll('a[href="/"]').forEach(function(a){
-  a.setAttribute('href',(LANG==='en'?'/web-tools/en/':LANG==='ja'?'/web-tools/ja/':'/'));
+  a.setAttribute('href',(LANG==='en'?'/en/':LANG==='ja'?'/ja/':'/'));
 });
 /* keep chosen language when moving to the markets page */
 document.querySelectorAll('a[href^="/markets"]').forEach(function(a){
