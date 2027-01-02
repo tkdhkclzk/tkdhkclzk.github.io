@@ -3,6 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+  /* First-visit language redirect: ko home -> en/ja hub, once per browser.
+     Manual choices, ?lang= URLs, internal navigation and crawlers are never bounced. */
+  (function(){try{
+    var KEY='hina-lang-visited-v1',visited=null;
+    try{visited=window.localStorage.getItem(KEY);}catch(e){}
+    function mark(){try{window.localStorage.setItem(KEY,'1');}catch(e){}}
+    if(visited)return;
+    if(/[?&]lang=/.test(window.location.search)){mark();return;}
+    if(document.referrer){try{if(new URL(document.referrer).origin===window.location.origin){mark();return;}}catch(e){}}
+    if(/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|headless/i.test(navigator.userAgent||''))return;
+    var langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    var target='en';
+    for(var i=0;i<langs.length;i++){var q=String(langs[i]).toLowerCase().slice(0,2);if(q==='ko'||q==='en'||q==='ja'){target=q;break;}}
+    mark();
+    if(target!=='ko')window.location.replace('/web-tools/'+target+'/'+window.location.search+window.location.hash);
+  }catch(e){}})();
+  </script>
   <title>히나 인사이트 (Hina Insight) — 무료 금융·투자·부동산 계산기와 머니 분석</title>
   <meta name="description" content="가입 없이 바로 쓰는 무료 금융·투자·부동산 계산기 7종과 데이터로 따져 보는 머니 분석 블로그입니다. DSR·주택담보대출 한도, 미국주식 양도소득세, 배당금, 복리 성장, 대출이자 계산기를 한곳에서 확인하세요.">
   <meta name="robots" content="index, follow">
