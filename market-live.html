@@ -1447,6 +1447,10 @@ tabs.forEach(function(a){
   else{a.classList.remove('on');a.removeAttribute('aria-current');}
   a.addEventListener('click',function(){try{localStorage.setItem('hina-market-lang',a.getAttribute('data-lang'));}catch(e){}});
 });
+/* keep chosen language when moving to the home/main page */
+document.querySelectorAll('a[href="/"]').forEach(function(a){
+  a.setAttribute('href',(LANG==='en'?'/web-tools/en/':LANG==='ja'?'/web-tools/ja/':'/'));
+});
 /* keep chosen language when moving to the markets page */
 document.querySelectorAll('a[href^="/markets"]').forEach(function(a){
   var href=a.getAttribute('href');
