@@ -11,7 +11,7 @@
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>실시간 시장 지표·차트 — 히나 인사이트</title>
-<meta name="description" content="E-mini 나스닥 선물·나스닥·S&P 500·코스피·금·비트코인 시장 지표와 실시간 차트를 한 화면에서 확인하세요.">
+<meta name="description" content="나스닥100 캐쉬 CFD·나스닥·S&P 500·코스피·금·비트코인 시장 지표와 실시간 차트를 한 화면에서 확인하세요.">
 <link rel="canonical" href="https://tkdhkclzk.github.io/market-live.html?lang=ko">
 <style>
 :root{--text:#f2f2f5;--text-2:#a7adb8;--border:#232329;--border-strong:#2e2e36;--surface:#0a0a0c;--surface-2:#141417;--accent:#f5c518;--profit:#22ab94;--danger:#f23645}
@@ -185,11 +185,11 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
 <p class="count" id="liveStatus" aria-live="off"></p>
 <p class="count" id="relayQuotaNote" hidden></p>
 <p class="count" id="tabLeaderNote" hidden></p>
-<p class="count" id="feedLegend">배지: 초록 <b style="color:#4fe0b8">실시간</b> · 노란 <b style="color:#d6b558">지연</b>(거래소 정책) · 파랑 <b style="color:#8fb8ff">개장전</b> · 회색 <b style="color:#9aa3b2">휴장·장마감</b> — 코인(WS)·코스피·금·달러/원·다우는 실시간 · E-mini 나스닥 선물 10분·나스닥 15분·S&amp;P 500 10분 지연 · 미국 주식 15분 · 한국 주식 20분 지연이에요. 개장전·휴장·장마감은 미국 뉴욕·한국 시간과 휴일 기준으로 자동 표시돼요. 등락은 전일 종가 대비 · KST 기준이에요.</p>
+<p class="count" id="feedLegend">배지: 초록 <b style="color:#4fe0b8">실시간</b> · 노란 <b style="color:#d6b558">지연</b>(거래소 정책) · 파랑 <b style="color:#8fb8ff">개장전</b> · 회색 <b style="color:#9aa3b2">휴장·장마감</b> — 코인(WS)·나스닥100 캐쉬 CFD·코스피·금·달러/원·다우는 실시간 · 나스닥 15분·S&amp;P 500 10분 지연 · 미국 주식 15분 · 한국 주식 20분 지연이에요. 개장전·휴장·장마감은 미국 뉴욕·한국 시간과 휴일 기준으로 자동 표시돼요. 등락은 전일 종가 대비 · KST 기준이에요.</p>
 </section>
 
 <section class="panel">
-<div class="panel-head"><h2>차트</h2><div style="display:flex;gap:6px;align-items:center;min-width:0"><div class="selwrap"><button class="selbtn" id="symbolBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="symbolLabel">E-mini 나스닥 선물</span><span class="chev">▾</span></button><div class="selmenu" id="symbolMenu" role="listbox"></div></div><button class="addbtn" id="addBtn2" type="button">＋ 추가</button></div></div>
+<div class="panel-head"><h2>차트</h2><div style="display:flex;gap:6px;align-items:center;min-width:0"><div class="selwrap"><button class="selbtn" id="symbolBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="symbolLabel">나스닥100 캐쉬 CFD</span><span class="chev">▾</span></button><div class="selmenu" id="symbolMenu" role="listbox"></div></div><button class="addbtn" id="addBtn2" type="button">＋ 추가</button></div></div>
 <div class="intervals" id="intervals">
 <button data-interval="1" class="on">1분</button><button data-interval="5">5분</button><button data-interval="15">15분</button><button data-interval="30">30분</button><button data-interval="60">1시간</button><button data-interval="D">일봉</button>
 </div>
@@ -201,14 +201,14 @@ if(KIND==='markets'&&lang!==PAGE&&!/bot|crawl|spider|slurp/i.test(navigator.user
 <section class="panel" aria-label="TradingView 제휴" style="background:#10151f;border-color:#2a3a55;box-sizing:border-box;max-width:100%"><h2 style="font-size:17px;margin:0 0 8px">차트를 더 크게 보고 싶다면 TradingView에서 열기</h2><p style="margin:0;color:#c7d2e0;line-height:1.7">지표·드로잉·알림까지 한 화면에서 쓰는 차트 도구예요.</p><div style="margin-top:12px"><a href="https://www.tradingview.com/?aff_id=1178985" rel="sponsored nofollow" target="_blank" style="display:inline-block;padding:10px 16px;border-radius:999px;background:#2962ff;color:#fff;text-decoration:none;font-weight:800;max-width:100%;box-sizing:border-box">TradingView에서 차트 열기</a></div><p style="margin:10px 0 0;color:#8b96a5;font-size:12px;line-height:1.6">제휴 링크입니다. 가입·구독 시 수수료를 받을 수 있어요.</p></section>
 
 <section class="panel" aria-label="휴장 일정"><h2 style="font-size:17px;margin:0 0 8px">휴장 일정</h2><div id="holidayList" style="font-size:13px;line-height:1.8;color:#c7d2e0;word-break:keep-all;overflow-wrap:anywhere"></div></section>
-<p class="small">비트코인·이더리움(코인)은 거래소 체결가를 공개 WebSocket으로 받아 1초 단위로 표시하고, 지수·금·한국 주식은 2초마다 갱신돼요. 응답이 몰리거나 오류가 나면 4초→24초로 자동으로 간격을 늘렸다가 회복되면 2초로 돌아와요. 화면을 다른 탭으로 내리면 갱신을 멈추고, 돌아오면 바로 다시 받아요. 모든 지표를 1초 단위로 받으려면 중계 서버가 필요해서 지수·주식은 2초 간격이 한계예요. E-mini 나스닥 선물 카드와 차트는 CME E-mini 나스닥100 선물(CME_MINI:NQ1!, 연속 근월물) 10분 지연 값이라 숫자가 서로 맞고, 나스닥 카드와 차트는 현물 나스닥100 지수(NDX) 15분 지연 값이라 선물과는 숫자가 달라요. S&P 500 카드와 차트도 현물 지수 10분 지연 기준이라 숫자가 서로 맞아요. 카드의 개장전·휴장·장마감 배지는 미국 뉴욕 시간·한국 시간과 휴일 기준으로 자동으로 바뀌어요. 휴장인 종목은 카드에 '휴장'으로 표시돼요. 휴장 중 숫자는 마지막 종가 기준이고, 비트코인은 24시간 거래돼요. 무료 위젯 안의 장 상태 표시는 실제 개장 시간과 다를 수 있어요. 등락은 전일 종가 대비, 시각은 KST 기준이에요. 코스피·코스닥·한국 종목은 네이버금융 시세를 Cloudflare 실시간 중계로 받아 09:00부터 현재까지 1분도 끊기지 않는 분봉 차트로 그리고, 화면을 켜 둔 동안 받는 시세로 마지막 봉을 이어서 갱신해요(분봉은 하루 전체를 보여주고, 좌우로 밀거나 두 번 누르면 전체 보기로 돌아와요). 국내 개별주 카드 시세도 같은 Cloudflare 중계로 받아 3초마다 갱신하고, 이 중계 자동 갱신은 평일 09:00~15:30(장중)에만 하고, 한 브라우저에서 하루 10,000회까지 불러요. 장외에도 차트 첫 로드와 ↻ 차트 새로고침은 그대로 동작해요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
+<p class="small">비트코인·이더리움(코인)은 거래소 체결가를 공개 WebSocket으로 받아 1초 단위로 표시하고, 지수·금·한국 주식은 2초마다 갱신돼요. 응답이 몰리거나 오류가 나면 4초→24초로 자동으로 간격을 늘렸다가 회복되면 2초로 돌아와요. 화면을 다른 탭으로 내리면 갱신을 멈추고, 돌아오면 바로 다시 받아요. 모든 지표를 1초 단위로 받으려면 중계 서버가 필요해서 지수·주식은 2초 간격이 한계예요. 나스닥100 캐쉬 CFD 카드와 차트는 FOREXCOM NAS100(US 100 Cash CFD) 실시간 값이라 숫자가 서로 맞고, 나스닥 카드와 차트는 현물 나스닥100 지수(NDX) 15분 지연 값이라 캐쉬 CFD와는 숫자가 달라요. 캐쉬 CFD는 실제 선물(E-mini)이 아니에요. S&P 500 카드와 차트도 현물 지수 10분 지연 기준이라 숫자가 서로 맞아요. 카드의 개장전·휴장·장마감 배지는 미국 뉴욕 시간·한국 시간과 휴일 기준으로 자동으로 바뀌어요. 휴장인 종목은 카드에 '휴장'으로 표시돼요. 휴장 중 숫자는 마지막 종가 기준이고, 비트코인은 24시간 거래돼요. 무료 위젯 안의 장 상태 표시는 실제 개장 시간과 다를 수 있어요. 등락은 전일 종가 대비, 시각은 KST 기준이에요. 코스피·코스닥·한국 종목은 네이버금융 시세를 Cloudflare 실시간 중계로 받아 09:00부터 현재까지 1분도 끊기지 않는 분봉 차트로 그리고, 화면을 켜 둔 동안 받는 시세로 마지막 봉을 이어서 갱신해요(분봉은 하루 전체를 보여주고, 좌우로 밀거나 두 번 누르면 전체 보기로 돌아와요). 국내 개별주 카드 시세도 같은 Cloudflare 중계로 받아 3초마다 갱신하고, 이 중계 자동 갱신은 평일 09:00~15:30(장중)에만 하고, 한 브라우저에서 하루 10,000회까지 불러요. 장외에도 차트 첫 로드와 ↻ 차트 새로고침은 그대로 동작해요. 투자 판단은 본인 책임이며, 이 페이지는 정보 제공용이에요.</p>
 <p class="small"><a href="/markets.html?lang=ko">← 아침 시장 브리핑으로 돌아가기</a></p>
 </div>
 <script src="/krx-chart.js?v=20270102nqchart"></script>
 <script>
 var DEFAULTS=[
- {label:"E-mini 나스닥 선물",symbol:"CME_MINI:NQ1!",scan:"CME_MINI:NQ1!",chartSymbol:"CME_MINI:NQ1!",icon:"indices/nasdaq-100",desc:"CME E-mini 나스닥100 선물(NQ1!, 연속 근월물)이에요. 카드 숫자와 차트 모두 10분 지연 선물 기준이라 서로 맞고, 현물 나스닥100 지수와는 숫자가 달라요."},
- {label:"나스닥",symbol:"NASDAQ:NDX",scan:"NASDAQ:NDX",icon:"indices/nasdaq-100",desc:"미국 나스닥100 현물 지수(NDX)예요. 카드 숫자와 차트 모두 15분 지연 현물 기준이라 서로 맞고, 나스닥 선물과는 숫자가 달라요. 미국 정규장 외에는 전일 종가가 표시돼요."},
+ {label:"나스닥100 캐쉬 CFD",symbol:"FOREXCOM:NAS100",scan:"FOREXCOM:NAS100",chartSymbol:"FOREXCOM:NAS100",icon:"indices/nasdaq-100",desc:"FOREXCOM US 100 Cash CFD(NAS100)예요. 실제 선물(E-mini)이 아니라 현물 지수를 따라가는 CFD이고, 카드 숫자와 차트 모두 실시간 기준이라 서로 맞아요."},
+ {label:"나스닥",symbol:"NASDAQ:NDX",scan:"NASDAQ:NDX",icon:"indices/nasdaq-100",desc:"미국 나스닥100 현물 지수(NDX)예요. 카드 숫자와 차트 모두 15분 지연 현물 기준이라 서로 맞고, 캐쉬 CFD와는 숫자가 달라요. 미국 정규장 외에는 전일 종가가 표시돼요."},
  {label:"S&P 500",symbol:"SP:SPX",scan:"SP:SPX",icon:"indices/s-and-p-500",desc:"미국 대형주 500개 현물 지수예요. 카드 숫자와 차트 모두 10분 지연 현물 기준이라 서로 맞아요."},
  {label:"코스피",symbol:"KRX:KOSPI",scan:"KRX:KOSPI",kospiIcon:true,desc:"한국 대표 지수 코스피예요. 09:00부터 현재까지 1분도 빠지지 않는 오늘 1분봉(5·15·30·60분 집계)과 일봉을 실시간 시세로 이어서 보여줘요."},
  {label:"국제 금",symbol:"TVC:GOLD",scan:"TVC:GOLD",icon:"metal/gold",desc:"국제 금 가격. 불안할 때 오르는 경향이 있어요."},
@@ -243,7 +243,7 @@ function krxKeyOf(item){
 function extKeyOf(item){
   if(!item)return null;
   var sym=item.symbol||'';
-  if(sym==='CME_MINI:NQ1!')return 'ext:yahoo:NQ=F'; /* E-mini 나스닥 선물: 무료 위젯이 CME 심볼 차트를 안 줘서 자체 캔버스(CNBC @ND.1 근월물 캔들)로 그림 */
+  if(sym==='FOREXCOM:NAS100')return null; /* 나스닥100 캐쉬 CFD: 카드와 같은 FOREXCOM NAS100 실시간 위젯 차트 */
   if(sym==='OKX:US500USDT.P'||sym==='PEPPERSTONE:NAS100')return null; /* 나스닥·S&P 현물은 자체 캔버스 차트(선물과 같은 형태, 숫자는 현물 기준) */
   var ci=(typeof cryptoInfo==='function')?cryptoInfo(item):null;
   if(ci)return 'ext:crypto:'+ci.binance.toUpperCase();
@@ -338,7 +338,7 @@ function loadChart(item){
   desc.textContent=item.desc||item.label+' 실시간 차트예요.';setTimeout(updateBadge,0);
   cards.querySelectorAll('.ind').forEach(function(c){c.classList.toggle('on',c.dataset.symbol===item.symbol);});
   var kk=canvasKeyOf(item);
-  if(kk){ /* 전부 캔버스 차트로 통일 (E-mini 나스닥 선물·코인·검색 종목 포함) */
+  if(kk){ /* 전부 캔버스 차트로 통일 (코인·검색 종목 포함, 캐쉬 CFD는 위젯) */
     var mySeq=++krxSeq;
     enableIntervals(true);
     if(kk.indexOf('ext:')===0){showKrxChart(item,kk,manualReload);return;}
@@ -557,8 +557,8 @@ function cmeStatus(ny,haltMap,label){
 }
 function marketStatusOf(item){
   var scan=(item&&(item.scan||item.symbol))||'';
-  if(/^(CME_MINI:NQ1!|OANDA:NAS100USD|FOREXCOM:NSXUSD|PEPPERSTONE:NAS100|OANDA:US30USD|FOREXCOM:DJI|CAPITALCOM:US100)$/.test(scan)){
-    return cmeStatus(tzNow('America/New_York'),CME_HALT_EQ,'미국 지수선물');
+  if(/^(FOREXCOM:NAS100|CME_MINI:NQ1!|OANDA:NAS100USD|FOREXCOM:NSXUSD|PEPPERSTONE:NAS100|OANDA:US30USD|FOREXCOM:DJI|CAPITALCOM:US100)$/.test(scan)){
+    return cmeStatus(tzNow('America/New_York'),CME_HALT_EQ,scan==='FOREXCOM:NAS100'?'나스닥100 캐쉬 CFD':'미국 지수선물');
   }
   if(scan==='TVC:GOLD'||scan==='TVC:USOIL'){
     return cmeStatus(tzNow('America/New_York'),CME_HALT_METAL,scan==='TVC:GOLD'?'금 선물':'원유 선물');
@@ -606,7 +606,7 @@ function renderHolidayInfo(){
   if(minuteKey===_holidayMinute)return;
   _holidayMinute=minuteKey;
   if(sum){
-    var labelMap={'E-mini 나스닥 선물':['E-mini 나스닥 선물','E-mini Nasdaq Futures','E-miniナスダック先物'],'나스닥':['나스닥','Nasdaq','ナスダック'],'S&P 500':['S&P 500','S&P 500','S&P 500'],'코스피':['코스피','KOSPI','KOSPI'],'국제 금':['금','Gold','金']};
+    var labelMap={'나스닥100 캐쉬 CFD':['나스닥100 캐쉬 CFD','US 100 Cash CFD','米国100キャッシュCFD'],'나스닥':['나스닥','Nasdaq','ナスダック'],'S&P 500':['S&P 500','S&P 500','S&P 500'],'코스피':['코스피','KOSPI','KOSPI'],'국제 금':['금','Gold','金']};
     var closed=[];
     DEFAULTS.forEach(function(it){var st=marketStatusOf(it);if(st&&st.short==='휴장'&&labelMap[it.label])closed.push(labelMap[it.label][li]);});
     if(closed.length){
@@ -698,7 +698,7 @@ function fmtFor(item,v){
 }
 /* ---- 단위: 국내주·달러/원 → 원 · 미국주·금·원유·코인 → $ · 지수 → pt(툴팁) ---- */
 function indexScanOf(scan){
-  return /^(CME_MINI:NQ1!|OANDA:NAS100USD|FOREXCOM:NSXUSD|PEPPERSTONE:NAS100|FOREXCOM:DJI|OKX:US500USDT.P|SP:SPX|DJ:DJI|OANDA:US30USD|KRX:KOSPI|KRX:KOSDAQ|TVC:NI225|NASDAQ:NDX)$/.test(scan);
+  return /^(FOREXCOM:NAS100|CME_MINI:NQ1!|OANDA:NAS100USD|FOREXCOM:NSXUSD|PEPPERSTONE:NAS100|FOREXCOM:DJI|OKX:US500USDT.P|SP:SPX|DJ:DJI|OANDA:US30USD|KRX:KOSPI|KRX:KOSDAQ|TVC:NI225|NASDAQ:NDX)$/.test(scan);
 }
 function unitOf(item){
   var scan=(item&&(item.scan||item.symbol))||'';
@@ -992,14 +992,14 @@ function applyScan(j){
   updateBadge();
   checkMissingQuotes();
 }
-/* ---- 폴백: global 스캐너에 없는 심볼(E-mini 나스닥 선물 등) 누락 카드 개별 조회 ----
-   global/scan 응답에 CME_MINI:NQ1! 같은 선물이 빠져 카드가 '불러오는 중'에서
+/* ---- 폴백: global 스캐너에 없는 심볼 누락 카드 개별 조회 ----
+   global/scan 응답에 일부 심볼이 빠져 카드가 '불러오는 중'에서
    멈추지 않게 개별 심볼 조회로 같은 심볼 값만 받아온다. 다른 상품 값으로 대체하지 않는다. */
-var FALLBACK_ALTS={'CME_MINI:NQ1!':['CME_MINI:NQ1!'],'NASDAQ:NDX':['NASDAQ:NDX'],'SP:SPX':['SP:SPX']};
+var FALLBACK_ALTS={'FOREXCOM:NAS100':['FOREXCOM:NAS100'],'NASDAQ:NDX':['NASDAQ:NDX'],'SP:SPX':['SP:SPX']};
 var fallback={inflight:{},lastTry:{},ok:0,err:0,lastSrc:''};
 function fallbackSane(scan,close){
   if(typeof close!=='number'||!isFinite(close)||close<=0)return false;
-  if(scan==='CME_MINI:NQ1!')return close>10000&&close<60000;
+  if(scan==='FOREXCOM:NAS100')return close>10000&&close<60000;
   return true;
 }
 function applyFallbackQuote(item,close,change,changeAbs,open,high,low,mode,src){
@@ -1468,7 +1468,7 @@ var EN={
 '아직 개장 전이거나 거래가 멈춰 있어요':'Market not open yet, or trading is paused',
 '차트가 멈춘 것 같으면':'If the chart looks stuck,','↻ 차트 새로고침':'↻ Reload chart',
 '실시간':'Live','지연':'Delayed','개장전':'Pre-market','장마감':'Closed','휴장':'Closed','원':'KRW',
-'E-mini 나스닥 선물':'E-mini Nasdaq Futures','나스닥':'Nasdaq','코스피':'KOSPI','코스닥':'KOSDAQ','국제 금':'Gold','비트코인':'Bitcoin','이더리움':'Ethereum',
+'나스닥100 캐쉬 CFD':'US 100 Cash CFD','나스닥':'Nasdaq','코스피':'KOSPI','코스닥':'KOSDAQ','국제 금':'Gold','비트코인':'Bitcoin','이더리움':'Ethereum',
 '다우':'Dow','달러/원':'USD/KRW','삼성전자':'Samsung Electronics','SK하이닉스':'SK hynix','마이크로소프트':'Microsoft','알파벳':'Alphabet',
 '엔비디아':'NVIDIA','애플':'Apple','테슬라':'Tesla','WTI 원유':'WTI Oil','현대차':'Hyundai Motor','기아':'Kia',
 'LG에너지솔루션':'LG Energy Solution','삼성바이오로직스':'Samsung Biologics','셀트리온':'Celltrion','네이버':'NAVER','카카오':'Kakao',
@@ -1480,8 +1480,8 @@ var EN={
 '연말정산 계산기':'Year-end tax calculator','자동차세 연납 계산기':'Car tax prepayment calculator','국민연금 보험료 계산기':'National pension premium calculator','대출이자 계산기':'Loan interest calculator',
 '대출 한도도 확인하세요.':'Check your loan limit too.','DSR·주택담보대출 한도 계산기':'DSR mortgage limit calculator',
 '← 아침 시장 브리핑으로 돌아가기':'← Back to the morning markets briefing',
-'CME E-mini 나스닥100 선물(NQ1!, 연속 근월물)이에요. 카드 숫자와 차트 모두 10분 지연 선물 기준이라 서로 맞고, 현물 나스닥100 지수와는 숫자가 달라요.':'CME E-mini Nasdaq-100 futures (NQ1!, continuous front month). Card and chart both use the 10-minute delayed futures basis, so they match and differ from the cash Nasdaq-100 index.',
-'미국 나스닥100 현물 지수(NDX)예요. 카드 숫자와 차트 모두 15분 지연 현물 기준이라 서로 맞고, 나스닥 선물과는 숫자가 달라요. 미국 정규장 외에는 전일 종가가 표시돼요.':'U.S. Nasdaq-100 cash index (NDX). Card and chart both use the 15-minute delayed cash basis, so they match and differ from Nasdaq futures. Outside U.S. regular hours the previous close is shown.',
+'FOREXCOM US 100 Cash CFD(NAS100)예요. 실제 선물(E-mini)이 아니라 현물 지수를 따라가는 CFD이고, 카드 숫자와 차트 모두 실시간 기준이라 서로 맞아요.':'FOREXCOM US 100 Cash CFD (NAS100). It is not the actual E-mini futures contract but a CFD tracking the cash index; card and chart are both live, so they match.',
+'미국 나스닥100 현물 지수(NDX)예요. 카드 숫자와 차트 모두 15분 지연 현물 기준이라 서로 맞고, 캐쉬 CFD와는 숫자가 달라요. 미국 정규장 외에는 전일 종가가 표시돼요.':'U.S. Nasdaq-100 cash index (NDX). Card and chart both use the 15-minute delayed cash basis, so they match and differ from the cash CFD. Outside U.S. regular hours the previous close is shown.',
 '미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요.':'500 large U.S. companies — the overall U.S. market mood.',
 '한국 대표 지수 코스피예요. 09:00부터 현재까지 1분도 빠지지 않는 오늘 1분봉(5·15·30·60분 집계)과 일봉을 실시간 시세로 이어서 보여줘요.':'Korea’s benchmark KOSPI, with today’s full 1-minute bars (5/15/30/60-minute rollups) and daily bars extended live.',
 '국제 금 가격. 불안할 때 오르는 경향이 있어요.':'International gold price — tends to rise when fear rises.',
@@ -1506,7 +1506,7 @@ var JA={
 '아직 개장 전이거나 거래가 멈춰 있어요':'まだ開場前か、取引が止まっています',
 '차트가 멈춘 것 같으면':'チャートが止まったら','↻ 차트 새로고침':'↻ チャート再読み込み',
 '실시간':'リアルタイム','지연':'遅延','개장전':'開場前','장마감':'取引終了','휴장':'休場','원':'ウォン',
-'E-mini 나스닥 선물':'E-miniナスダック先物','나스닥':'ナスダック','코스피':'KOSPI','코스닥':'KOSDAQ','국제 금':'金','비트코인':'ビットコイン','이더리움':'イーサリアム',
+'나스닥100 캐쉬 CFD':'米国100キャッシュCFD','나스닥':'ナスダック','코스피':'KOSPI','코스닥':'KOSDAQ','국제 금':'金','비트코인':'ビットコイン','이더리움':'イーサリアム',
 '다우':'ダウ','달러/원':'ドル/ウォン','삼성전자':'サムスン電子','SK하이닉스':'SKハイニックス','마이크로소프트':'マイクロソフト','알파벳':'アルファベット',
 '엔비디아':'エヌビディア','애플':'アップル','테슬라':'テスラ','WTI 원유':'WTI原油','현대차':'現代自動車','기아':'起亜',
 'LG에너지솔루션':'LGエナジーソリューション','삼성바이오로직스':'サムスンバイオロジクス','셀트리온':'セルトリオン','네이버':'NAVER','카카오':'カカオ',
@@ -1518,8 +1518,8 @@ var JA={
 '연말정산 계산기':'年末調整計算機','자동차세 연납 계산기':'自動車税前納計算機','국민연금 보험료 계산기':'国民年金保険料計算機','대출이자 계산기':'ローン利息計算機',
 '대출 한도도 확인하세요.':'借入限度も確認してください。','DSR·주택담보대출 한도 계산기':'DSR住宅ローン限度計算機',
 '← 아침 시장 브리핑으로 돌아가기':'← 朝のマーケットブリーフィングに戻る',
-'CME E-mini 나스닥100 선물(NQ1!, 연속 근월물)이에요. 카드 숫자와 차트 모두 10분 지연 선물 기준이라 서로 맞고, 현물 나스닥100 지수와는 숫자가 달라요.':'CME E-miniナスダック100先物（NQ1!、連続期近）です。カードとチャートはどちらも10分遅延の先物基準で一致し、現物ナスダック100指数とは数字が異なります。',
-'미국 나스닥100 현물 지수(NDX)예요. 카드 숫자와 차트 모두 15분 지연 현물 기준이라 서로 맞고, 나스닥 선물과는 숫자가 달라요. 미국 정규장 외에는 전일 종가가 표시돼요.':'米国ナスダック100現物指数（NDX）です。カードとチャートはどちらも15分遅延の現物基準で一致し、ナスダック先物とは数字が異なります。米国通常取引時間外は前日終値が表示されます。',
+'FOREXCOM US 100 Cash CFD(NAS100)예요. 실제 선물(E-mini)이 아니라 현물 지수를 따라가는 CFD이고, 카드 숫자와 차트 모두 실시간 기준이라 서로 맞아요.':'FOREXCOM 米国100キャッシュCFD（NAS100）です。実際のE-mini先物ではなく現物指数に連動するCFDで、カードとチャートはどちらもリアルタイム基準で一致します。',
+'미국 나스닥100 현물 지수(NDX)예요. 카드 숫자와 차트 모두 15분 지연 현물 기준이라 서로 맞고, 캐쉬 CFD와는 숫자가 달라요. 미국 정규장 외에는 전일 종가가 표시돼요.':'米国ナスダック100現物指数（NDX）です。カードとチャートはどちらも15分遅延の現物基準で一致し、キャッシュCFDとは数字が異なります。米国通常取引時間外は前日終値が表示されます。',
 '미국 대형주 500개 지수. 미국 시장 전체 분위기를 봐요.':'米国大型株500銘柄の指数。米国市場全体の雰囲気を見ます。',
 '한국 대표 지수 코스피예요. 09:00부터 현재까지 1분도 빠지지 않는 오늘 1분봉(5·15·30·60분 집계)과 일봉을 실시간 시세로 이어서 보여줘요.':'韓国代表指数KOSPIです。09:00から現在までの1分足（5・15・30・60分集計）と日足をリアルタイムでつないで表示します。',
 '국제 금 가격. 불안할 때 오르는 경향이 있어요.':'国際金価格。不安が高まると上がる傾向があります。',
@@ -1535,11 +1535,11 @@ var JA={
 };
 var D=LANG==='ja'?JA:EN;
 var LEGEND={
-en:'Badges: green <b style="color:#4fe0b8">Live</b> · yellow <b style="color:#d6b558">Delayed</b> (exchange policy) · blue <b style="color:#8fb8ff">Pre-market</b> · grey <b style="color:#9aa3b2">Closed</b> — crypto (WS), KOSPI, gold, USD/KRW and Dow are live · E-mini Nasdaq futures 10 min · Nasdaq 15 min · S&P 500 10 min delay · U.S. stocks 15 min · Korean stocks live (Naver relay). Pre-market/closed follows New York and Korea time. Change is vs. previous close · KST.',
-ja:'バッジ: 緑 <b style="color:#4fe0b8">リアルタイム</b> · 黄 <b style="color:#d6b558">遅延</b>（取引所ポリシー）· 青 <b style="color:#8fb8ff">開場前</b> · 灰色 <b style="color:#9aa3b2">取引終了</b> — 暗号資産（WS）・KOSPI・金・ドル/ウォン・ダウはリアルタイム · E-miniナスダック先物10分 · S&P 500は10分遅延 · ナスダック15分遅延 · 米国株15分 · 韓国株はリアルタイム（NAVER中継）。開場前・取引終了はニューヨーク時間と韓国時間で自動表示。前日終値比 · KST基準。'};
+en:'Badges: green <b style="color:#4fe0b8">Live</b> · yellow <b style="color:#d6b558">Delayed</b> (exchange policy) · blue <b style="color:#8fb8ff">Pre-market</b> · grey <b style="color:#9aa3b2">Closed</b> — crypto (WS), US 100 Cash CFD, KOSPI, gold, USD/KRW and Dow are live · Nasdaq 15 min · S&P 500 10 min delay · U.S. stocks 15 min · Korean stocks live (Naver relay). Pre-market/closed follows New York and Korea time. Change is vs. previous close · KST.',
+ja:'バッジ: 緑 <b style="color:#4fe0b8">リアルタイム</b> · 黄 <b style="color:#d6b558">遅延</b>（取引所ポリシー）· 青 <b style="color:#8fb8ff">開場前</b> · 灰色 <b style="color:#9aa3b2">取引終了</b> — 暗号資産（WS）・米国100キャッシュCFD・KOSPI・金・ドル/ウォン・ダウはリアルタイム · S&P 500は10分遅延 · ナスダック15分遅延 · 米国株15分 · 韓国株はリアルタイム（NAVER中継）。開場前・取引終了はニューヨーク時間と韓国時間で自動表示。前日終値比 · KST基準。'};
 var FOOT={
-en:'Bitcoin and Ethereum (crypto) stream exchange trades over a public WebSocket every second; indices, gold and Korean stocks refresh every 2 seconds, backing off automatically to 4→24 seconds on errors and returning to 2 seconds when they recover. Hiding the tab pauses updates; returning resumes them immediately. Receiving every indicator each second would need a paid relay server, so 2 seconds is the limit for free indices and stocks. The E-mini Nasdaq futures card and chart use CME E-mini Nasdaq-100 futures (CME_MINI:NQ1!, continuous front month) on a 10-minute delay, so they match; the Nasdaq card and chart use the cash Nasdaq-100 index (NDX) on a 15-minute delay and differ from futures. The S&P 500 card and chart use the cash index on a 10-minute delay, so they match. Symbols whose market is closed show a "Closed" badge on the card; while closed, the number is based on the last close, and Bitcoin trades 24 hours a day. The KOSPI, KOSDAQ and Korean stock charts pull Naver Finance quotes via a Cloudflare real-time relay, drawn as seamless full-day 1-minute bars and extended with live quotes while the page is open (drag sideways or double-tap to reset the view). Korean individual stock cards also get their quotes from that relay every 3 seconds; its automatic refresh runs only on weekdays 09:00–15:30 KST (market hours), up to 10,000 calls per browser per day; the first chart load and the ↻ Reload chart button still work outside market hours. Investing is your own responsibility; this page is for information only.',
-ja:'ビットコインとイーサリアム（暗号資産）は公開WebSocketで1秒ごとに表示し、指数・金・韓国株は2秒ごとに更新します。応答が集中したりエラーになると4秒→24秒に自動で間隔を延ばし、回復すると2秒に戻ります。別タブにすると更新を止め、戻るとすぐ再取得します。すべての指標を1秒で受けるには中継サーバーが必要なので、無料の指数・株式は2秒が限界です。E-miniナスダック先物カードとチャートはCME E-miniナスダック100先物（CME_MINI:NQ1!、連続期近）の10分遅延値で一致し、ナスダックカードとチャートは現物ナスダック100指数（NDX）の15分遅延値で先物とは異なります。S&P 500カードとチャートも現物指数の10分遅延基準で一致します。休場中の銘柄はカードに「休場」と表示されます。休場中の数字は最後の終値基準で、ビットコインは24時間取引されます。KOSPI・KOSDAQ・韓国銘柄のチャートはNAVER金融の価格をCloudflareリアルタイム中継で受け、09:00から現在までの1分足を途切れなく描き、画面を開いている間は受け取る価格で最後の足を延長します（左右にドラッグ・ダブルタップで全体表示に戻る）。韓国の個別株カードの価格も同じ中継から3秒ごとに受け取ります。この中継の自動更新は平日09:00〜15:30（取引時間中）のみで、1ブラウザ1日10,000回までです。取引時間外でも最初のチャート表示と↻チャート再読み込みはそのまま動作します。投資判断は自己責任であり、このページは情報提供用です。'};
+en:'Bitcoin and Ethereum (crypto) stream exchange trades over a public WebSocket every second; indices, gold and Korean stocks refresh every 2 seconds, backing off automatically to 4→24 seconds on errors and returning to 2 seconds when they recover. Hiding the tab pauses updates; returning resumes them immediately. Receiving every indicator each second would need a paid relay server, so 2 seconds is the limit for free indices and stocks. The US 100 Cash CFD card and chart use FOREXCOM NAS100 live, so they match; it is a CFD tracking the cash index, not the actual E-mini futures contract. The Nasdaq card and chart use the cash Nasdaq-100 index (NDX) on a 15-minute delay and differ from the cash CFD. The S&P 500 card and chart use the cash index on a 10-minute delay, so they match. Symbols whose market is closed show a "Closed" badge on the card; while closed, the number is based on the last close, and Bitcoin trades 24 hours a day. The KOSPI, KOSDAQ and Korean stock charts pull Naver Finance quotes via a Cloudflare real-time relay, drawn as seamless full-day 1-minute bars and extended with live quotes while the page is open (drag sideways or double-tap to reset the view). Korean individual stock cards also get their quotes from that relay every 3 seconds; its automatic refresh runs only on weekdays 09:00–15:30 KST (market hours), up to 10,000 calls per browser per day; the first chart load and the ↻ Reload chart button still work outside market hours. Investing is your own responsibility; this page is for information only.',
+ja:'ビットコインとイーサリアム（暗号資産）は公開WebSocketで1秒ごとに表示し、指数・金・韓国株は2秒ごとに更新します。応答が集中したりエラーになると4秒→24秒に自動で間隔を延ばし、回復すると2秒に戻ります。別タブにすると更新を止め、戻るとすぐ再取得します。すべての指標を1秒で受けるには中継サーバーが必要なので、無料の指数・株式は2秒が限界です。米国100キャッシュCFDカードとチャートはFOREXCOM NAS100のリアルタイム値で一致します。実際のE-mini先物ではなく現物指数に連動するCFDです。ナスダックカードとチャートは現物ナスダック100指数（NDX）の15分遅延値でキャッシュCFDとは異なります。S&P 500カードとチャートも現物指数の10分遅延基準で一致します。休場中の銘柄はカードに「休場」と表示されます。休場中の数字は最後の終値基準で、ビットコインは24時間取引されます。KOSPI・KOSDAQ・韓国銘柄のチャートはNAVER金融の価格をCloudflareリアルタイム中継で受け、09:00から現在までの1分足を途切れなく描き、画面を開いている間は受け取る価格で最後の足を延長します（左右にドラッグ・ダブルタップで全体表示に戻る）。韓国の個別株カードの価格も同じ中継から3秒ごとに受け取ります。この中継の自動更新は平日09:00〜15:30（取引時間中）のみで、1ブラウザ1日10,000回までです。取引時間外でも最初のチャート表示と↻チャート再読み込みはそのまま動作します。投資判断は自己責任であり、このページは情報提供用です。'};
 function labelOf(ko){return D[ko]||ko;}
 function tr(s){
   if(!s||!/[가-힣]/.test(s))return s;
@@ -1598,7 +1598,7 @@ function tr(s){
 }
 document.title=D[document.title]||document.title;
 var meta=document.querySelector('meta[name="description"]');
-if(meta)meta.setAttribute('content',LANG==='ja'?'E-miniナスダック先物・ナスダック・S&P 500・KOSPI・金・ビットコインの市場指標とリアルタイムチャートを1画面で確認できます。':'E-mini Nasdaq futures, Nasdaq, S&P 500, KOSPI, gold and Bitcoin indicators with a live chart on one screen.');
+if(meta)meta.setAttribute('content',LANG==='ja'?'米国100キャッシュCFD・ナスダック・S&P 500・KOSPI・金・ビットコインの市場指標とリアルタイムチャートを1画面で確認できます。':'US 100 Cash CFD, Nasdaq, S&P 500, KOSPI, gold and Bitcoin indicators with a live chart on one screen.');
 var legend=document.getElementById('feedLegend');if(legend)legend.innerHTML=LEGEND[LANG];
 document.querySelectorAll('p.small').forEach(function(p){
   if(p.textContent.indexOf('비트코인·이더리움(코인)은')===0)p.textContent=FOOT[LANG];
